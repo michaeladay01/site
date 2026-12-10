@@ -110,7 +110,7 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 9;
+  const COUNT = 10;
 
   // Anything listed here fills its box; the rest stay empty.
   // Numbered by position, and placed so dark and light grounds alternate
@@ -157,10 +157,17 @@
     // cycle, 7.4s: every sticker peels on, holds and rolls off, so it loops.
     9: { src: 'v4-media/explorations/stickers.mp4', caption: 'fig.9' },
 
+    // Movement tracking. p5 + ml5 bodyPose (MoveNet), recorded live out of a
+    // portrait cut of LLL_MovementTracking_Yoga - the pose is read per frame,
+    // so it cannot be stepped deterministically the way the stickers were.
+    // Half and half: the body written as type over the body it was read from,
+    // the clip cropped to fill rather than letterboxed and graded to black
+    // and white. The crop follows the tracked joints, so the figure stays in
+    // frame instead of being sliced by a fixed centre. 14s, 1440x1800.
+    10: { src: 'v4-media/explorations/tracking.mp4', caption: 'fig.10' },
+
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
-    // Its file is still at v4-media/explorations/fig10.mp4: add
-    //   10: { src: 'v4-media/explorations/fig10.mp4', caption: 'fig.10' },
-    // and set COUNT to 10 to bring it back.
+    // Its file is still at v4-media/explorations/fig10.mp4.
   };
 
   /* The first frame of each clip, saved alongside it. Every tile autoplays
