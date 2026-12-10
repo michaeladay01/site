@@ -60,11 +60,22 @@
   var cache = Object.create(null);
   var sheets = Object.create(null);
   var pendingCss = Object.create(null);   /* href -> text, ready for inject() */
+  /* A sheet that fails is NOT remembered. It used to be: one flaky response
+     put an empty string in this cache for good, and every later open of that
+     project rendered with no page CSS at all - which is what made the jet lag
+     globe come up enormous with its text off the edge. The page sizes itself
+     in container units, and with the stylesheet missing there is no container
+     to measure, so cqw falls back to the viewport. Forgetting a failure means
+     the next open simply asks again. */
   function fetchSheet(href) {
     if (!sheets[href]) {
       sheets[href] = fetch(href, { credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.text() : ''; })
-        .catch(function () { return ''; });
+        .catch(function () { return ''; })
+        .then(function (text) {
+          if (!text) delete sheets[href];
+          return text;
+        });
     }
     return sheets[href];
   }
@@ -339,12 +350,18 @@
            off towards it, so the layout moved under the animation and it
            landed with a jolt. Text we already hold applies in this frame, so
            everything is measured against the layout it will keep. */
+        /* Anything we could not get the text for is linked instead of being
+           dropped. Dropping it rendered the project with no CSS and no
+           warning; a link is a frame or two later than inlined text but it
+           always arrives, so the page is never styleless. */
+        var missing = [];
         var css = [].slice.call(doc.querySelectorAll('link[rel="stylesheet"], style'))
           .map(function (n) {
             if (n.tagName !== 'LINK') return n.textContent;
             var h = n.getAttribute('href');
             if (!h || /^https?:/i.test(h)) return '';      /* fonts etc. stay linked */
-            return pendingCss[h] || '';
+            if (!pendingCss[h]) { missing.push(h); return ''; }
+            return pendingCss[h];
           })
           .filter(Boolean);
         css.forEach(function (text) {
@@ -353,6 +370,14 @@
           st.textContent = text;
           scopeTo(st, '.ov-body');
           adopted.push(st);
+        });
+
+        missing.forEach(function (h) {
+          var l = document.createElement('link');
+          l.rel = 'stylesheet';
+          l.href = h;
+          document.head.appendChild(l);
+          adopted.push(l);
         });
 
         /* The web fonts a project links are left as links - they style

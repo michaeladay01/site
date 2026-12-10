@@ -520,3 +520,21 @@ body > .wrap.ov-willblur{will-change:filter}
 .ov-body .project-nav,
 .ov-body .next,
 .ov-body footer.end{margin-top:var(--ov-s3)}
+
+/* One gap between a project's name and its description, whichever of the two
+   shapes the page uses. The pages built on .project-head carried their own
+   trailing space AND a wider margin on .info, so they opened at 72px against
+   the 32px of the .lede pages - the same block, visibly looser on the
+   projects with the least text to fill it. Matched to the tighter of the
+   two rather than split between them. Specificity raised past the page's own
+   scoped rules, which tie with .ov-body alone and win on order. */
+.ov-panel .ov-body .project-head{margin-bottom:0; padding-bottom:0}
+/* main on these pages is a grid with a 24px row gap, so the head's margin and
+   the description's do not collapse into one another the way they would in
+   normal flow - they stack on either side of the gap. 8 + 24 + 30 was the 62
+   those pages opened at. The gap carries most of the distance and the
+   description adds nothing, to land on the 32 the .lede pages have. */
+/* Both sides of the description, for the same reason: the 24px grid gap sits
+   outside each margin instead of collapsing into it, so these pages ran 62
+   above and 88 below where the .lede pages run 32 and 64. */
+.ov-panel .ov-body .project-head + .info{margin-top:0; margin-bottom:40px}
