@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass Silhouette</title>
+<style>
+  :root{
+    --bg:#dde0f5;
+    --ink:#2a2d44;
+    --panel:rgba(255,255,255,.62);
+    --line:rgba(42,45,68,.14);
+    --track:rgba(42,45,68,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+  body{
+    font:400 11px/1.45 ui-sans-serif,-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    color:var(--ink);-webkit-font-smoothing:antialiased;
+  }
+  #stage{position:fixed;inset:0;display:block}
+  canvas{display:block;width:100%;height:100%}
+
+  /* ---------- control panel ---------- */
+  #ui{
+    position:fixed;top:20px;right:20px;width:234px;z-index:10;
+    background:var(--panel);
+    -webkit-backdrop-filter:blur(18px) saturate(1.3);
+    backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid var(--line);border-radius:14px;
+    padding:14px 15px 12px;
+    box-shadow:0 1px 2px rgba(42,45,68,.04),0 16px 40px -18px rgba(42,45,68,.22);
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  #ui.hidden{opacity:0;transform:translateY(-6px);pointer-events:none}
+  #ui h1{
+    margin:0 0 12px;font-size:9.5px;font-weight:500;letter-spacing:.16em;
+    text-transform:uppercase;opacity:.52;
+  }
+  .row{margin:0 0 11px}
+  .row label{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;
+    letter-spacing:.02em;opacity:.78}
+  .row label b{font-weight:500;font-variant-numeric:tabular-nums;opacity:.55}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:14px;background:none;cursor:ew-resize;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:var(--track)}
+  input[type=range]::-moz-range-track{height:2px;border-radius:2px;background:var(--track)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:11px;height:11px;margin-top:-4.5px;border-radius:50%;
+    background:#fff;border:1px solid rgba(42,45,68,.3);
+    box-shadow:0 1px 3px rgba(42,45,68,.22);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:11px;height:11px;border-radius:50%;background:#fff;border:1px solid rgba(42,45,68,.3);
+  }
+  .btns{display:flex;gap:7px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+  button{
+    flex:1;font:inherit;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    padding:7px 0;color:var(--ink);background:rgba(255,255,255,.7);
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    transition:background .18s ease,transform .18s ease;
+  }
+  button:hover{background:#fff}
+  button:active{transform:scale(.975)}
+  #hint{
+    position:fixed;left:20px;bottom:18px;z-index:10;font-size:9.5px;letter-spacing:.1em;
+    text-transform:uppercase;opacity:.3;user-select:none;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="ui">
+  <h1>Material</h1>
+  <div class="row"><label>Gradient motion <b id="v-motion"></b></label><input id="motion" type="range" min="0" max="5" step="1"></div>
+  <div class="row"><label>Enter / exit <b id="v-style"></b></label><input id="style" type="range" min="0" max="5" step="1"></div>
+  <div class="row"><label>Reveal time <b id="v-revealT"></b></label><input id="revealT" type="range" min="0.3" max="6" step="0.1"></div>
+  <div class="row"><label>Hold time <b id="v-holdT"></b></label><input id="holdT" type="range" min="0" max="8" step="0.1"></div>
+  <div class="row"><label>Hue centre <b id="v-hue"></b></label><input id="hue" type="range" min="-1" max="1" step="0.005"></div>
+  <div class="row"><label>Hold hue <b id="v-holdHue"></b></label><input id="holdHue" type="range" min="-1" max="1" step="0.005"></div>
+  <div class="row"><label>Sweep distance <b id="v-sweep"></b></label><input id="sweep" type="range" min="-1.5" max="1.5" step="0.01"></div>
+  <div class="row"><label>Iridescence <b id="v-irid"></b></label><input id="irid" type="range" min="0" max="2" step="0.01"></div>
+  <div class="row"><label>Colour speed <b id="v-speed"></b></label><input id="speed" type="range" min="0" max="2.5" step="0.01"></div>
+  <div class="row"><label>Refraction <b id="v-refract"></b></label><input id="refract" type="range" min="0" max="2.5" step="0.01"></div>
+  <div class="row"><label>Edge glow <b id="v-edge"></b></label><input id="edge" type="range" min="0" max="2.5" step="0.01"></div>
+  <div class="row"><label>Distortion <b id="v-distort"></b></label><input id="distort" type="range" min="0" max="2.5" step="0.01"></div>
+  <h1 style="margin-top:16px">Optics</h1>
+  <div class="row"><label>Blur amount <b id="v-blur"></b></label><input id="blur" type="range" min="0" max="1" step="0.005"></div>
+  <div class="row"><label>Sharpness <b id="v-sharp"></b></label><input id="sharp" type="range" min="0" max="1" step="0.005"></div>
+  <div class="row"><label>Bloom <b id="v-bloom"></b></label><input id="bloom" type="range" min="0" max="2.5" step="0.01"></div>
+  <div class="row"><label>Breathe depth <b id="v-breathe"></b></label><input id="breathe" type="range" min="0" max="1.5" step="0.01"></div>
+  <div class="row"><label>Breathe period <b id="v-period"></b></label><input id="period" type="range" min="2" max="14" step="0.1"></div>
+  <div class="btns">
+    <button id="toggle">Pause</button>
+    <button id="reset">Reset</button>
+  </div>
+</div>
+<div id="hint">H — hide panel</div>
+<script>
+  // compact tile mode: no panel, no hint
+  if (new URLSearchParams(location.search).get('tile') === '1') {
+    document.getElementById('ui').style.display = 'none';
+    document.getElementById('hint').style.display = 'none';
+  }
+</script>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ════════════════════════════════════════════════════════════════
+   0 · PARAMETERS  — every tunable lives here
+   ════════════════════════════════════════════════════════════════ */
+const DEFAULTS = {
+  motion:    0,      // 0 drift 1 sweep 2 current 3 pulse 4 swirl 5 shimmer
+  style:     3,      // 0 wipe 1 dissolve 2 contract 3 bloom 4 bleed 5 ripple
+  revealT:   2.0,    // seconds for the wipe in (and out)
+  holdT:     6.5,    // seconds fully on screen
+  hue:      -0.238,
+  holdHue:  -0.238,   // hue the motion settles on while held
+  sweep:     0.45,   // how far the colour band travels on entry (sign = direction)
+   // centre of the visible hue arc (wraps at +/-1)
+  irid:      0.95,   // thin-film interference strength
+  speed:     0.00,   // ambient drift ON TOP of the sweep (0 = none)
+  refract:   0.60,   // internal light bending
+  edge:      0.22,   // luminous rim
+  distort:   0.00,   // noise warp of the OUTLINE itself - keep 0 for exact marks
+  blur:      0.80,   // max defocus radius
+  sharp:     0.55,   // bias toward crisp (1 = never defocuses)
+  bloom:     0.25,   // atmospheric bloom
+  breathe:   0.00,   // depth of the glow-in / glow-out cycle
+  period:    5.2,    // seconds per cycle (reference: ~2 per 10s)
+};
+const P = { ...DEFAULTS };
+
+// ── URL overrides, so one page can be embedded as a comparison tile:
+//    ?motion=0..5  ?style=0..5  ?hue=  ?tile=1 (compact)  ?cycle=0 (always on)
+//    ?shape=0 (ignore svgUrl, use the built-in silhouette)
+const Q = new URLSearchParams(location.search);
+for (const k of ['motion', 'style', 'hue', 'revealT', 'holdT', 'speed'])
+  if (Q.has(k)) P[k] = parseFloat(Q.get(k));
+const TILE    = Q.get('tile')  === '1';
+const NOCYCLE = Q.get('cycle') === '0';
+
+const CONFIG = {
+  background:   [0.853, 0.880, 0.983],  // measured from the reference
+  sdfSize:      1024,                   // distance-field resolution
+  shapePadding: 0.20,                   // fraction of frame left empty
+  shapeScale:   0.82,                   // silhouette size vs. viewport
+  mips:         6,                      // pyramid levels
+  dprCap:       2,
+  // The palette. Edit freely — the ramp is rebuilt so that phase stays
+  // proportional to hue angle no matter how unevenly these are spaced.
+  palette: [
+    [1.000, 0.353, 0.122],  // deep orange
+    [1.000, 0.478, 0.361],  // coral
+    [1.000, 0.760, 0.102],  // golden yellow
+    [0.749, 0.949, 0.227],  // acid lime
+    [0.184, 0.839, 0.753],  // turquoise
+    [0.153, 0.769, 0.941],  // cyan
+    [0.165, 0.361, 0.961],  // electric blue
+    [0.482, 0.247, 0.894],  // violet
+    [0.902, 0.247, 0.784],  // magenta
+  ],
+  rampSize:      512,
+  wipeAngle:    -32,                    // degrees; direction the wipe sweeps
+  wipeSoft:      0.42,                  // width of the gradient edge
+  gapSec:        0.9,                   // empty beat between exit and re-entry
+  gradientAngle: -32,                   // degrees; axis the colour ramps along
+  hueCentre:    -0.238,                 // set by eye; see note on the median below                 // 0.0215 target, less what the ramp adds
+  hueSwing:      0.058,                 // measured half-IQR of that median
+  huePeriod:     6.4,                   // seconds for one full swing
+  coolShift:     0.50,                  // centre -> cyan (0.536): half the wheel
+  // Silhouette. Swap this path + viewBox for any shape.
+  // Drop an .svg beside index.html and name it here to use your own
+  // mark; every path in the file is filled. null = use svg.path below.
+  svgUrl:       'Apple_logo_black.svg',   // any .svg beside index.html
+  svg: {
+    // Original placeholder: a tapering ribbon arc. Thick belly, thin
+    // tail — it exercises the dissolve. Replace via svgUrl below.
+    viewBox: [0, 0, 600, 600],
+path: 'M 300 60 C 436 66 520 158 520 284 C 520 424 408 540 268 540 '
+        + 'C 182 540 112 486 86 408 C 146 468 228 492 298 470 '
+        + 'C 398 438 452 354 436 266 C 420 196 374 142 300 60 Z'
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════
+   1 · SHAPE → SIGNED DISTANCE FIELD
+   Rasterise the SVG path once, then run an exact Euclidean
+   distance transform (Felzenszwalb & Huttenlocher) on CPU.
+   ════════════════════════════════════════════════════════════════ */
+function rasteriseShape(size, svg, padding) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, size, size);
+
+  const [vx, vy, vw, vh] = svg.viewBox;
+  const avail = size * (1 - padding * 2);
+  const s = Math.min(avail / vw, avail / vh);
+  g.save();
+  g.translate(0, size); g.scale(1, -1);   // canvas row 0 is top, GL v=0 is bottom
+  g.translate((size - vw * s) / 2 - vx * s, (size - vh * s) / 2 - vy * s);
+  g.scale(s, s);
+  g.fillStyle = '#fff';
+  for (const d of [].concat(svg.path)) g.fill(new Path2D(d));
+  g.restore();
+
+  const px = g.getImageData(0, 0, size, size).data;
+  const inside = new Uint8Array(size * size);
+  for (let i = 0, n = size * size; i < n; i++) inside[i] = px[i * 4] > 127 ? 1 : 0;
+  return inside;
+}
+
+// 1-D lower envelope of parabolas
+function edt1d(f, d, v, z, n) {
+  let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+  for (let q = 1; q < n; q++) {
+    let s;
+    while (true) {
+      const p = v[k];
+      s = ((f[q] + q * q) - (f[p] + p * p)) / (2 * q - 2 * p);
+      if (s <= z[k]) k--; else break;
+    }
+    k++; v[k] = q; z[k] = s; z[k + 1] = Infinity;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) {
+    while (z[k + 1] < q) k++;
+    const p = v[k];
+    d[q] = (q - p) * (q - p) + f[p];
+  }
+}
+
+function edt2d(mask, size, want) {   // squared distance to nearest `want`
+  const INF = 1e20;
+  const out = new Float64Array(size * size);
+  for (let i = 0; i < out.length; i++) out[i] = mask[i] === want ? 0 : INF;
+  const f = new Float64Array(size), d = new Float64Array(size);
+  const v = new Int32Array(size + 1), z = new Float64Array(size + 2);
+  for (let x = 0; x < size; x++) {                 // columns
+    for (let y = 0; y < size; y++) f[y] = out[y * size + x];
+    edt1d(f, d, v, z, size);
+    for (let y = 0; y < size; y++) out[y * size + x] = d[y];
+  }
+  for (let y = 0; y < size; y++) {                 // rows
+    const r = y * size;
+    for (let x = 0; x < size; x++) f[x] = out[r + x];
+    edt1d(f, d, v, z, size);
+    for (let x = 0; x < size; x++) out[r + x] = d[x];
+  }
+  return out;
+}
+
+function buildSDFTexture() {
+  const N = CONFIG.sdfSize;
+  const inside = rasteriseShape(N, CONFIG.svg, CONFIG.shapePadding);
+  const dOut = edt2d(inside, N, 1);   // distance to shape, for outside pixels
+  const dIn  = edt2d(inside, N, 0);   // distance to background, for inside pixels
+  const data = new Uint16Array(N * N);
+  for (let i = 0; i < N * N; i++) {
+    // signed, normalised to UV units: negative inside, positive outside
+    const d = (inside[i] ? -Math.sqrt(dIn[i]) : Math.sqrt(dOut[i])) / N;
+    data[i] = THREE.DataUtils.toHalfFloat(d);
+  }
+  const tex = new THREE.DataTexture(data, N, N, THREE.RedFormat, THREE.HalfFloatType);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   2 · SHARED GLSL
+   ════════════════════════════════════════════════════════════════ */
+const VERT = /* glsl */`
+  varying vec2 vUv;
+  void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+
+const NOISE = /* glsl */`
+  vec2 hash2(vec2 p){
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+  }
+  float snoise(vec2 p){
+    const float K1 = 0.366025404, K2 = 0.211324865;
+    vec2 i = floor(p + (p.x + p.y) * K1);
+    vec2 a = p - i + (i.x + i.y) * K2;
+    float m = step(a.y, a.x);
+    vec2 o = vec2(m, 1.0 - m);
+    vec2 b = a - o + K2;
+    vec2 c = a - 1.0 + 2.0 * K2;
+    vec3 h = max(0.5 - vec3(dot(a,a), dot(b,b), dot(c,c)), 0.0);
+    vec3 n = h*h*h*h * vec3(dot(a, hash2(i)), dot(b, hash2(i+o)), dot(c, hash2(i+1.0)));
+    return dot(n, vec3(70.0));
+  }
+  float fbm(vec2 p){
+    float s = 0.0, a = 0.5;
+    for(int i = 0; i < 4; i++){ s += a * snoise(p); p *= 2.02; a *= 0.5; }
+    return s;
+  }
+`;
+
+/* ════════════════════════════════════════════════════════════════
+   3 · MATERIAL PASS — the iridescent glass itself
+   ════════════════════════════════════════════════════════════════ */
+const MATERIAL_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+
+  uniform sampler2D uSDF;
+  uniform sampler2D uRamp;
+  uniform float uTime, uAspect, uTexel, uScale, uAngle;
+  uniform float uIrid, uSpeed, uRefract, uEdge, uDistort;
+  uniform float uHueC, uHueA, uHueT, uCool, uEnv;
+  uniform float uFront, uBack, uWipe, uSoft, uPres, uMode, uMotion;
+  uniform float uCT, uHold, uHoldHue, uProg, uTravel, uFlat;
+
+  ${NOISE}
+
+  // Colour comes from a ramp built in JS so that phase IS hue angle.
+  vec3 srgbToLin(vec3 c){ return pow(c, vec3(2.2)); }
+  vec3 spectrum(float t){
+    return srgbToLin(texture2D(uRamp, vec2(fract(t), 0.5)).rgb);
+  }
+
+  float sdf(vec2 uv){ return texture2D(uSDF, uv).r; }
+
+  void main(){
+    vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0) / uScale + 0.5;
+    float t = uTime;
+
+    // ── SIX GRADIENT MOTIONS. Each produces a warp field w (which
+    //    nudges the silhouette) and axisBase, the position along the
+    //    colour ramp before refraction is added.
+    float ft = uCT;   // colour clock: stops while held
+    float ang = uAngle;
+    vec2  w;
+    float axisBase;
+
+    if (uMotion < 0.5) {
+      // 0 DRIFT — slow wander on a fixed axis. The calm original.
+      w = vec2(fbm(p * 1.25 + vec2(0.0, ft * 0.030)),
+               fbm(p * 1.25 + vec2(4.7, -ft * 0.026)));
+      axisBase = dot(p - 0.5, vec2(cos(ang), sin(ang))) / 0.30
+               + w.x * 0.20 + fbm(p * 2.0 + vec2(ft * 0.040, 0.0)) * 0.13;
+
+    } else if (uMotion < 1.5) {
+      // 1 SWEEP — the ramp axis orbits; the field itself stays still,
+      //   so colour rotates through the form like a slow searchlight.
+      ang += ft * 0.075;
+      w = vec2(fbm(p * 1.1), fbm(p * 1.1 + vec2(3.3, 1.1)));
+      axisBase = dot(p - 0.5, vec2(cos(ang), sin(ang))) / 0.30 + w.x * 0.12;
+
+    } else if (uMotion < 2.5) {
+      // 2 CURRENT — two-scale advected flow: the coarse field drifts and
+      //   pushes the fine one along it.
+      vec2 q1 = p * 1.15 + vec2(ft * 0.055, -ft * 0.041);
+      vec2 w1 = vec2(fbm(q1), fbm(q1 + vec2(5.2, 1.3)));
+      vec2 q2 = p * 2.60 - w1 * 0.45 + vec2(-ft * 0.085, ft * 0.062);
+      vec2 w2 = vec2(fbm(q2), fbm(q2 + vec2(2.7, 8.1)));
+      w = w1 * 0.75 + w2 * 0.35;
+      axisBase = dot(p - 0.5, vec2(cos(ang), sin(ang))) / 0.30
+               + w1.x * 0.26 + w2.y * 0.19;
+
+    } else if (uMotion < 3.5) {
+      // 3 PULSE — a wave of colour travels along the axis.
+      w = vec2(fbm(p * 1.3 + vec2(ft * 0.02, 0.0)),
+               fbm(p * 1.3 + vec2(2.0, -ft * 0.02)));
+      float a0 = dot(p - 0.5, vec2(cos(ang), sin(ang))) / 0.30;
+      axisBase = a0 + 0.34 * sin(a0 * 2.2 - ft * 0.90) + w.x * 0.10;
+
+    } else if (uMotion < 4.5) {
+      // 4 SWIRL — colour rotates about the centre, trailing with radius.
+      vec2  rp  = p - 0.5;
+      float rr  = length(rp);
+      float phi = atan(rp.y, rp.x) + ft * 0.18 - rr * 2.6;
+      w = vec2(cos(phi), sin(phi)) * 0.5;
+      axisBase = dot(rp, vec2(cos(ang), sin(ang))) / 0.30
+               + sin(phi) * 0.30 + rr * 0.50;
+
+    } else {
+      // 5 SHIMMER — body nearly still, fine interference crawling over it.
+      w = vec2(fbm(p * 1.2), fbm(p * 1.2 + vec2(7.0, 2.0))) * 0.5;
+      axisBase = dot(p - 0.5, vec2(cos(ang), sin(ang))) / 0.30
+               + fbm(p * 6.5 + vec2(ft * 0.14, -ft * 0.11)) * 0.22;
+    }
+
+    vec2 sp = p + uDistort * 0.006 * w;
+
+    float d  = sdf(sp);
+    float e  = uTexel;
+    float dx = sdf(sp + vec2(e, 0.0)) - sdf(sp - vec2(e, 0.0));
+    float dy = sdf(sp + vec2(0.0, e)) - sdf(sp - vec2(0.0, e));
+    vec2  gr = normalize(vec2(dx, dy) + 1e-6);
+
+    // ── local thickness. Thin regions dissolve into cloud, thick
+    //    regions stay defined — this is what the tail does.
+    //    Take the MOST-INSIDE neighbour, not the average: an average
+    //    straddles the boundary and calls every edge thin.
+    float r = 0.022;
+    float deep = min(min(sdf(sp + vec2(r, 0.0)), sdf(sp - vec2(r, 0.0))),
+                     min(sdf(sp + vec2(0.0, r)), sdf(sp - vec2(0.0, r))));
+    float solid  = smoothstep(-0.004, 0.030, -deep);
+
+    float rim  = 0.016;
+    float th   = sqrt(clamp(-d / rim, 0.0, 1.0));
+    vec3  n    = normalize(vec3(-gr * (1.0 - th) * 1.15, 0.45 + 0.55 * th));
+    vec3  view = vec3(0.0, 0.0, 1.0);
+    float fres = pow(1.0 - clamp(dot(n, view), 0.0, 1.0), 3.0);
+
+    vec2 refr = refract(-view, n, 1.0 / 1.47).xy * uRefract * 0.5;
+
+    // ── colour: a narrow slice of the wheel, positioned by the motion
+    float axis = axisBase + length(refr) * 0.9 + uEnv * 0.18 * w.x;
+
+    // Measured from the reference: the hue OSCILLATES inside the warm
+    // sector rather than touring the wheel, and the cool end belongs to
+    // the thin / diffuse material, not to a phase of the cycle.
+
+    float soft   = uEnv;   // shared breathe envelope
+    float spread = 0.04 + 0.10 * uIrid;   // hue arc across the form
+    //    one-shot: sweeps from the entry hue to the resting hue during the
+    //    entrance, then stays. No oscillation, so nothing travels back.
+    float base   = mix(uHueC, uHoldHue, uProg)
+                 + (1.0 - uProg) * uTravel;   // one pass across, then rest
+    float phase  = base
+                 + axis * spread * (1.0 - 0.88 * uFlat)
+                 + pow(1.0 - solid, 2.0) * uCool * 0.12
+                 + soft * uCool * 0.73
+                 + th * 0.03;
+
+    float det = 0.010 * uIrid;
+    vec3 col = (spectrum(phase - det) + spectrum(phase) + spectrum(phase + det)) / 3.0;
+
+    // a whisper of interference, nowhere near an oil slick
+    col = mix(col, spectrum(phase + 0.04), 0.18 * uIrid * (0.5 + 0.5 * fres));
+
+    // ── milky airbrushed pigment, not polished glass:
+    //    no specular, no dark edge, muted and lifted toward the field
+    col *= mix(1.02, 0.94, th);
+    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = mix(vec3(lum), col, 1.42);
+    col = mix(col, vec3(0.90, 0.89, 0.94) * (0.55 + 0.55 * lum), 0.06);
+    col += fres * 0.05 * solid;   // suppress the spike at cusps
+
+    // ── coverage; thin regions get a far wider falloff so they diffuse
+    float aa = uTexel * 1.6;
+    // ...and faded out where the form is thin: at a cusp the SDF gradient
+    // is undefined, so gr flips and the offsets stamp coloured blocks.
+    vec2  co = gr * uTexel * 1.2 * (0.4 + uRefract) * solid;
+    float aR = smoothstep(aa, -aa, sdf(sp + co));
+    float aG = smoothstep(aa, -aa, d);
+    float aB = smoothstep(aa, -aa, sdf(sp - co));
+    vec3  cov = vec3(aR, aG, aB);
+
+    // ── soft bleed just beyond the edge. Masked to the OUTSIDE and
+    //    carrying the body's own hue, so it diffuses rather than
+    //    drawing a contrasting ring.
+    //    One continuous coverage field. Masking the bleed to strictly
+    //    outside gives it a hard inner edge, which reads as a drawn
+    //    outline; coverage has to fall off smoothly THROUGH the edge.
+    //    Widens as the form breathes out.
+    float glowW = (0.006 + 0.020 * uEdge) * (1.0 + 1.8 * uEnv);
+    float halo  = exp(-max(d, 0.0) / glowW) * uEdge * 0.55;
+    vec3  cvg   = cov + (1.0 - cov) * halo;   // smooth union, no step
+    float a     = aG  + (1.0 - aG)  * halo;
+
+    // breathing out: luminous and less dense, then resolving back
+    //    Premultiplied: RGB and alpha must fade by the SAME factor, or the
+    //    result exceeds its own coverage and acts as additive light.
+    // ── enter / hold / exit. A soft-edged band sweeps along uWipe: the
+    //    leading edge reveals, the trailing edge takes it back off.
+    float mask;
+    if (uMode < 0.5) {
+      // 0 — WIPE: a soft band sweeps across, leading edge on, trailing off
+      vec2  wdir = vec2(cos(uWipe), sin(uWipe));
+      float wp   = dot(p - 0.5, wdir) / 0.42;
+      mask = smoothstep(-uSoft, uSoft, uFront - wp)
+           * (1.0 - smoothstep(-uSoft, uSoft, uBack - wp));
+    } else if (uMode < 1.5) {
+      // 1 — DISSOLVE: a soft noise field thresholds in and out, so it
+      //     condenses out of the air rather than being swept
+      float nz = fbm(p * 3.1 + vec2(11.0, 4.0)) * 0.5 + 0.5;
+      mask = smoothstep(nz - 0.30, nz + 0.30, uPres * 1.6 - 0.3);
+    } else if (uMode < 2.5) {
+      // 2 — CONTRACT: the silhouette erodes into itself from its own edge
+      mask = smoothstep(0.0, 0.012, -d - (1.0 - uPres) * 0.075);
+    } else if (uMode < 3.5) {
+      // 3 — BLOOM AWAY: fades in place while the breathe is forced open,
+      //     so it diffuses apart instead of moving
+      mask = uPres;
+    } else if (uMode < 4.5) {
+      // 4 — BLEED: drains along the axis, but as one full-width gradient
+      //     rather than a travelling edge, so there is nothing to "swipe"
+      vec2  bdir = vec2(cos(uWipe), sin(uWipe));
+      float g    = dot(p - 0.5, bdir) / 0.42 * 0.5 + 0.5;
+      mask = smoothstep(0.0, 1.0, uPres * 2.0 - g);
+    } else {
+      // 5 — RIPPLE: an iris opening from the centre and closing back in
+      mask = smoothstep(0.0, 0.14, uPres * 1.25 - length(p - 0.5) * 1.55);
+    }
+
+    float fade = (1.0 - 0.34 * uEnv) * mix(0.45, 1.0, solid) * mask;
+
+    gl_FragColor = vec4(col * cvg * fade, a * fade);
+  }
+`;
+
+/* ════════════════════════════════════════════════════════════════
+   4 · POST — dual-filter pyramid, then defocus + bloom composite
+   ════════════════════════════════════════════════════════════════ */
+const DOWN_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uTex; uniform vec2 uTexel;
+  void main(){
+    vec2 t = uTexel;
+    vec4 a = texture2D(uTex, vUv);
+    vec4 b = texture2D(uTex, vUv + vec2(-t.x,  0.0) * 2.0);
+    vec4 c = texture2D(uTex, vUv + vec2( t.x,  0.0) * 2.0);
+    vec4 d = texture2D(uTex, vUv + vec2( 0.0, -t.y) * 2.0);
+    vec4 e = texture2D(uTex, vUv + vec2( 0.0,  t.y) * 2.0);
+    vec4 f = texture2D(uTex, vUv + vec2(-t.x, -t.y));
+    vec4 g = texture2D(uTex, vUv + vec2( t.x, -t.y));
+    vec4 h = texture2D(uTex, vUv + vec2(-t.x,  t.y));
+    vec4 i = texture2D(uTex, vUv + vec2( t.x,  t.y));
+    gl_FragColor = a * 0.125 + (b + c + d + e) * 0.0625 + (f + g + h + i) * 0.125;
+  }
+`;
+
+const UP_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uTex, uPrev; uniform vec2 uTexel; uniform float uMix;
+  vec4 tent(sampler2D s, vec2 uv, vec2 t){
+    vec4 o = texture2D(s, uv) * 4.0;
+    o += (texture2D(s, uv + vec2(-t.x, 0.0)) + texture2D(s, uv + vec2(t.x, 0.0))
+        + texture2D(s, uv + vec2(0.0, -t.y)) + texture2D(s, uv + vec2(0.0, t.y))) * 2.0;
+    o +=  texture2D(s, uv + vec2(-t.x,-t.y)) + texture2D(s, uv + vec2(t.x,-t.y))
+        + texture2D(s, uv + vec2(-t.x, t.y)) + texture2D(s, uv + vec2(t.x, t.y));
+    return o / 16.0;
+  }
+  void main(){
+    // blend, never sum: an accumulating up-chain makes every blurred
+    // level brighter than the source, which reads as a halo
+    gl_FragColor = mix(texture2D(uTex, vUv), tent(uPrev, vUv, uTexel), uMix);
+  }
+`;
+
+const COMPOSITE_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uScene, uU0, uU1, uU2, uU3, uU4;
+  uniform vec3  uBg;
+  uniform float uTime, uBlur, uSharp, uBloom, uAspect, uEnv, uBreathe;
+
+  ${NOISE}
+
+  vec4 chain(vec2 uv, float w[6]){
+    return texture2D(uScene, uv) * w[0]
+         + texture2D(uU0,    uv) * w[1]
+         + texture2D(uU1,    uv) * w[2]
+         + texture2D(uU2,    uv) * w[3]
+         + texture2D(uU3,    uv) * w[4]
+         + texture2D(uU4,    uv) * w[5];
+  }
+
+  void main(){
+    // ── organic focus breathing: slow noise, not a cycle
+    float df = clamp(uEnv * uBreathe * (1.0 - uSharp) * 2.0, 0.0, 1.0) * uBlur;
+
+    // continuous position through the pyramid, triangular weights
+    float lvl = df * 5.0;
+    float w[6]; float sum = 0.0;
+    for(int i = 0; i < 6; i++){
+      float wi = max(0.0, 1.0 - abs(float(i) - lvl));
+      w[i] = wi; sum += wi;
+    }
+    for(int i = 0; i < 6; i++) w[i] /= sum;
+
+    // per-channel radial offset — separation grows with defocus
+    vec2 r  = (vUv - 0.5) * vec2(uAspect, 1.0);
+    // Radial DIRECTION, bounded MAGNITUDE. Scaling by |r| displaced
+    // off-centre parts by several pixels per channel, which reads as a
+    // duplicate of the shape rather than a fringe.
+    vec2 ca = normalize(r + 1e-5) * (0.00035 + 0.0012 * df);
+    vec4 cR = chain(vUv + ca, w);
+    vec4 cG = chain(vUv,      w);
+    vec4 cB = chain(vUv - ca, w);
+
+    vec3  rgb = vec3(cR.r, cG.g, cB.b);
+    float a   = clamp(cG.a, 0.0, 1.0);
+
+    // ── atmospheric bloom, added to the object before tonemapping
+    vec3 bl = texture2D(uU1, vUv).rgb * 0.45
+            + texture2D(uU2, vUv).rgb * 0.34
+            + texture2D(uU3, vUv).rgb * 0.24
+            + texture2D(uU4, vUv).rgb * 0.16;
+    rgb += bl * uBloom * (0.20 + 0.24 * uEnv);
+
+    // tonemap only the object — the field must stay an exact flat periwinkle
+    rgb = (rgb * (2.51 * rgb + 0.03)) / (rgb * (2.43 * rgb + 0.59) + 0.14);
+    vec3 obj = pow(clamp(rgb, 0.0, 1.0), vec3(1.0 / 2.2));
+
+    gl_FragColor = vec4(uBg * (1.0 - a) + obj, 1.0);
+  }
+`;
+
+/* ════════════════════════════════════════════════════════════════
+   5 · RENDERER WIRING
+   ════════════════════════════════════════════════════════════════ */
+// preserveDrawingBuffer lets you grab a still off the canvas at any time
+const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false,
+                                           preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;  // we gamma-correct ourselves
+renderer.setClearColor(0x000000, 0);
+document.getElementById('stage').appendChild(renderer.domElement);
+
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const quad   = new THREE.PlaneGeometry(2, 2);
+const scene  = new THREE.Scene();
+const mesh   = new THREE.Mesh(quad);
+scene.add(mesh);
+
+// three injects attributes, precision and the standard uniform block for us
+function pass(frag, uniforms) {
+  return new THREE.ShaderMaterial({
+    vertexShader: VERT,
+    fragmentShader: frag,
+    uniforms, depthTest: false, depthWrite: false, transparent: false
+  });
+}
+
+// ── Hue-uniform colour ramp.
+// The palette is wildly uneven in hue (0.013 between coral and orange,
+// 0.265 between lime and turquoise), so indexing it linearly makes a
+// phase step mean different amounts of hue in different places. Here each
+// stop is placed at its OWN hue angle, which makes phase == hue angle and
+// the hue constants below directly calibratable.
+function buildRampTexture() {
+  const hueOf = ([r, g, b]) => {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (d < 1e-6) return 0;
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h /= 6; return h < 0 ? h + 1 : h;
+  };
+  const knots = CONFIG.palette.map(c => ({ h: hueOf(c), c })).sort((a, b) => a.h - b.h);
+  const N = CONFIG.rampSize, data = new Uint8Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    const h = i / N;
+    let j = knots.length - 1;                       // segment that contains h
+    for (let k = 0; k < knots.length; k++) if (knots[k].h <= h) j = k;
+    if (h < knots[0].h) j = knots.length - 1;       // wrap segment
+    const a = knots[j], b = knots[(j + 1) % knots.length];
+    let span = b.h - a.h; if (span <= 0) span += 1;
+    let off  = h - a.h;   if (off  <  0) off  += 1;
+    const t = span > 1e-6 ? off / span : 0;         // linear: keeps hue proportional
+    for (let ch = 0; ch < 3; ch++)
+      data[i*4+ch] = Math.round(255 * (a.c[ch] + (b.c[ch] - a.c[ch]) * t));
+    data[i*4+3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, N, 1, THREE.RGBAFormat);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+const rampTex = buildRampTexture();
+
+let sdfTex = buildSDFTexture();
+
+// Load an external .svg and rebuild the field from it. Every <path> in the
+// file is filled, so multi-part marks work.
+async function loadSVG(url) {
+  const doc = new DOMParser().parseFromString(await (await fetch(url)).text(), 'image/svg+xml');
+  const svg = doc.querySelector('svg');
+  if (!svg) throw new Error('no <svg> in ' + url);
+  const paths = [...doc.querySelectorAll('path')].map(n => n.getAttribute('d')).filter(Boolean);
+  if (!paths.length) throw new Error('no <path> in ' + url);
+  const vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  CONFIG.svg = {
+    viewBox: vb.length === 4 && vb.every(n => isFinite(n))
+      ? vb
+      : [0, 0, parseFloat(svg.getAttribute('width')) || 100,
+                parseFloat(svg.getAttribute('height')) || 100],
+    path: paths
+  };
+  const old = sdfTex;
+  sdfTex = buildSDFTexture();
+  matPass.uniforms.uSDF.value = sdfTex;
+  old.dispose();
+}
+if (CONFIG.svgUrl && Q.get('shape') !== '0') loadSVG(CONFIG.svgUrl).catch(e => console.error('SVG load failed:', e));
+
+const matPass = pass(MATERIAL_FRAG, {
+  uSDF:    { value: sdfTex },
+  uRamp:   { value: rampTex },
+  uTime:   { value: 0 },
+  uAspect: { value: 1 },
+  uTexel:  { value: 1 / CONFIG.sdfSize },
+  uScale:  { value: CONFIG.shapeScale },
+  uAngle:  { value: CONFIG.gradientAngle * Math.PI / 180 },
+  uEnv:    { value: 0 },
+  uFront:  { value: 0 }, uBack: { value: 0 }, uPres: { value: 1 }, uMode: { value: 1 }, uMotion: { value: 0 },
+  uCT: { value: 0 }, uHold: { value: 0 }, uHoldHue: { value: -0.238 }, uProg: { value: 1 }, uTravel: { value: 0.45 }, uFlat: { value: 0 },
+  uWipe:   { value: CONFIG.wipeAngle * Math.PI / 180 },
+  uSoft:   { value: CONFIG.wipeSoft },
+  uHueC:   { value: CONFIG.hueCentre },
+  uHueA:   { value: CONFIG.hueSwing },
+  uHueT:   { value: CONFIG.huePeriod },
+  uCool:   { value: CONFIG.coolShift },
+  uIrid:   { value: P.irid },
+  uSpeed:  { value: P.speed },
+  uRefract:{ value: P.refract },
+  uEdge:   { value: P.edge },
+  uDistort:{ value: P.distort },
+});
+
+const downPass = pass(DOWN_FRAG, { uTex: { value: null }, uTexel: { value: new THREE.Vector2() } });
+const upPass   = pass(UP_FRAG,   { uTex: { value: null }, uPrev: { value: null },
+                                   uTexel: { value: new THREE.Vector2() }, uMix: { value: 0.50 } });
+
+const compPass = pass(COMPOSITE_FRAG, {
+  uScene: { value: null }, uU0: { value: null }, uU1: { value: null },
+  uU2: { value: null }, uU3: { value: null }, uU4: { value: null },
+  uBg:   { value: new THREE.Vector3(...CONFIG.background) },
+  uTime: { value: 0 }, uAspect: { value: 1 },
+  uBlur: { value: P.blur }, uSharp: { value: P.sharp }, uBloom: { value: P.bloom },
+  uEnv: { value: 0 }, uBreathe: { value: P.breathe },
+});
+
+const rtOpts = {
+  type: THREE.HalfFloatType, format: THREE.RGBAFormat,
+  minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+  depthBuffer: false, stencilBuffer: false,
+};
+let sceneRT = new THREE.WebGLRenderTarget(2, 2, rtOpts);
+let down = [], up = [];
+
+function render(material, target) {
+  mesh.material = material;
+  renderer.setRenderTarget(target || null);
+  renderer.render(scene, camera);
+}
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, TILE ? 2 : CONFIG.dprCap);
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h, false);
+
+  const W = Math.max(2, Math.floor(w * dpr)), H = Math.max(2, Math.floor(h * dpr));
+  sceneRT.setSize(W, H);
+
+  down.forEach(r => r.dispose()); up.forEach(r => r.dispose());
+  down = []; up = [];
+  const levels = Math.max(3, Math.min(CONFIG.mips,
+                  Math.floor(Math.log2(Math.min(W, H))) - 3));
+  let mw = W, mh = H;
+  for (let i = 0; i < levels; i++) {
+    mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1);
+    down.push(new THREE.WebGLRenderTarget(mw, mh, rtOpts));
+    up.push(new THREE.WebGLRenderTarget(mw, mh, rtOpts));
+  }
+
+  const aspect = w / h;
+  matPass.uniforms.uAspect.value  = aspect;
+  compPass.uniforms.uAspect.value = aspect;
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ════════════════════════════════════════════════════════════════
+   6 · LOOP
+   ════════════════════════════════════════════════════════════════ */
+// cheap smooth 1-D value noise, to keep the cycle from feeling mechanical
+function noise1(x) {
+  const i = Math.floor(x), f = x - i;
+  const h = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+  const u = f * f * (3 - 2 * f);
+  return h(i) * (1 - u) + h(i + 1) * u;
+}
+
+let playing = true, clockT = 0, colourClock = 0, last = performance.now();
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, 1 / 20);
+  last = now;
+  if (playing) clockT += dt;
+
+  matPass.uniforms.uTime.value  = clockT;
+  compPass.uniforms.uTime.value = clockT;
+
+  // ── breathe envelope: 0 = crisp and dense, 1 = diffused and luminous.
+  //    Computed here, not in GLSL, so the material and the post chain are
+  //    guaranteed to be on the same phase.
+  const periodSec = P.period > 0 ? P.period : 5.2;
+  const base = 0.5 - 0.5 * Math.cos(2 * Math.PI * clockT / periodSec);
+  let   env  = base * (0.78 + 0.44 * noise1(clockT * 0.07));
+  env = Number.isFinite(env) ? Math.max(0, Math.min(1, env)) : 0;
+  matPass.uniforms.uEnv.value  = env;
+  compPass.uniforms.uEnv.value = env;
+  // (damped below once holdF is known)
+
+  // ── reveal cycle: wipe in -> hold -> wipe out -> empty beat
+  const R = Math.max(0.1, P.revealT), H = Math.max(0, P.holdT), G = CONFIG.gapSec;
+  const cycle = R + H + R + G;
+  const ct = clockT % cycle;
+  const FAR = 1.45, ease = x => x * x * (3 - 2 * x);
+  let front = FAR, back = -FAR;
+  if (ct < R)              front = -FAR + 2 * FAR * ease(ct / R);
+  else if (ct < R + H)     { /* fully on screen */ }
+  else if (ct < R + H + R) back = -FAR + 2 * FAR * ease((ct - R - H) / R);
+  else                     back = FAR;
+  if (NOCYCLE) { front = FAR; back = -FAR; }
+  matPass.uniforms.uFront.value = front;
+  matPass.uniforms.uBack.value  = back;
+
+  // presence: 0 absent, 1 fully on screen
+  let pres = 1;
+  if (ct < R)              pres = ease(ct / R);
+  else if (ct < R + H)     pres = 1;
+  else if (ct < R + H + R) pres = 1 - ease((ct - R - H) / R);
+  else                     pres = 0;
+  if (NOCYCLE) pres = 1;
+  matPass.uniforms.uPres.value = pres;
+
+  // ── hold: ease the colour clock to a stop across the hold window, so the
+  //    gradient decelerates onto its resting hue instead of snapping
+  let holdF = 0;
+  if (!NOCYCLE && ct >= R) {
+    // eases to a stop as the hold begins and STAYS stopped through the
+    // exit, so the band travels exactly once per loop
+    const u = Math.min(1, (ct - R) / Math.max(0.22 * H, 0.15));
+    holdF = u * u * (3 - 2 * u);
+  }
+  if (playing) colourClock += dt * P.speed * (1 - holdF);
+  matPass.uniforms.uCT.value   = colourClock;
+  matPass.uniforms.uHold.value = holdF;
+
+  // flatten: 1 while held (one colour), easing back to 0 for the exit so
+  // the full gradient returns on the way out
+  let flat = 0;
+  if (!NOCYCLE) {
+    if (ct >= R && ct < R + H) {
+      const u = Math.min(1, (ct - R) / Math.max(0.25 * H, 0.2));
+      flat = u * u * (3 - 2 * u);
+    } else if (ct >= R + H && ct < R + H + R) {
+      const u = Math.min(1, (ct - R - H) / Math.max(0.35 * R, 0.2));
+      flat = 1 - u * u * (3 - 2 * u);
+    }
+  }
+  matPass.uniforms.uFlat.value = flat;
+
+  // live cycle state, for inspection from the console
+  window.__dbg = { ct: +ct.toFixed(2), cycle: +cycle.toFixed(2),
+                   pres: +pres.toFixed(3), prog: +matPass.uniforms.uProg.value.toFixed(3),
+                   flat: +flat.toFixed(3), hold: +holdF.toFixed(3) };
+
+  const envHeld = env * (1 - holdF);
+  matPass.uniforms.uEnv.value  = envHeld;
+  compPass.uniforms.uEnv.value = envHeld;
+
+  // colour sweep runs once, during the entrance, then stays put
+  matPass.uniforms.uProg.value = NOCYCLE ? 1 : (ct < R ? ease(ct / R) : (ct < R + H + R ? 1 : 0));
+  matPass.uniforms.uMode.value = P.style;
+
+  if (P.style >= 2.5) {            // bloom-away forces the breathe open
+    const e2 = Math.max(env, 1 - pres);
+    matPass.uniforms.uEnv.value = e2;
+    compPass.uniforms.uEnv.value = e2;
+  }
+
+  // material → FBO
+  render(matPass, sceneRT);
+
+  // down chain
+  let src = sceneRT;
+  for (let i = 0; i < down.length; i++) {
+    downPass.uniforms.uTex.value = src.texture;
+    downPass.uniforms.uTexel.value.set(1 / src.width, 1 / src.height);
+    render(downPass, down[i]);
+    src = down[i];
+  }
+  // up chain (coarsest first)
+  const n = down.length;
+  renderer.setRenderTarget(up[n - 1]);
+  upPass.uniforms.uTex.value  = down[n - 1].texture;
+  upPass.uniforms.uPrev.value = down[n - 1].texture;
+  upPass.uniforms.uMix.value  = 0.0;
+  upPass.uniforms.uTexel.value.set(1 / down[n - 1].width, 1 / down[n - 1].height);
+  render(upPass, up[n - 1]);
+  upPass.uniforms.uMix.value = 0.50;
+  for (let i = n - 2; i >= 0; i--) {
+    upPass.uniforms.uTex.value  = down[i].texture;
+    upPass.uniforms.uPrev.value = up[i + 1].texture;
+    upPass.uniforms.uTexel.value.set(1 / up[i + 1].width, 1 / up[i + 1].height);
+    render(upPass, up[i]);
+  }
+
+  // composite
+  compPass.uniforms.uScene.value = sceneRT.texture;
+  const lvl = i => up[Math.min(i, up.length - 1)].texture;
+  compPass.uniforms.uU0.value = lvl(0);
+  compPass.uniforms.uU1.value = lvl(1);
+  compPass.uniforms.uU2.value = lvl(2);
+  compPass.uniforms.uU3.value = lvl(3);
+  compPass.uniforms.uU4.value = lvl(4);
+  render(compPass, null);
+}
+requestAnimationFrame(frame);
+
+/* ════════════════════════════════════════════════════════════════
+   7 · CONTROLS
+   ════════════════════════════════════════════════════════════════ */
+const BIND = {
+  motion:  [matPass,  'uMotion'],
+  style:   [matPass,  'uMode'],
+  revealT: [null,     'revealT'],
+  holdT:   [null,     'holdT'],
+  hue:     [matPass,  'uHueC'],
+  holdHue: [matPass,  'uHoldHue'],
+  sweep:   [matPass,  'uTravel'],
+  irid:    [matPass,  'uIrid'],
+  speed:   [matPass,  'uSpeed'],
+  refract: [matPass,  'uRefract'],
+  edge:    [matPass,  'uEdge'],
+  distort: [matPass,  'uDistort'],
+  breathe: [compPass, 'uBreathe'],
+  period:  [null,      'period'],   // JS-side: read from P each frame
+  blur:    [compPass, 'uBlur'],
+  sharp:   [compPass, 'uSharp'],
+  bloom:   [compPass, 'uBloom'],
+};
+
+function apply(key) {
+  const [mat, uni] = BIND[key];
+  if (mat) mat.uniforms[uni].value = P[key];
+  else CONFIG[uni] = P[key];
+  const STYLES  = ['wipe', 'dissolve', 'contract', 'bloom away', 'bleed', 'ripple'];
+  const MOTIONS = ['drift', 'sweep', 'current', 'pulse', 'swirl', 'shimmer'];
+  const NAMED   = { style: STYLES, motion: MOTIONS };
+  document.getElementById('v-' + key).textContent =
+    NAMED[key] ? NAMED[key][P[key]] : P[key].toFixed(2);
+  document.getElementById(key).value = P[key];
+}
+
+for (const key of Object.keys(BIND)) {
+  document.getElementById(key).addEventListener('input', e => {
+    P[key] = parseFloat(e.target.value);
+    apply(key);
+  });
+  apply(key);
+}
+
+const toggleBtn = document.getElementById('toggle');
+toggleBtn.addEventListener('click', () => {
+  playing = !playing;
+  toggleBtn.textContent = playing ? 'Pause' : 'Play';
+});
+document.getElementById('reset').addEventListener('click', () => {
+  Object.assign(P, DEFAULTS);
+  Object.keys(BIND).forEach(apply);
+  clockT = 0; colourClock = 0;
+  playing = true; toggleBtn.textContent = 'Pause';
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'h' || e.key === 'H') document.getElementById('ui').classList.toggle('hidden');
+  if (e.code === 'Space') { e.preventDefault(); toggleBtn.click(); }
+});
+</script>
+</body>
+</html>

@@ -39,7 +39,7 @@
 .shot {
   display: block;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: 0;
 }
 /* The blog puts every embed in one frame: a hairline and a radius. A clip
    whose content is light needs separating from the paper, and a hairline does
@@ -51,7 +51,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: var(--radius);
+  border-radius: 0;
   /* No hairline. Against a dark or saturated clip a 1px light border reads as
      an outline with a seam where it meets the frame; the lift already does the
      separating. */
@@ -69,7 +69,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: 0;
   box-shadow: var(--frame-lift);
   /* NO background of any kind on this element, not even transparent. Each
      piece paints its own ground — protocol is #0a0a0a with white type — and
@@ -137,7 +137,7 @@
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: var(--radius);
+  border-radius: 0;
   box-shadow: var(--frame-lift);
 }
 
@@ -181,7 +181,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: var(--frame-lift);
 }
 .sheet figcaption {
@@ -195,4 +195,73 @@
 
 @media (max-width: 560px) {
   .sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The link out to the live site, which is all that is left where the spec
+   list used to be. A rule under it rather than a colour, so it reads as a
+   link without putting colour on the page. Same treatment as the v4 pages. */
+.visit-row { margin: 2.5rem 0 0; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+/* The foot of a case study, as on eight-sleep.html: what the work was, then
+   the link directly under it. Fixed gaps so both sit in the same place on
+   every case study. */
+.info { margin: 96px 0 0; max-width: 620px; }
+.info p { margin: 0 0 22px; font-size: 17px; line-height: 1.5; letter-spacing: -.005em; text-wrap: pretty; color: var(--ink); }
+.visit {
+  display: inline-block;
+  font-size: 13.5px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+  transition: border-color 180ms ease;
+}
+.visit:hover { border-bottom-color: var(--ink); }
+.visit span { color: var(--ink-faint); margin-left: .4em; }
+
+/* ---- Header ----------------------------------------------------------
+   These four pages were still on the older .masthead, which carries only
+   the wordmark and Explorations. Eight Sleep and Maeve use .top, which also
+   carries Contact and the location and sets the wordmark as a back link -
+   so arriving at a case study from a shared link showed one of two
+   different headers depending on which project it was. This is the .top
+   rule from those pages, so all six now match the index. The overlay hides
+   both kinds, so nothing here changes how a case study opens from the
+   index; it only affects a direct visit. */
+header.top{display:flex;align-items:flex-start;justify-content:space-between;
+  gap:24px;padding:22px 0 0}
+/* Set like the bio: same weight, same tight letter-spacing, just smaller.
+   See index.html - the wordmark should read as writing, not furniture. */
+header.top .id{font-size:17px;font-weight:500;letter-spacing:-.02em;line-height:1}
+header.top{align-items:baseline}
+/* Beside the wordmark, not centred in the header. */
+header.top nav{margin-right:auto}
+@media (max-width:620px){ header.top .id{font-size:16px} }
+header.top .id a{color:inherit;text-decoration:none}
+header.top .id a:hover{opacity:.55}
+header.top nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute)}
+header.top nav a{color:inherit;text-decoration:none}
+header.top nav a:hover{color:var(--ink)}
+header.top .where{font-size:12.5px;color:var(--mute);text-align:right}
+
+@media (hover:none){
+  header.top .id a, header.top nav a{ padding:13px 8px; margin:-13px -8px; }
+}
+@media (max-width:620px){
+  header.top .where{display:none}
+}
+
+/* ---- The opening -----------------------------------------------------
+   Eight Sleep and Maeve open with 144px between the header and the project
+   title, and 63px before the first frame. These four opened at half that,
+   so two case studies read as two different templates to anyone arriving
+   on one directly from a shared link. Matched to the pair.
+
+   The 63px is split: 24px of it is main's own row-gap, which grid adds to
+   the margin rather than collapsing with it, so the margin carries the
+   remaining 39. */
+.wrap--work main > .project-head{
+  /* 72, not 144: the page already carries 72px above the first grid child,
+     and this adds to it rather than collapsing with it. */
+  margin-top: 72px;
+  margin-bottom: 39px;
 }

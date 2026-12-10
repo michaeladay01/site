@@ -1695,16 +1695,17 @@ footer {
   transform-origin: 16px 16px;
 }
 .protocol-disc { fill: var(--protocol-disc); opacity: 0; transition: opacity 180ms var(--ease-out); }
+/* No transition and no weight here: the tick is drawn out of its vertex by
+   protocol.js on a spring, one frame at a time, and its stroke-width thins
+   while it travels. A rule in the sheet would win over the attribute and
+   flatten that. */
 .protocol-tick {
   stroke: var(--protocol-ink);
-  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0;
-  transition: opacity 180ms var(--ease-out) 60ms;
 }
 .is-done .protocol-disc { opacity: 1; }
-.is-done .protocol-tick { opacity: 1; }
 /* Under the disc the completed arc and track would only muddy the edge. */
 .is-done .protocol-arc,
 .is-done .protocol-track { opacity: 0; }
@@ -1750,8 +1751,7 @@ footer {
 .protocol-frame.is-still::before,
 .protocol-frame.is-still::after { display: none; }
 .protocol-frame.is-still .protocol-row,
-.protocol-frame.is-still .protocol-disc,
-.protocol-frame.is-still .protocol-tick { transition: none; }
+.protocol-frame.is-still .protocol-disc { transition: none; }
 
 /* One frame with every transition off, so the reel can cut into the middle of
    a piece instead of sliding into it. The class goes on the piece's own root,
@@ -2655,3 +2655,26 @@ footer {
   transition: text-decoration-color 150ms var(--ease-out);
 }
 .spec dd a:hover { text-decoration-color: var(--ink); }
+
+
+/* ---- The opening frame of a case study -------------------------------
+   Each project now opens on the very artwork its index card shows, so the
+   card morphs into it with nothing changing but scale. The tiles are all
+   1680x1120, so the frame is 3:2 and shows them whole.
+
+   The doubled class is deliberate: work.css forces .shot > img to 16/9,
+   and .shot.is-cover > img outranks it on specificity rather than on load
+   order, so this holds whichever sheet is last. Height comes from the
+   image, so no wrapper aspect-ratio can letterbox it. */
+.shot.is-cover > img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:3 / 2;
+  object-fit:cover;
+}
+.shot.is-cover{background:none}
+
+/* The opening frame spans every column of the grid it sits in, so it reads as
+   a hero and still inherits that grid's gap below it. */
+.shot.is-cover{grid-column:1 / -1}

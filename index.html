@@ -1,302 +1,162 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Michaela Day</title>
-<meta name="description" content="Motion designer working across brand and digital. Paris.">
+<meta name="description" content="Michaela Day is a motion designer in Paris working across brand and digital.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Michaela Day">
-<meta property="og:description" content="Motion designer working across brand and digital. Paris.">
-<meta property="og:image" content="media/rain/icon.jpg">
+<meta property="og:title" content="Michaela Day — Motion Designer">
+<meta property="og:description" content="Michaela Day is a motion designer in Paris working across brand and digital.">
+<meta property="og:image" content="v4-media/eightsleep/tile.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Inter is only used for the name. Loaded as a blocking stylesheet it
-     holds up the first paint of the page you are transitioning INTO, which
-     shows up as a pause before the morph starts. This loads it out of band
-     and applies it when it arrives; Helvetica carries the page until then. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
-      media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"></noscript>
-<!-- The card posters. Without these a card can still be blank when it is
-     clicked, and the snapshot the morph carries across the page is then a
-     white box. The first two are the row you see without scrolling. -->
-<link rel="preload" as="image" href="media/rain/icon.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="media/runnit/carousel.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="media/specter/logo.jpg">
-<link rel="preload" as="image" href="media/bocci/mark.jpg">
-<link rel="stylesheet" href="style.css?v=96">
-<link rel="stylesheet" href="home.css?v=96">
-<!--
-  Home, after the THEO / Studioform / Merrell references.
+<style>
+  :root{
+    --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9;
+    --ease:cubic-bezier(.22,.8,.3,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1500px;margin:0 auto;padding:0 28px}
 
-  The three agree on a shape: a row of work seen all at once, one sentence
-  beside it, and the name said ONCE at a size nothing else comes near.
+  /* ---- header: the name is small now, the work is the page ---- */
+  header{display:flex;align-items:flex-start;justify-content:space-between;
+    gap:24px;padding:22px 0 0}
+  /* The wordmark is set the way the bio is set - same weight, same tight
+     letter-spacing - just smaller. It is the one piece of type that should
+     feel like it belongs to the writing rather than to the furniture. */
+  .id{font-size:17px;font-weight:500;letter-spacing:-.02em;line-height:1;
+    color:inherit;text-decoration:none}
+  a.id:hover{opacity:.55}
+  @media (hover:none){
+    header .id, header nav a{ padding:13px 8px; margin:-13px -8px; }
+  }
+  /* The nav sits beside the wordmark rather than in the middle of the header:
+     margin-right:auto takes the slack, so the links group to the left and
+     everything after them is pushed to the far edge. */
+  header{align-items:baseline}
+  header nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute);
+    margin-right:auto}
+  header nav a:hover{color:var(--ink)}
+  .where{font-size:12.5px;color:var(--mute);text-align:right}
+  @media (max-width:620px){ .where{display:none} }
+  @media (max-width:620px){ .id{font-size:16px} }
 
-  The name is not in the masthead here. That was the thing that made the big
-  type feel wrong last time — not its size, but that the page said who you
-  were twice. All three references carry nav only up top for the same reason.
--->
-<script>
-  /* Arriving through a view transition, the page must not also perform its
-     entrance stagger: the morph and a page-wide fade-and-rise run at the same
-     time and fight each other. This has to be set before first paint, so it
-     is inline in the head rather than in a file.
+  /* ---- statement, set large the way MW does it ---- */
+  .statement{max-width:21em;margin:16vh 0 14vh;
+    font-size:clamp(26px,3.4vw,46px);line-height:1.14;letter-spacing:-.025em;font-weight:500}
+  .statement em{font-style:normal;color:var(--mute)}
 
-     The clearing matters as much as the setting. These pages come back from
-     the back/forward cache with their DOM exactly as it was left — including
-     the is-leaving class that was added to kill the 3D context on the way out.
-     Left in place it permanently disables the card hover on the page you
-     return to. */
-  window.addEventListener('pagereveal', function (e) {
-    if (!e.viewTransition) return;
-    var root = document.documentElement;
-    root.classList.add('is-arriving');
-    /* Going back is a different move from going in, so it gets a different
-       animation. Either the browser tells us (a real back/forward traverse)
-       or the page we left did, on its way out. */
-    var flag = false;
-    try { flag = sessionStorage.getItem('md-back') === '1'; } catch (err) {}
-    try { sessionStorage.removeItem('md-back'); } catch (err) {}
+  /* ---- work: stills, consistent crop, two aligned columns ---- */
+  .work{display:grid;grid-template-columns:1fr 1fr;gap:9vh 26px}
+  .card{display:block}
+  .shot{aspect-ratio:3/2;overflow:hidden;background:#f3f3f3}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block;
+    transition:transform .7s var(--ease)}
+  .card:hover .shot img{transform:scale(1.014)}
+  .hd{display:flex;align-items:baseline;justify-content:space-between;
+    gap:16px;margin-top:13px}
+  .nm{font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .nm .out{font-size:11.5px;font-weight:400;color:var(--mute);margin-left:7px}
+  .yr{font-size:11.5px;color:var(--mute)}
 
-    /* Only the index and Explorations can be arrived AT backwards; a project
-       page is always somewhere you went to. Checking that stops the flag a
-       project page sets on its way out from being read by the next project
-       page along. */
-    var here = location.pathname.split('/').pop() || 'index.html';
-    var isIndex = here === 'index.html' || here === 'explorations.html';
-
-    var back = flag && isIndex;
-
-    /* Safari has no Navigation API, so navigation.activation cannot be relied
-       on for the direction — which is why this was never firing. The flag is
-       set by the page being left, on pagehide, which happens for every way of
-       leaving including the browser's own back button. */
-    if (!back && isIndex && window.navigation && navigation.activation) {
-      back = navigation.activation.navigationType === 'traverse';
-    }
-    if (back) root.classList.add('is-back');
-
-    /* Whatever direction this is, the index is the page ARRIVING, and an
-       arriving index must have no named card - otherwise it pairs with the
-       frame on the page being left and the tile flies backwards. The click
-       handler's inline name can still be on the card if this document came
-       out of the back/forward cache, and clearing it on pageshow is too late:
-       pagereveal is the last point before the snapshot is taken. */
-    document.querySelectorAll('[data-vt]').forEach(function (el) {
-      el.style.viewTransitionName = '';
-    });
-
-    /* And then don't transition at all.
-     *
-     * A cross-document transition means two full-viewport snapshots held and
-     * composited at once, and both of these pages are mostly playing video.
-     * It is the most expensive thing the site does, and arriving at the index
-     * it buys nothing: there is no pair to morph, so all it can produce is a
-     * cross-fade - one that also has to guess at a moment when the arriving
-     * page is fully painted, and looks like a blink when it guesses wrong.
-     *
-     * The transition earns its keep in exactly one place: the card flying
-     * into a project page. That is the project page arriving, and only the
-     * project pages keep theirs. Every other navigation is now immediate,
-     * which is what an ordinary link does and what cannot jank. */
-    e.viewTransition.skipTransition();
-
-    /* is-back is cleared when the transition has finished, NOT on pageshow.
-       On a back/forward-cache restore pageshow fires immediately — while the
-       animation is still running — and stripping the class mid-flight pulls
-       the rules out from under it, so it cancels and the page snaps into
-       place. The catch is there because the browser skips the transition
-       outright in some cases and an unhandled rejection is noise. */
-    /* ready rejects too when the transition is skipped, and nothing here
-       reads it — an untouched rejected promise is reported as an unhandled
-       error, which is where "AbortError: Transition was skipped" in the
-       console came from. */
-    if (e.viewTransition.ready) e.viewTransition.ready.catch(function () {});
-    e.viewTransition.finished
-      .catch(function () {})
-      .then(function () { root.classList.remove('is-back'); });
-  });
-  window.addEventListener('pageshow', function () {
-    /* is-arriving is NOT cleared here. It suppresses the entrance stagger, and
-       removing it mid-life flips [data-rise] from animation:none back to the
-       rise keyframes — which restarts them, fading the whole page in again
-       just after the morph has landed. That is the blink. It only needs
-       clearing for a page coming back from the bfcache, which gets a fresh
-       pagereveal anyway. */
-    /* Only the leftover card state is cleared here. is-arriving stays for the
-       life of the page and is-back is cleared by the transition itself. */
-    try { sessionStorage.removeItem('md-back'); } catch (err) {}
-    document.querySelectorAll('.is-leaving').forEach(function (el) {
-      el.classList.remove('is-leaving');
-    });
-    /* And the name the click put on the card it opened.
-       A back/forward cache restore hands back the same DOM, inline styles and
-       all, so without this the card you last opened would still be named when
-       you return - and that is a pair with the project page you are leaving,
-       which is the tile animation on the way back. Cleared on every show, so
-       the index is only ever named during the one navigation that uses it. */
-    document.querySelectorAll('[data-vt]').forEach(function (el) {
-      el.style.viewTransitionName = '';
-    });
-  });
-</script>
-<!-- Build the page before it is asked for.
-     Hovering a card is a reliable signal that it is about to be clicked, and
-     "moderate" eagerness acts on exactly that - roughly 200ms of hover, or a
-     pointer going down. The browser then fetches AND RENDERS the project page
-     in the background, so by the time the click lands there is nothing left
-     to fetch, parse or lay out: the navigation activates a document that is
-     already painted.
-
-     That is what removes the stall. The media was never the problem - every
-     card's clip is the same file as the hero it flies into, already in the
-     cache - it was the page itself: fetch, parse, layout, decode, all of it
-     happening in the moment you were trying to watch something move.
-
-     It also makes the morph itself steadier, because the arriving page's
-     snapshot is taken from a document that has finished rendering rather than
-     one mid-flight.
-
-     Chrome and Edge act on this; Safari ignores it and behaves as before, so
-     it is a gain where it is understood and costs nothing where it is not.
-     Restricted to same-origin hrefs as well: the Questrade card points at
-     mouthwash.studio, which cannot be prerendered anyway, and there is no
-     reason to have the browser consider it.
-     Only on hover, so at most one page is ever built ahead. -->
-<script type="speculationrules">
-{
-  "prerender": [
-    {
-      "where": {
-        "and": [
-          { "selector_matches": ".strip .card" },
-          { "href_matches": "/*" }
-        ]
-      },
-      "eagerness": "moderate"
-    }
-  ]
-}
-</script>
+  /* ---- footer ---- */
+  footer{margin:18vh 0 40px;padding-top:22px;border-top:1px solid var(--line)}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .cols h4{margin:0 0 9px;font-size:11px;font-weight:500;color:var(--mute);
+    letter-spacing:.04em}
+  .cols li{list-style:none;font-size:12.5px;line-height:1.75}
+  .cols ul{margin:0;padding:0}
+  /* a{} above strips every link on the page, so the footer links need their
+     own mark: a rule under them that fills in on hover, the same gesture as
+     the .visit link on a case study. */
+  .cols li a{border-bottom:1px solid var(--line);padding-bottom:1px;
+    transition:border-color 180ms ease}
+  .cols li a:hover{border-bottom-color:var(--ink)}
+  .sign{display:flex;justify-content:space-between;margin-top:9vh;
+    font-size:11.5px;color:var(--mute)}
+  @media(max-width:860px){
+    .work{grid-template-columns:1fr;gap:7vh 0}
+    .cols{grid-template-columns:1fr 1fr}
+    .statement{margin:9vh 0 8vh}
+  }
+</style>
+<link rel="stylesheet" href="overlay.css?v=32">
 </head>
 <body>
+<div class="wrap">
 
-<div class="wrap wrap--home">
-
-  <!-- Nav only. The name is said once, at the bottom. -->
-  <header class="topbar" data-rise="1">
-    <p class="wordmark" aria-current="page">Michaela&nbsp;Day</p>
-    <nav class="nav">
+  <header>
+    <a class="id" href="index.html">Michaela&nbsp;Day</a>
+    <nav>
       <a href="explorations.html">Explorations</a>
       <a href="mailto:studio@michaela.day">Contact</a>
     </nav>
-    <p class="role">Motion Designer, Paris</p>
+    <div class="where">Motion Designer, Paris</div>
   </header>
 
-  <main>
-    <p class="opening" data-rise="2">
-      I&#8217;m a motion designer working across brand and digital. I like good
-      ideas, trying things out and getting a little too invested in the details.
-    </p>
+  <p class="statement">I’m a motion designer working across brand and digital,
+    <em>with a soft spot for thoughtful ideas, playful experimentation and the
+    details that bring things together.</em></p>
 
-    <!-- Four pieces at once rather than one at a time. A visitor should see
-         the range before they read a word. -->
-    <section class="strip" data-rise="3" aria-label="Selected work">
-      <a class="card" href="rain.html">
-        <span class="frame"><video data-vt="rain" muted loop playsinline autoplay preload="metadata" poster="media/rain/icon.jpg">
-          <source src="media/rain/icon.webm" type="video/webm">
-          <source src="media/rain/icon.mp4" type="video/mp4">
-        </video></span>
-        <span class="card-label">Rain</span>
-      </a>
+  <div class="work">
 
-      <a class="card" href="runnit.html">
-        <span class="frame"><video data-vt="runnit" muted loop playsinline autoplay preload="metadata" poster="media/runnit/carousel.jpg">
-          <source src="media/runnit/carousel.webm" type="video/webm">
-          <source src="media/runnit/carousel.mp4" type="video/mp4">
-        </video></span>
-        <span class="card-label">Runnit</span>
-      </a>
+    <a class="card" href="https://mouthwash.studio/project/lululemon/" target="_blank" rel="noopener">
+      <div class="shot"><img src="v3-media/credited/lululemon.jpg" alt="lululemon"></div>
+      <div class="hd"><span class="nm">lululemon<span class="out">↗ MOUTHWASH Studio</span></span></div>
+    </a>
 
-      <a class="card" href="specter.html">
-        <span class="frame"><video data-vt="specter" muted loop playsinline autoplay preload="metadata" poster="media/specter/logo.jpg">
-          <source src="media/specter/logo.webm" type="video/webm">
-          <source src="media/specter/logo.mp4" type="video/mp4">
-        </video></span>
-        <span class="card-label">Specter</span>
-      </a>
+    <a class="card" href="eight-sleep.html">
+      <div class="shot"><img src="v4-media/eightsleep/tile.jpg" alt="Eight Sleep"></div>
+      <div class="hd"><span class="nm">Eight Sleep</span></div>
+    </a>
 
-      <a class="card" href="bocci.html">
-        <span class="frame"><video data-vt="bocci" muted loop playsinline autoplay preload="metadata" poster="media/bocci/mark.jpg">
-          <source src="media/bocci/mark.webm" type="video/webm">
-          <source src="media/bocci/mark.mp4" type="video/mp4">
-        </video></span>
-        <span class="card-label">Bocci</span>
-      </a>
+    <a class="card" href="maeve.html">
+      <div class="shot"><img src="v4-media/maeve/tile.svg" alt="Maeve"></div>
+      <div class="hd"><span class="nm">Maeve</span></div>
+    </a>
 
-      <!-- Eight Sleep: the star, rebuilt in code. A WebGL field with the mark
-           turning over it — the same piece that opens its page. -->
-      <a class="card card--code" href="eight-sleep.html">
-        <span class="stack" data-vt="eight-sleep">
-          <span class="layer is-on" data-es="star">
-            <span class="starfield">
-              <canvas class="starfield-canvas" aria-hidden="true"></canvas>
-              <span class="starfield-star">
-                <svg viewBox="-100 -100 200 200" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="starFillCard" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" class="star-stop-dark"/>
-                      <stop offset="1" class="star-stop-light"/>
-                    </linearGradient>
-                  </defs>
-                  <path fill="url(#starFillCard)"
-                        d="M 0,-100 C 4,-42 42,-4 100,0 C 42,4 4,42 0,100 C -4,42 -42,4 -100,0 C -42,-4 -4,-42 0,-100 Z"/>
-                </svg>
-              </span>
-            </span>
-          </span>
-        </span>
-        <span class="card-label">Eight Sleep</span>
-      </a>
+    <a class="card" href="https://mouthwash.studio/project/questrade/" target="_blank" rel="noopener">
+      <div class="shot"><img src="v4-media/questrade/tile.jpg" alt="Questrade"></div>
+      <div class="hd"><span class="nm">Questrade<span class="out">↗ MOUTHWASH Studio</span></span></div>
+    </a>
 
-      <!-- The one card that leaves: the case study is MOUTHWASH's, so the
-           link goes to them rather than to a page of mine restating it. -->
-      <a class="card" href="https://mouthwash.studio/project/questrade/"
-         target="_blank" rel="noopener">
-        <span class="frame"><img src="media/questrade/hero.jpg" alt=""></span>
-        <span class="card-label">Questrade<span class="out">&#8599;</span></span>
-      </a>
-    </section>
+    <a class="card" href="runnit.html">
+      <div class="shot"><img src="v4-media/stills/runnit-lockup.jpg" alt="Runnit"></div>
+      <div class="hd"><span class="nm">Runnit</span></div>
+    </a>
 
-    <!-- The credit as a sentence, not a wall of columns. -->
-  </main>
+    <a class="card" href="bocci.html">
+      <div class="shot"><img src="v4-media/bocci/tile.svg" alt="Bocci"></div>
+      <div class="hd"><span class="nm">Bocci</span></div>
+    </a>
 
-  <footer class="signoff" data-rise="5">
-    <h1 class="hero-name">Michaela&nbsp;Day</h1>
+    <a class="card" href="specter.html">
+      <div class="shot"><img src="v4-media/specter/tile.jpg" alt="Specter"></div>
+      <div class="hd"><span class="nm">Specter</span></div>
+    </a>
 
-    <!-- The roster: two quiet columns. The collaborators are links straight to
-         their sites; the client names are facts and do not respond. -->
-    <div class="cols" data-rise="6">
-      <div class="col">
-        <h3>Selected clients</h3>
-        <ul>
-          <li>Lululemon</li>
-          <li>Sesame</li>
-          <li>Eight Sleep</li>
-          <li>Rain</li>
-          <li>Bocci</li>
-          <li>Programme</li>
-          <li>Runnit</li>
-          <li>Specter</li>
-        </ul>
+    <a class="card" href="rain.html">
+      <div class="shot"><img src="v4-media/rain/tile.svg" alt="Rain"></div>
+      <div class="hd"><span class="nm">Rain</span></div>
+    </a>
+
+  </div>
+
+  <footer>
+    <div class="cols">
+      <div>
+        <h4>Selected clients</h4>
+        <ul><li>Lululemon</li><li>Sesame</li><li>Eight Sleep</li><li>Rain</li>
+            <li>Bocci</li><li>Maeve</li><li>Programme</li><li>Runnit</li><li>Specter</li></ul>
       </div>
-
-      <div class="col">
-        <h3>Collaborators</h3>
+      <div>
+        <h4>Collaborators</h4>
         <ul>
           <li><a href="https://mouthwash.studio" target="_blank" rel="noopener">MOUTHWASH Studio</a></li>
           <li><a href="https://studiofrith.com" target="_blank" rel="noopener">Studio Frith</a></li>
@@ -305,126 +165,15 @@
           <li><a href="https://link-kit.com/robertjamespowell" target="_blank" rel="noopener">Go Design Lab</a></li>
         </ul>
       </div>
-
+      <div>
+        <h4>Contact</h4>
+        <ul><li><a href="mailto:studio@michaela.day">studio@michaela.day</a></li></ul>
+      </div>
     </div>
-    <p class="signoff-meta">
-      <a href="mailto:studio@michaela.day">studio@michaela.day</a>
-      <span>Available for commissions</span>
-    </p>
+    <div class="sign"><span>Michaela Day</span><span>Available for commissions</span></div>
   </footer>
 
 </div>
-
-<script src="starfield.js"></script>
-<script src="name.js?v=8"></script>
-<script>
-/* The hover.
-   One rAF writes the cursor's position inside the hovered card to two custom
-   properties, normalised to -1..1 from its centre. Every transform in the
-   stylesheet is a function of those two numbers, so there is one source of
-   truth and nothing to keep in sync. Writes are coalesced to a frame — a
-   pointermove fires far more often than the screen refreshes, and setting a
-   property per event is how this kind of thing ends up janky. */
-(function () {
-  'use strict';
-  var strip = document.querySelector('.strip');
-  if (!strip) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!window.matchMedia('(hover: hover)').matches) return;
-
-  var card = null, px = 0, py = 0, raf = 0;
-
-  function write() {
-    raf = 0;
-    if (!card) return;
-    card.style.setProperty('--mx', px.toFixed(3));
-    card.style.setProperty('--my', py.toFixed(3));
-  }
-
-  strip.addEventListener('pointermove', function (e) {
-    var el = e.target.closest ? e.target.closest('.card') : null;
-    if (!el) return;
-    if (el !== card) { clear(); card = el; strip.classList.add('is-hovering'); }
-    var r = el.getBoundingClientRect();
-    /* -1 at the left/top edge, +1 at the right/bottom. */
-    px = ((e.clientX - r.left) / r.width) * 2 - 1;
-    py = ((e.clientY - r.top) / r.height) * 2 - 1;
-    if (!raf) raf = requestAnimationFrame(write);
-  }, { passive: true });
-
-  function clear() {
-    if (card) { card.style.removeProperty('--mx'); card.style.removeProperty('--my'); }
-  }
-
-  strip.addEventListener('pointerleave', function () {
-    clear();
-    card = null;
-    strip.classList.remove('is-hovering');
-  });
-
-  /* Leaving the page.
-
-     Two things have to happen before the browser takes its snapshot, and both
-     happen synchronously in this handler so they are in the snapshot:
-
-       the tilt is removed, or the morph starts from a tilted box
-       the clip's position is written down, so the frame it lands on is the
-       frame it left rather than a jump back to zero */
-  /* Take the tilt out on press, so the click has nothing left to snap.
-     Removed again on release or cancel, because a press that does not become
-     a navigation should just go back to following the cursor. */
-  strip.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest ? e.target.closest('.card') : null;
-    if (el) el.classList.add('is-pressing');
-  });
-
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-    strip.addEventListener(ev, function () {
-      document.querySelectorAll('.card.is-pressing').forEach(function (el) {
-        el.classList.remove('is-pressing');
-      });
-    });
-  });
-
-  strip.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('.card') : null;
-    if (!el) return;
-    clear();
-    card = null;
-    strip.classList.remove('is-hovering');
-    el.classList.add('is-leaving');
-    strip.classList.add('is-leaving');
-
-    var vid = el.querySelector('video');
-    var vt = el.querySelector('[data-vt]');
-
-    /* Name the card being clicked, here and nowhere else.
-       The stylesheet names only the project page's frame, so this is the
-       other half of the pair and it exists for exactly one navigation. Come
-       back and the index is a fresh document, or one out of the back/forward
-       cache with this inline style gone, and either way no card is named - so
-       no pair can form on the way back and the pages cross-fade instead of
-       flying a tile to somewhere off screen. */
-    if (vt) vt.style.viewTransitionName = 'vt-' + vt.getAttribute('data-vt');
-
-    if (vid && vt && !isNaN(vid.currentTime)) {
-      try {
-        sessionStorage.setItem('md-at:' + vt.getAttribute('data-vt'), String(vid.currentTime));
-      } catch (err) {}
-    }
-  }, true);
-}());
-</script>
-
-<script>
-/* The card holds one coded piece: it mounts itself and runs. */
-(function () {
-  if (!window.Pieces) return;
-  [].forEach.call(document.querySelectorAll('.card--code .layer'), function (el) {
-    var p = window.Pieces[el.getAttribute('data-es')];
-    if (p && p.mount) p.mount(el);
-  });
-}());
-</script>
+<script src="overlay.js?v=32"></script>
 </body>
 </html>

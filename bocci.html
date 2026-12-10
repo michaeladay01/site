@@ -25,8 +25,8 @@
      poster is painted before the morph starts; without it the browser
      snapshots an undecoded video and the frame travels as a grey box. -->
 <link rel="preload" as="image" href="media/bocci/mark.jpg" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=96">
-<link rel="stylesheet" href="work.css?v=96">
+<link rel="stylesheet" href="style.css?v=99">
+<link rel="stylesheet" href="work.css?v=104">
 <script>
   /* Arriving through a view transition, the page must not also perform its
      entrance stagger: the morph and a page-wide fade-and-rise run at the same
@@ -102,10 +102,10 @@
 
 <div class="wrap wrap--work">
 
-  <header class="masthead" data-rise="1">
-    <p class="wordmark"><a class="home" href="index.html">Michaela&nbsp;Day</a></p>
-    <nav class="nav"><a href="explorations.html">Explorations</a></nav>
-    <p class="role">Motion Designer<br>Paris, France</p>
+  <header class="top" data-rise="1">
+    <div class="id"><a href="index.html">&larr;&nbsp;Michaela&nbsp;Day</a></div>
+    <nav><a href="explorations.html">Explorations</a><a href="mailto:studio@michaela.day">Contact</a></nav>
+    <div class="where">Motion Designer, Paris</div>
   </header>
 
   <main>
@@ -114,17 +114,18 @@
     </section>
 
     <section class="shots" data-rise="4">
+      <!-- The case study opens on the same artwork its card shows, so the
+           card expands straight into it: same image, same 3:2 crop, only the
+           scale changes. It lives INSIDE this grid, spanning every column,
+           so the gap beneath it is the page's own - 14px here, 24px on the
+           work pages - instead of a margin that would have to be guessed. -->
+      <div class="shot is-cover">
+        <img src="v4-media/bocci/tile.svg" alt="Bocci">
+      </div>
       <div class="shot">
         <video muted loop playsinline autoplay preload="auto" poster="media/bocci/mark.jpg" data-vt="bocci">
           <source src="media/bocci/mark.webm" type="video/webm">
           <source src="media/bocci/mark.mp4" type="video/mp4">
-        </video>
-      </div>
-
-      <div class="shot">
-        <video muted loop playsinline autoplay preload="metadata" poster="media/bocci/site.jpg">
-          <source src="media/bocci/site.webm" type="video/webm">
-          <source src="media/bocci/site.mp4" type="video/mp4">
         </video>
       </div>
       <div class="sheet">
@@ -162,13 +163,94 @@
         </figure>
       </div>
 
+      <div class="shot">
+        <video muted loop playsinline autoplay preload="metadata" poster="media/bocci/dancers.jpg">
+          <source src="media/bocci/dancers.webm" type="video/webm">
+          <source src="media/bocci/dancers.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="sheet">
+        <figure>
+          <img src="media/bocci/sheet-dancers/01.jpg" alt="">
+          <figcaption>0.0s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-dancers/02.jpg" alt="">
+          <figcaption>0.8s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-dancers/03.jpg" alt="">
+          <figcaption>0.9s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-dancers/04.jpg" alt="">
+          <figcaption>1.0s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-dancers/05.jpg" alt="">
+          <figcaption>1.1s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-dancers/06.jpg" alt="">
+          <figcaption>1.2s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-dancers/07.jpg" alt="">
+          <figcaption>1.4s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-dancers/08.jpg" alt="">
+          <figcaption>2.4s</figcaption>
+        </figure>
+      </div>
+
+      <div class="shot">
+        <video muted loop playsinline autoplay preload="metadata" poster="media/bocci/site.jpg">
+          <source src="media/bocci/site.webm" type="video/webm">
+          <source src="media/bocci/site.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="sheet">
+        <figure>
+          <img src="media/bocci/sheet-site/01.jpg" alt="">
+          <figcaption>0.0s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-site/02.jpg" alt="">
+          <figcaption>0.5s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-site/03.jpg" alt="">
+          <figcaption>1.0s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-site/04.jpg" alt="">
+          <figcaption>1.5s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-site/05.jpg" alt="">
+          <figcaption>2.0s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-site/06.jpg" alt="">
+          <figcaption>2.8s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-site/07.jpg" alt="">
+          <figcaption>3.3s</figcaption>
+        </figure>
+        <figure>
+          <img src="media/bocci/sheet-site/08.jpg" alt="">
+          <figcaption>3.8s</figcaption>
+        </figure>
+      </div>
+
     </section>
 
-    <dl class="spec">
-      <div><dt>Role</dt><dd>Motion direction, animation</dd></div>
-      <div><dt>Collaborators</dt><dd><a href="https://studiofrith.com" target="_blank" rel="noopener">Studio Frith</a></dd></div>
-      <div><dt>Scope</dt><dd>20th anniversary logo animation</dd></div>
-    </dl>
+    <section class="info">
+      <p>Motion direction and animation for Bocci’s 20th anniversary campaign, developing and executing a series of animations to celebrate the milestone.</p>
+      <a class="visit" href="https://bocci.com" target="_blank" rel="noopener">bocci.com<span>↗</span></a>
+    </section>
 
     <nav class="project-nav">
       <a href="specter.html">&#8592; Specter</a>

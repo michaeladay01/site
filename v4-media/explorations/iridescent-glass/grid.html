@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion and Transition Sheet</title>
+<style>
+  :root{ --bg:#dde0f5; --ink:#2a2d44; --line:rgba(42,45,68,.13); }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:400 11px/1.45 ui-sans-serif,-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  main{padding:26px 26px 40px;max-width:1280px;margin:0 auto}
+  h2{margin:0 0 4px;font-size:9.5px;font-weight:500;letter-spacing:.17em;
+     text-transform:uppercase;opacity:.5}
+  p.note{margin:0 0 16px;font-size:10.5px;opacity:.45;max-width:62ch}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:34px}
+  @media (min-width:1000px){ .grid{grid-template-columns:repeat(6,1fr);} }
+  figure{margin:0}
+  .frame{position:relative;aspect-ratio:1;border-radius:11px;overflow:hidden;
+    border:1px solid var(--line);background:#dde0f5;
+    box-shadow:0 1px 2px rgba(42,45,68,.04),0 10px 26px -16px rgba(42,45,68,.22)}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  figcaption{display:flex;justify-content:space-between;gap:8px;
+    margin-top:7px;letter-spacing:.02em}
+  figcaption b{font-weight:500;opacity:.8}
+  figcaption i{font-style:normal;opacity:.4;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+  <h2>Gradient motion</h2>
+  <p class="note">All six held permanently on screen so you can read the movement itself. Shared silhouette, identical timing.</p>
+  <div class="grid" id="motions"></div>
+
+  <h2>Enter and exit</h2>
+  <p class="note">All six on the same 6.5&thinsp;s loop — 2&thinsp;s in, 1.6&thinsp;s hold, 2&thinsp;s out, 0.9&thinsp;s empty — so they transition in step. Gradient motion fixed to drift.</p>
+  <div class="grid" id="styles"></div>
+</main>
+
+<script>
+  const MOTIONS = ['drift', 'sweep', 'current', 'pulse', 'swirl', 'shimmer'];
+  const STYLES  = ['wipe', 'dissolve', 'contract', 'bloom away', 'bleed', 'ripple'];
+
+  function tile(container, label, index, params) {
+    const fig = document.createElement('figure');
+    const frame = document.createElement('div');
+    frame.className = 'frame';
+    const f = document.createElement('iframe');
+    f.loading = 'eager';
+    f.src = 'index.html?tile=1&shape=0&' + params;
+    frame.appendChild(f);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = '<b>' + label + '</b><i>' + index + '</i>';
+    fig.appendChild(frame);
+    fig.appendChild(cap);
+    container.appendChild(fig);
+  }
+
+  MOTIONS.forEach((name, i) =>
+    tile(document.getElementById('motions'), name, i, 'motion=' + i + '&cycle=0'));
+  STYLES.forEach((name, i) =>
+    tile(document.getElementById('styles'), name, i, 'style=' + i + '&motion=0'));
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiments</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css?v=99">
+<style>
+  /* Scratch page. Nothing here is on the site. Tokens live here rather than in
+     style.css so the site stays exactly as it was. */
+  :root {
+    --grid-bg: #e6dcc7;
+    --grid-line: #ffffff;
+    --grid-near: #8d7a56;
+
+    /* Atlas. The drawn map's whole palette, read off Apple Maps itself rather
+       than off this page: a map that is warmed into the site's paper stops
+       reading as a map. Two block tones, because that is the single thing that
+       makes Apple's look like a city and not a grid - grey where people live,
+       tan where they shop. */
+    --map-land:    #eceae6;
+    --map-block:   #e1e0dd;
+    --map-block-b: #f2e6ce;
+    --map-road:    #ffffff;
+    --map-casing:  #cdccc8;
+    --map-park:    #c3e5a4;
+    --map-park-b:  #d6edc0;
+    --map-water:   #9ed5f5;
+    --map-label:   #76746f;
+    --map-halo:    #ffffff;
+    --map-pin:     #f5842a;
+    --map-pin-ring:#7cb8ec;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --map-land:    #1b1b1a;
+      --map-block:   #272726;
+      --map-block-b: #30291d;
+      --map-road:    #3d3c39;
+      --map-casing:  #2b2b29;
+      --map-park:    #1e2c1a;
+      --map-park-b:  #243120;
+      --map-water:   #143249;
+      --map-label:   #918d85;
+      --map-halo:    #141413;
+    }
+  }
+  .lab { display: flex; flex-direction: column; gap: 2.5rem; }
+  .lab h2 { font-size: 1rem; margin: 0; }
+  .lab figure { margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+  .lab-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+  }
+  .lab-frame canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+  /* The loom runs full bleed: it is the whole window until you scroll past it. */
+  .immersive { margin-inline: calc(50% - 50vw); }
+  .immersive .lab-frame { aspect-ratio: auto; height: 100svh; border-radius: 0; border-left: 0; border-right: 0; }
+  .immersive figcaption { margin-inline: auto; max-width: 34rem; padding-inline: 1.25rem; }
+  .immerse {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.72);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  .immerse:hover { color: #fff; border-color: rgba(255,255,255,0.5); }
+  .lab-frame:fullscreen { height: 100vh; }
+  .gridfield-canvas { background: var(--grid-bg); }
+
+  /* Treatment bench. The frame stays 16:9 and the controls sit under it in the
+     same column as the caption, so switching look never moves the frame. */
+  .treat-frame { background: #000; }
+  .treat-frame video { position: absolute; inset: 0; width: 100%; height: 100%;
+                       object-fit: cover; visibility: hidden; }
+  .treat-frame[data-fallback] video { visibility: visible; }
+  .treat-ui { display: flex; flex-direction: column; gap: 0.75rem; }
+  .treat-looks { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  .treat-look {
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-dim);
+    background: transparent; border: 1px solid var(--line);
+    border-radius: 999px; padding: 0.4rem 0.85rem; cursor: pointer;
+    transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out),
+                background-color 160ms var(--ease-out);
+  }
+  .treat-look:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .treat-look[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+  .treat-knobs { display: grid; gap: 0.5rem 1.25rem;
+                 grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .treat-knob { display: grid; grid-template-columns: 1fr auto; align-items: center;
+                gap: 0.25rem 0.5rem; }
+  .treat-knob span { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+                     text-transform: uppercase; color: var(--ink-faint); }
+  .treat-knob input { grid-column: 1 / -1; width: 100%; accent-color: var(--ink); margin: 0; }
+
+
+  /* Atlas. The map fills the frame; the readout floats on it and the form sits
+     under it in the caption column, so the frame never changes size. */
+  .atlas-frame { background: var(--map-land); }
+  .atlas-map { position: absolute; inset: 0; }
+  .atlas-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .atlas-credit {
+    position: absolute; right: 0.75rem; bottom: 0.5rem; margin: 0;
+    font-family: var(--mono); font-size: 0.5625rem; letter-spacing: 0.04em;
+    color: var(--map-label);
+  }
+  .atlas-credit a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
+  .atlas-readout {
+    position: absolute; left: 1rem; bottom: 1rem;
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.86); background: rgba(22,21,15,0.56);
+    border-radius: 999px; padding: 0.4rem 0.9rem;
+    backdrop-filter: blur(6px); pointer-events: none;
+    white-space: pre; opacity: 0; transition: opacity 320ms var(--ease-out);
+  }
+  .atlas-readout:not(:empty) { opacity: 1; }
+  .atlas-ui { display: flex; flex-direction: column; gap: 0.5rem; max-width: 34rem; }
+  .atlas-form { display: flex; gap: 0.5rem; }
+  .atlas-form input {
+    flex: 1; min-width: 0; font-family: var(--sans); font-size: 0.875rem;
+    color: var(--ink); background: transparent;
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 0.55rem 1rem;
+    transition: border-color 240ms var(--ease-out);
+  }
+  .atlas-form input:focus { outline: none; border-color: var(--ink-faint); }
+  .atlas-form input:disabled { color: var(--ink-faint); }
+  .atlas-form button {
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--bg); background: var(--ink);
+    border: 1px solid var(--ink); border-radius: 999px;
+    padding: 0.55rem 1.1rem; cursor: pointer;
+    transition: opacity 240ms var(--ease-out);
+  }
+  .atlas-form button:disabled { opacity: 0.4; cursor: default; }
+  .atlas-note {
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    color: var(--ink-faint); margin: 0; min-height: 1em;
+  }
+  .atlas-note[data-kind="warn"] { color: var(--ink-dim); }
+  .atlas-place { font-size: 0.875rem; color: var(--ink-dim); margin: 0; }
+
+  figcaption { color: var(--ink-dim); font-size: 0.875rem; max-width: 34rem; }
+  figcaption b { display: block; font-family: var(--mono); font-size: 0.6875rem;
+                 letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+                 font-weight: 400; margin-bottom: 0.25rem; }
+  .lab-back { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+              text-transform: uppercase; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <h1>Experiments</h1>
+    <p class="role">Not on the site. Scratch only.</p>
+  </header>
+
+  <main class="lab">
+
+    <figure id="loom" class="immersive">
+      <div class="lab-frame" id="loom-frame">
+        <canvas class="loom-canvas" aria-hidden="true"></canvas>
+        <button type="button" class="immerse" id="immerse">Immerse</button>
+      </div>
+      <figcaption>
+        <b>Loom</b>
+        A warp of light that gathers around whatever moves behind it, and fans
+        out again once it has passed. After a large format LED piece, built from
+        the behaviour rather than copied.
+      </figcaption>
+    </figure>
+
+    <figure id="treat">
+      <div class="lab-frame treat-frame" data-treat>
+        <video src="media/reel.mp4" poster="media/poster.jpg" muted loop playsinline
+               preload="auto" crossorigin="anonymous" aria-hidden="true"></video>
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <div class="treat-ui" data-treat-ui>
+        <div class="treat-looks" data-looks></div>
+        <div class="treat-knobs">
+          <label class="treat-knob" data-knob>
+            <span data-knob-label>&nbsp;</span>
+            <span data-knob-value>000</span>
+            <input type="range" min="0" max="100" value="0">
+          </label>
+          <label class="treat-knob" data-knob>
+            <span data-knob-label>&nbsp;</span>
+            <span data-knob-value>000</span>
+            <input type="range" min="0" max="100" value="0">
+          </label>
+          <label class="treat-knob" data-knob>
+            <span data-knob-label>&nbsp;</span>
+            <span data-knob-value>000</span>
+            <input type="range" min="0" max="100" value="0">
+          </label>
+        </div>
+      </div>
+      <figcaption>
+        <b>Treatment</b>
+        The reel played into a texture and graded live: thermal, motion heat,
+        ordered dither, edge extraction, bleed. Two of those are not functions
+        of the frame but of the frame and the last one, so a half resolution
+        ping-pong carries the previous luminance and a decaying motion charge -
+        which is why the heat map remembers where movement has been, and why
+        Bleed only tears where something actually moved. One program, six
+        branches, so the look changes without a recompile and the frame never
+        stops. The three sliders stay in the same place and get relabelled,
+        because the comparison is the subject.
+      </figcaption>
+    </figure>
+
+    <figure id="thermostat">
+      <div class="lab-frame therm-frame" data-thermostat></div>
+      <figcaption>
+        <b>Thermostat</b>
+        The Eight Sleep temperature card, out of the phone and laid across a
+        16:9 ground. One number drives the tint, the detent, the target and the
+        digits, and every leg of it is solved on the page's extended ease-out,
+        so the count spins up hard and settles long. Each digit's handover is
+        timed off the rate at that instant. Timeline and palette both sampled
+        off the original render.
+      </figcaption>
+    </figure>
+
+    <figure id="protocol" class="immersive">
+      <div class="lab-frame protocol-frame" data-protocol></div>
+      <figcaption>
+        <b>Protocol</b>
+        A checklist that works through itself. Ring, words and column each run
+        on their own curve against one clock, so the line has finished reading
+        before it is ticked and the scroll is still settling when it lands.
+        Recut horizontal from a 4:5 original.
+      </figcaption>
+    </figure>
+
+    <!-- Atlas is built and is not on this page. It flies a camera to a typed
+         address, and the only cartography that was worth looking at under it
+         is Apple's own, which MapKit will not serve without a paid developer
+         token. OpenStreetMap, Esri and CARTO were all tried and all rejected
+         on looks. atlas.js and tools/mapkit-token.mjs are kept: put a token in
+         token.js, restore this figure and the two script tags below, and it
+         comes straight back up on Apple's map. -->
+
+    <figure id="grid">
+      <div class="lab-frame">
+        <canvas class="gridfield-canvas" aria-hidden="true"></canvas>
+      </div>
+      <figcaption>
+        <b>Magnetic grid</b>
+        A lattice of strokes aimed at a pointer that moves itself, travelling a
+        closed loop. Three second lap, no seam.
+      </figcaption>
+    </figure>
+
+    <p class="lab-back"><a href="index.html">Back to the site</a></p>
+
+  </main>
+</div>
+
+<script src="treat.js"></script>
+<script src="thermostat.js"></script>
+<script src="protocol.js"></script>
+<script src="grid.js"></script>
+<script src="loom.js"></script>
+<script>
+  /* Fullscreen is a nice-to-have: some views refuse it, so the page carries on
+     either way and the button just says what happened. */
+  (function () {
+    var btn = document.getElementById('immerse');
+    var frame = document.getElementById('loom-frame');
+    if (!btn || !frame) return;
+    btn.addEventListener('click', function () {
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      var p = frame.requestFullscreen && frame.requestFullscreen();
+      if (p && p.catch) p.catch(function () { btn.textContent = 'Fullscreen blocked'; });
+    });
+    document.addEventListener('fullscreenchange', function () {
+      btn.textContent = document.fullscreenElement ? 'Exit' : 'Immerse';
+    });
+  })();
+</script>
+
+</body>
+</html>

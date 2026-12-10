@@ -4,221 +4,175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Explorations — Michaela Day</title>
-<meta name="description" content="Projects built to work something out.">
+<meta name="description" content="An ongoing collection of ideas, experiments and things made out of curiosity.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Explorations — Michaela Day">
-<meta property="og:description" content="Projects built to work something out.">
-<meta property="og:image" content="media/writing/xp.jpg">
+<meta property="og:description" content="An ongoing collection of ideas, experiments and things made out of curiosity.">
+<meta property="og:image" content="v4-media/eightsleep/tile.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Inter is only used for the name. Loaded as a blocking stylesheet it
-     holds up the first paint of the page you are transitioning INTO, which
-     shows up as a pause before the morph starts. This loads it out of band
-     and applies it when it arrives; Helvetica carries the page until then. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
-      media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=96">
-<link rel="stylesheet" href="home.css?v=96">
-<!-- Both posts are pages on this site now: the writing, with the work itself
-     running inside it. -->
-<script>
-  /* Arriving through a view transition, the page must not also perform its
-     entrance stagger: the morph and a page-wide fade-and-rise run at the same
-     time and fight each other. This has to be set before first paint, so it
-     is inline in the head rather than in a file.
+<style>
+  /* Tokens, type and rhythm taken from index.html so this sits in the same system. */
+  :root{
+    --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9;
+    --ease:cubic-bezier(.22,.8,.3,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1500px;margin:0 auto;padding:0 28px}
 
-     The clearing matters as much as the setting. These pages come back from
-     the back/forward cache with their DOM exactly as it was left — including
-     the is-leaving class that was added to kill the 3D context on the way out.
-     Left in place it permanently disables the card hover on the page you
-     return to. */
-  window.addEventListener('pagereveal', function (e) {
-    if (!e.viewTransition) return;
-    var root = document.documentElement;
-    root.classList.add('is-arriving');
-    /* Going back is a different move from going in, so it gets a different
-       animation. Either the browser tells us (a real back/forward traverse)
-       or the page we left did, on its way out. */
-    var flag = false;
-    try { flag = sessionStorage.getItem('md-back') === '1'; } catch (err) {}
-    try { sessionStorage.removeItem('md-back'); } catch (err) {}
+  header{display:flex;align-items:flex-start;justify-content:space-between;
+    gap:24px;padding:22px 0 0}
+  /* The wordmark is set the way the bio is set - same weight, same tight
+     letter-spacing - just smaller. It is the one piece of type that should
+     feel like it belongs to the writing rather than to the furniture. */
+  .id{font-size:17px;font-weight:500;letter-spacing:-.02em;line-height:1;
+    color:inherit;text-decoration:none}
+  a.id:hover{opacity:.55}
+  @media (hover:none){
+    header .id, header nav a{ padding:13px 8px; margin:-13px -8px; }
+  }
+  /* The nav sits beside the wordmark rather than in the middle of the header:
+     margin-right:auto takes the slack, so the links group to the left and
+     everything after them is pushed to the far edge. */
+  header{align-items:baseline}
+  header nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute);
+    margin-right:auto}
+  header nav a:hover{color:var(--ink)}
+  .where{font-size:12.5px;color:var(--mute);text-align:right}
+  @media (max-width:620px){ .where{display:none} }
+  @media (max-width:620px){ .id{font-size:16px} }
 
-    /* Only the index and Explorations can be arrived AT backwards; a project
-       page is always somewhere you went to. Checking that stops the flag a
-       project page sets on its way out from being read by the next project
-       page along. */
-    var here = location.pathname.split('/').pop() || 'index.html';
-    var isIndex = here === 'index.html' || here === 'explorations.html';
+  .statement{max-width:21em;margin:16vh 0 14vh;
+    font-size:clamp(26px,3.4vw,46px);line-height:1.14;letter-spacing:-.025em;font-weight:500}
+  .statement em{font-style:normal;color:var(--mute)}
 
-    var back = flag && isIndex;
+  /* Four across: these are sketches, not case studies, so they want to read
+     as a contact sheet rather than as work. The vertical gap comes down with
+     the tile size - at 7vh the rows drifted apart once the figures shrank. */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4.5vh 18px}
+  figure{margin:0}
+  .fig{aspect-ratio:1080/1350;overflow:hidden;background:#f3f3f3}
+  .fig video,.fig img{display:block;width:100%;height:100%;object-fit:cover}
+  .fig iframe{display:block;width:100%;height:100%;border:0}
+  figcaption{display:flex;align-items:baseline;justify-content:space-between;
+    gap:16px;margin-top:13px}
+  .nm{font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .no{font-size:11.5px;color:var(--mute)}
+  .empty .nm{font-weight:400;color:var(--mute)}
+  .empty .fig{background:none;border:1px solid var(--line)}
 
-    /* Safari has no Navigation API, so navigation.activation cannot be relied
-       on for the direction — which is why this was never firing. The flag is
-       set by the page being left, on pagehide, which happens for every way of
-       leaving including the browser's own back button. */
-    if (!back && isIndex && window.navigation && navigation.activation) {
-      back = navigation.activation.navigationType === 'traverse';
-    }
-    if (back) root.classList.add('is-back');
-
-    /* Nothing here is ever the far end of a morph, so the transition can only
-       be a cross-fade of two full-viewport snapshots - expensive, and a blink
-       whenever the arriving page is not painted yet. Go immediately instead. */
-    e.viewTransition.skipTransition();
-
-    /* is-back is cleared when the transition has finished, NOT on pageshow.
-       On a back/forward-cache restore pageshow fires immediately — while the
-       animation is still running — and stripping the class mid-flight pulls
-       the rules out from under it, so it cancels and the page snaps into
-       place. The catch is there because the browser skips the transition
-       outright in some cases and an unhandled rejection is noise. */
-    /* ready rejects too when the transition is skipped, and nothing here
-       reads it — an untouched rejected promise is reported as an unhandled
-       error, which is where "AbortError: Transition was skipped" in the
-       console came from. */
-    if (e.viewTransition.ready) e.viewTransition.ready.catch(function () {});
-    e.viewTransition.finished
-      .catch(function () {})
-      .then(function () { root.classList.remove('is-back'); });
-  });
-  window.addEventListener('pageshow', function () {
-    /* is-arriving is NOT cleared here. It suppresses the entrance stagger, and
-       removing it mid-life flips [data-rise] from animation:none back to the
-       rise keyframes — which restarts them, fading the whole page in again
-       just after the morph has landed. That is the blink. It only needs
-       clearing for a page coming back from the bfcache, which gets a fresh
-       pagereveal anyway. */
-    /* Only the leftover card state is cleared here. is-arriving stays for the
-       life of the page and is-back is cleared by the transition itself. */
-    try { sessionStorage.removeItem('md-back'); } catch (err) {}
-    document.querySelectorAll('.is-leaving').forEach(function (el) {
-      el.classList.remove('is-leaving');
-    });
-  });
-</script>
-<!-- Build the page before it is asked for.
-     Hovering a card is a reliable signal that it is about to be clicked, and
-     "moderate" eagerness acts on exactly that - roughly 200ms of hover, or a
-     pointer going down. The browser then fetches AND RENDERS the project page
-     in the background, so by the time the click lands there is nothing left
-     to fetch, parse or lay out: the navigation activates a document that is
-     already painted.
-
-     That is what removes the stall. The media was never the problem - every
-     card's clip is the same file as the hero it flies into, already in the
-     cache - it was the page itself: fetch, parse, layout, decode, all of it
-     happening in the moment you were trying to watch something move.
-
-     It also makes the morph itself steadier, because the arriving page's
-     snapshot is taken from a document that has finished rendering rather than
-     one mid-flight.
-
-     Chrome and Edge act on this; Safari ignores it and behaves as before, so
-     it is a gain where it is understood and costs nothing where it is not.
-     Only on hover, so at most one page is ever built ahead. -->
-<script type="speculationrules">
-{
-  "prerender": [
-    {
-      "where": {
-        "and": [
-          { "selector_matches": ".strip .card" },
-          { "href_matches": "/*" }
-        ]
-      },
-      "eagerness": "moderate"
-    }
-  ]
-}
-</script>
+  footer{margin:18vh 0 40px;padding-top:22px;border-top:1px solid var(--line)}
+  .sign{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
+  @media(max-width:1100px){
+    .grid{grid-template-columns:repeat(3,1fr)}
+  }
+  @media(max-width:860px){
+    .grid{grid-template-columns:1fr 1fr;gap:4.5vh 14px}
+    .statement{margin:9vh 0 8vh}
+  }
+</style>
 </head>
 <body>
+<div class="wrap">
 
-<div class="wrap wrap--home">
-
-  <header class="topbar" data-rise="1">
-    <p class="wordmark"><a class="home" href="index.html">Michaela&nbsp;Day</a></p>
-    <nav class="nav">
-      <a href="index.html#work">Work</a>
+  <header>
+    <div class="id">Michaela&nbsp;Day</div>
+    <nav>
+      <a href="index.html">Index</a>
       <a href="mailto:studio@michaela.day">Contact</a>
     </nav>
-    <p class="role">Motion Designer, Paris</p>
+    <div class="where">Motion Designer, Paris</div>
   </header>
 
-  <main>
-    <section class="strip strip--two" data-rise="2" aria-label="Explorations">
-      <a class="card" href="an-internet-we-remember.html">
-        <span class="frame">
-          <video muted loop playsinline autoplay preload="metadata" poster="media/writing/xp.jpg">
-            <source src="media/writing/xp.webm" type="video/webm">
-            <source src="media/writing/xp.mp4" type="video/mp4">
-          </video>
-        </span>
-        <span class="card-label">An Internet We Remember <span>8 Nov 2026</span></span>
-        <span class="card-sub">I rebuilt a very specific moment of the internet: 2005. Windows XP,
-          and the websites, applications and little rituals I remembered from being online
-          at the time.</span>
-      </a>
+  <p class="statement">Explorations.
+    <em>An ongoing collection of ideas, experiments and things made out of
+    curiosity.</em></p>
 
-      <a class="card" href="in-other-words.html">
-        <span class="frame">
-          <video muted loop playsinline autoplay preload="metadata" poster="media/writing/iow.jpg">
-            <source src="media/writing/iow.webm" type="video/webm">
-            <source src="media/writing/iow.mp4" type="video/mp4">
-          </video>
-        </span>
-        <span class="card-label">In Other Words <span>3 Oct 2026</span></span>
-        <span class="card-sub">A crossword app that started with a puzzle I made for a friend.
-          Built over a few days in October, and still moving.</span>
-      </a>
-    </section>
-  </main>
+  <div class="grid" id="grid"></div>
 
-  <footer class="signoff signoff--plain" data-rise="3">
-    <p class="signoff-meta">
-      <a href="mailto:studio@michaela.day">studio@michaela.day</a>
-      <span>Available for commissions</span>
-    </p>
+  <footer>
+    <div class="sign"><span>Michaela Day</span><span>Available for commissions</span></div>
   </footer>
 
 </div>
-
 <script>
-/* The same hover as the index: the cursor position drives the tilt. */
-(function () {
-  'use strict';
-  var strip = document.querySelector('.strip');
-  if (!strip) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!window.matchMedia('(hover: hover)').matches) return;
-  var card = null, px = 0, py = 0, raf = 0;
-  function write() {
-    raf = 0;
-    if (!card) return;
-    card.style.setProperty('--mx', px.toFixed(3));
-    card.style.setProperty('--my', py.toFixed(3));
-  }
-  function clear() {
-    if (card) { card.style.removeProperty('--mx'); card.style.removeProperty('--my'); }
-  }
-  strip.addEventListener('pointermove', function (e) {
-    var el = e.target.closest ? e.target.closest('.card') : null;
-    if (!el) return;
-    if (el !== card) { clear(); card = el; strip.classList.add('is-hovering'); }
-    var r = el.getBoundingClientRect();
-    px = ((e.clientX - r.left) / r.width) * 2 - 1;
-    py = ((e.clientY - r.top) / r.height) * 2 - 1;
-    if (!raf) raf = requestAnimationFrame(write);
-  }, { passive: true });
-  strip.addEventListener('pointerleave', function () {
-    clear(); card = null; strip.classList.remove('is-hovering');
-  });
-}());
-</script>
+  // The grid stops at the last figure: no empty boxes. Raise it when one is added.
+  const COUNT = 9;
 
+  // Anything listed here fills its box; the rest stay empty.
+  // Numbered by position, and placed so dark and light grounds alternate
+  // across the four-column grid, checkerboard fashion (D L D L / L D L D / D):
+  // no row or column is all dark. Keep that when adding one.
+  const FIGS = {
+    // Inlined so the page works opened straight from disk as well as over a
+    // server — a file:// page can't fetch media/ alongside it.
+    1: { src: 'v4-media/explorations/fig1.mp4', caption: 'fig.1' },
+
+    // 10.6s loop rendered from the haze tool at a fixed 25fps timestep, then
+    // inlined like fig.1 so the page still works opened straight from disk —
+    // a file:// page cannot load a local iframe. Starts and ends on clean
+    // type, so it loops seamlessly.
+    // The ground is recoloured to lime (#D6F25C) from the grey render: each
+    // pixel is mixed between ink and ground by its brightness, so the haze
+    // keeps its shape.
+    2: { src: 'v4-media/explorations/fig2.mp4?v=lime', caption: 'fig.2' },
+
+    // Real-time WebGL, not a render: SDF silhouette + iridescent material
+    // with a dual-filter blur pyramid. 11.4s loop — 2s sweep in, 6.5s held
+    // flat on one colour, 2s bloom away, 0.9s empty. Needs the server; an
+    // iframe won't load from file://.
+    4: { frame: 'v4-media/explorations/iridescent-glass/index.html?tile=1',
+         caption: 'fig.4' },
+
+    // Dropped in from the desktop. Served from media/ rather than inlined —
+    // together they are 26MB, which would bloat this file; they need the
+    // server, they won't load from file://.
+    3: { src: 'v4-media/explorations/fig4.mp4',            caption: 'fig.3' },
+    5: { src: 'v4-media/explorations/fig5.mp4',            caption: 'fig.5' },
+    7: { src: 'v4-media/explorations/fig6.mp4',  caption: 'fig.7' },
+    8: { src: 'v4-media/explorations/fig7.mp4',  caption: 'fig.8' },
+
+    // The cube (v4-media/explorations/fig8.mp4) sat here and is out for now.
+
+    // Michaela's own take, recorded live out of 03 Tools/repel with the
+    // tool's Record button (canvas stream, so the panel is not in shot).
+    // 15.4s. Opens and closes with the type at rest.
+    6: { src: 'v4-media/explorations/fig9.mp4',  caption: 'fig.6' },
+
+    // Stickers. Exported frame by frame out of 03 Tools/stickers at a fixed
+    // 30fps timestep, 1440x1800 so a 2x display is not upscaling it. One full
+    // cycle, 7.4s: every sticker peels on, holds and rolls off, so it loops.
+    9: { src: 'v4-media/explorations/stickers.mp4', caption: 'fig.9' },
+
+    // Pura (the wordmark in liquid glass) held this slot and is out for now.
+    // Its file is still at v4-media/explorations/fig10.mp4: add
+    //   10: { src: 'v4-media/explorations/fig10.mp4', caption: 'fig.10' },
+    // and set COUNT to 10 to bring it back.
+  };
+
+  document.getElementById('grid').innerHTML = Array.from({length: COUNT}, (_, i) => {
+    const n = i + 1, f = FIGS[n];
+    const body = !f ? ''
+      : f.frame
+        ? `<iframe src="${f.frame}" title="${f.caption}" loading="eager"></iframe>`
+        : `<video src="${f.src}" autoplay loop muted playsinline></video>`;
+    // "fig.1 — EVIDENCE" sets the title left and the number right, the way a
+    // project name and its year sit on the index. Untitled ones just read fig.n.
+    const [num, title] = (f ? f.caption : 'fig.' + n).split(' — ');
+    return `
+    <figure${f ? '' : ' class="empty"'}>
+      <div class="fig" id="fig-${n}">${body}</div>
+      <figcaption>
+        <span class="nm">${title || num}</span>
+        <span class="no">${title ? num : ''}</span>
+      </figcaption>
+    </figure>`;
+  }).join('');
+</script>
 </body>
 </html>

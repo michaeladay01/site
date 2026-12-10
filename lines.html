@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three lines</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css?v=99">
+<style>
+  /* Tool page. Nothing here is on the site. */
+  .tool { display: flex; flex-direction: column; gap: 2rem; }
+
+  .lines-stage {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: var(--well);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .lines-stage svg { width: min(46%, 17rem); height: auto; display: block; }
+  /* One stroke setting for the whole page: the icons are the same three lines
+     at the same weight, and the only thing that ever differs is where they are. */
+  .lines-stage path,
+  .lines-pick path {
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .lines-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lines-pick {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 220ms var(--ease-out), background 220ms var(--ease-out);
+  }
+  .lines-pick svg { width: 1.5rem; height: 1.5rem; }
+  .lines-pick:hover { border-color: var(--ink-faint); }
+  .lines-pick[aria-pressed="true"] { border-color: var(--ink); background: var(--well); }
+  .lines-pick:focus-visible { outline: 1px solid var(--ink-faint); outline-offset: 3px; }
+
+  .lines-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.25rem; }
+  .lines-controls label {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .lines-controls select,
+  .lines-controls input[type="number"],
+  .lines-controls button {
+    font-family: var(--mono); font-size: 0.8125rem; color: var(--ink);
+    background: transparent; border: 1px solid var(--line); border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    transition: border-color 220ms var(--ease-out);
+  }
+  .lines-controls button { cursor: pointer; }
+  .lines-controls button:hover, .lines-controls select:hover { border-color: var(--ink-faint); }
+  .lines-controls button[aria-pressed="true"] { border-color: var(--ink); }
+  .lines-controls :focus-visible { outline: 1px solid var(--ink-faint); outline-offset: 3px; }
+  .lines-controls input[type="number"] { width: 5.5rem; }
+
+  .lines-readout {
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+
+  .tool figcaption { color: var(--ink-dim); font-size: 0.875rem; max-width: 34rem; }
+  .tool figcaption b {
+    display: block; font-family: var(--mono); font-size: 0.6875rem;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+    font-weight: 400; margin-bottom: 0.25rem;
+  }
+  .lab-back {
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <h1>Three lines</h1>
+    <p class="role">Not on the site. Tool only.</p>
+  </header>
+
+  <main class="tool" data-lines>
+
+    <div class="lines-stage">
+      <svg viewBox="0 0 24 24" aria-hidden="true" data-stage>
+        <g data-group>
+          <path data-line d="M12 12"/>
+          <path data-line d="M12 12"/>
+          <path data-line d="M12 12"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="lines-strip" data-strip></div>
+
+    <div class="lines-controls">
+      <label>Easing <select data-ease></select></label>
+      <label>Duration <input type="number" data-duration min="80" max="4000" step="20" value="600"></label>
+      <button type="button" data-cycle aria-pressed="false">Cycle</button>
+    </div>
+
+    <p class="lines-readout" data-readout></p>
+
+    <figure>
+      <figcaption>
+        <b>Method</b>
+        Every icon is exactly three segments in a fixed order, so segment one of
+        any icon is line one of the next and the correspondence is authored
+        rather than guessed. Icons that are the same drawing at another angle
+        are one definition and a number: a morph inside that group holds the
+        geometry rigid and animates the angle. Everything else bakes both
+        angles down and tweens the numbers, each segment started behind the
+        last. A segment carries a bend as well as two ends, which is the part
+        that is not in the source: straight lines can only draw menus, chevrons
+        and arrows, and one more number per segment buys circles, lids, a wave
+        and an easing curve - and lets a flat bar bow into an arc without
+        breaking. After
+        <a href="https://benji.org/morphing-icons-with-claude">benji.org</a>,
+        built from the method rather than the code, and with no Motion.
+      </figcaption>
+    </figure>
+
+    <p class="lab-back">
+      <a href="glyph.html">Six parts</a> ·
+      <a href="morph.html">Icon morph</a> ·
+      <a href="experiments.html">Experiments</a> ·
+      <a href="index.html">Back to the site</a>
+    </p>
+
+  </main>
+</div>
+
+<script src="lines.js"></script>
+</body>
+</html>

@@ -1,1 +1,7 @@
-content/originals/
+source/
+node_modules/
+.DS_Store
+.vercel
+.env.local
+token.js
+build/

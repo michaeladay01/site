@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six parts</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css?v=99">
+<style>
+  /* Tool page. Nothing here is on the site. */
+  .tool { display: flex; flex-direction: column; gap: 2rem; }
+
+  .glyph-stage {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: var(--well);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .glyph-stage svg { width: min(46%, 17rem); height: auto; display: block; }
+  /* One stroke setting for the whole page: the icons are the same three lines
+     at the same weight, and the only thing that ever differs is where they are. */
+  .glyph-ghost { fill: var(--ink); opacity: 0.16; stroke: none; }
+  .glyph-stage g path,
+  .glyph-pick path {
+    stroke: var(--ink);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .glyph-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .glyph-pick {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 220ms var(--ease-out), background 220ms var(--ease-out);
+  }
+  .glyph-pick svg { width: 1.5rem; height: 1.5rem; }
+  .glyph-pick:hover { border-color: var(--ink-faint); }
+  .glyph-pick[aria-pressed="true"] { border-color: var(--ink); background: var(--well); }
+  .glyph-pick:focus-visible { outline: 1px solid var(--ink-faint); outline-offset: 3px; }
+
+  .glyph-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.25rem; }
+  .glyph-controls label {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .glyph-controls select,
+  .glyph-controls input[type="number"],
+  .glyph-controls button {
+    font-family: var(--mono); font-size: 0.8125rem; color: var(--ink);
+    background: transparent; border: 1px solid var(--line); border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    transition: border-color 220ms var(--ease-out);
+  }
+  .glyph-controls button { cursor: pointer; }
+  .glyph-controls button:hover, .glyph-controls select:hover { border-color: var(--ink-faint); }
+  .glyph-controls button[aria-pressed="true"] { border-color: var(--ink); }
+  .glyph-controls :focus-visible { outline: 1px solid var(--ink-faint); outline-offset: 3px; }
+  .glyph-controls input[type="number"] { width: 5.5rem; }
+
+  .glyph-readout {
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+
+  .tool figcaption { color: var(--ink-dim); font-size: 0.875rem; max-width: 34rem; }
+  .tool figcaption b {
+    display: block; font-family: var(--mono); font-size: 0.6875rem;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+    font-weight: 400; margin-bottom: 0.25rem;
+  }
+  .lab-back {
+    font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <h1>Six parts</h1>
+    <p class="role">Not on the site. Tool only.</p>
+  </header>
+
+  <main class="tool" data-glyph>
+
+    <div class="glyph-stage">
+      <svg viewBox="0 0 24 24" aria-hidden="true" data-stage>
+        <!-- The reference symbol, filled, underneath. Never part of the icon. -->
+        <path class="glyph-ghost" data-ghost-path d="" fill-rule="nonzero"></path>
+        <g data-group>
+          <path data-part d="M12 12"/>
+          <path data-part d="M12 12"/>
+          <path data-part d="M12 12"/>
+          <path data-part d="M12 12"/>
+          <path data-part d="M12 12"/>
+          <path data-part d="M12 12"/>
+          <path data-part d="M12 12"/>
+          <path data-part d="M12 12"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="glyph-strip" data-strip></div>
+
+    <div class="glyph-controls">
+      <label>Easing <select data-ease></select></label>
+      <label>Duration <input type="number" data-duration min="80" max="4000" step="20" value="600"></label>
+      <button type="button" data-cycle aria-pressed="false">Cycle</button>
+      <button type="button" data-ghost aria-pressed="false">Ghost</button>
+    </div>
+
+    <p class="glyph-readout" data-readout></p>
+
+    <figure>
+      <figcaption>
+        <b>Method</b>
+        Each part is a cubic — two ends and two bends — so one part can be a
+        straight line, an arc or an S. A bell’s flank is one part; so is a
+        handset’s body. And parts are named rather than numbered: an icon
+        declares shell, shellB, cap, base, core, mark, and a morph pairs shell
+        with shell, so a bell’s rim becomes a phone’s base rather than
+        whatever happened to be third in the list. Unused parts collapse to the
+        icon’s own centre of mass, so a clapper grows out of the bell instead
+        of flying in from the middle of the box. Same drawing at another angle
+        still rotates rigidly. Built on the method from
+        <a href="https://benji.org/morphing-icons-with-claude">benji.org</a>,
+        two steps past it, with no Motion.
+      </figcaption>
+    </figure>
+
+    <p class="lab-back">
+      <a href="lines.html">Three lines</a> ·
+      <a href="morph.html">Icon morph</a> ·
+      <a href="experiments.html">Experiments</a> ·
+      <a href="index.html">Back to the site</a>
+    </p>
+
+  </main>
+</div>
+
+<script src="glyph.js"></script>
+</body>
+</html>

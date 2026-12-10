@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maeve — Michaela Day</title>
+<meta name="description" content="Site motion and brand animation for Maeve, a women-owned chocolate company.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maeve — Michaela Day">
+<meta property="og:description" content="Site motion and brand animation for Maeve, a women-owned chocolate company.">
+<meta property="og:image" content="v4-media/maeve/tile.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"></noscript>
+
+<style>
+  :root{ --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9 }
+
+  html,body{background:#fff;color:#0c0c0c}
+  body{margin:0;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  *{box-sizing:border-box}
+  a{color:inherit;text-decoration:none}
+
+  .pg{max-width:1500px;margin:0 auto;padding:0 28px}
+
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;
+    gap:24px;padding:22px 0 0}
+  /* Set like the bio - same weight and letter-spacing, just smaller. */
+  .id{font-size:17px;font-weight:500;letter-spacing:-.02em;line-height:1}
+  header.top{align-items:baseline}
+  header.top nav{margin-right:auto}
+  @media (max-width:620px){ .id{font-size:16px} }
+  header.top nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute)}
+  header.top nav a:hover{color:var(--ink)}
+  .where{font-size:12.5px;color:var(--mute);text-align:right}
+
+  .mid{max-width:980px;margin:0 auto}
+
+  .lede{margin:16vh 0 7vh}
+  .lede h1{margin:0 0 6px;font-size:17px;font-weight:700;letter-spacing:-.012em}
+  .lede p{margin:0;font-size:17px;color:var(--mute);max-width:34em;
+    letter-spacing:-.012em}
+
+  /* Two columns, and a full-width row wherever the work is landscape.
+     The halves are 4:5 because that is the shape the clips were made in;
+     the full rows are 16:9 for the same reason. Nothing is cropped. */
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .frame{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;
+    background:#f3f3f4}
+  .frame.full{grid-column:1 / -1;aspect-ratio:16/9}
+  /* One video, masked into the two containers: a 14px band is cut out of the
+     middle so the page shows through, which is a real gap rather than a white
+     bar laid on top. Each surviving half comes out 4:5, the same as every
+     other tile, because the clip is 1.6:1. */
+  .frame.split{grid-column:1 / -1;aspect-ratio:3456/2160;background:none}
+  .frame.split video{
+    -webkit-mask-image:linear-gradient(90deg,
+      #000 0 calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), #000 calc(50% + 7px));
+    mask-image:linear-gradient(90deg,
+      #000 0 calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), #000 calc(50% + 7px))}
+  .frame video{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* Same foot as eight-sleep.html: what the work was, then the link directly
+     under it, on fixed gaps so both sit in the same place on every case study. */
+  .info{margin:96px 0 0;max-width:620px}
+  .info p{margin:0 0 22px;font-size:17px;line-height:1.5;letter-spacing:-.005em;text-wrap:pretty}
+
+
+  /* The live site, where the work ended up. A rule under it rather than a
+     colour, so it reads as a link without colouring the page. */
+  .visit{display:inline-block;font-size:13.5px;
+    border-bottom:1px solid var(--line);padding-bottom:2px;
+    transition:border-color 180ms ease}
+  .visit:hover{border-bottom-color:var(--ink)}
+  .visit span{color:var(--mute);margin-left:.4em}
+
+  footer.end{margin:96px 0 40px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;flex-direction:row;align-items:baseline;
+    justify-content:space-between;gap:24px;font-size:12.5px;color:var(--mute)}
+
+  @media(max-width:760px){
+    .shots{grid-template-columns:1fr}
+    .frame.full{aspect-ratio:16/9}
+  }
+
+
+/* ---- The opening frame of a case study -------------------------------
+   Each project now opens on the very artwork its index card shows, so the
+   card morphs into it with nothing changing but scale. The tiles are all
+   1680x1120, so the frame is 3:2 and shows them whole.
+
+   The doubled class is deliberate: work.css forces .shot > img to 16/9,
+   and .shot.is-cover > img outranks it on specificity rather than on load
+   order, so this holds whichever sheet is last. Height comes from the
+   image, so no wrapper aspect-ratio can letterbox it. */
+.shot.is-cover > img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:3 / 2;
+  object-fit:cover;
+}
+.shot.is-cover{background:none}
+
+/* The opening frame spans every column of the grid it sits in, so it reads as
+   a hero and still inherits that grid's gap below it. */
+.shot.is-cover{grid-column:1 / -1}
+</style>
+</head>
+<body>
+
+<div class="pg">
+
+  <header class="top">
+    <div class="id"><a href="index.html">←&nbsp;Michaela&nbsp;Day</a></div>
+    <nav><a href="explorations.html">Explorations</a><a href="mailto:studio@michaela.day">Contact</a></nav>
+    <div class="where">Motion Designer, Paris</div>
+  </header>
+
+  <div class="mid">
+
+    <section class="lede">
+      <h1>Maeve</h1>
+    </section>
+
+    <section class="shots">
+      <!-- The case study opens on the same artwork its card shows, so the
+           card expands straight into it: same image, same 3:2 crop, only the
+           scale changes. It lives INSIDE this grid, spanning every column,
+           so the gap beneath it is the page's own - 14px here, 24px on the
+           work pages - instead of a margin that would have to be guessed. -->
+      <div class="shot is-cover">
+        <img src="v4-media/maeve/tile.svg" alt="Maeve">
+      </div>
+
+      <!-- 07 and 09 are the two halves of one shot and have to stay in step.
+           Two video elements never will, so this is the one wide clip with a
+           band masked out of the middle: the join is a cut, not a sync. -->
+      <div class="frame split">
+        <video poster="v4-media/maeve/posters/m08.jpg" src="v4-media/maeve/m08.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      </div>
+
+      <div class="frame full"><video poster="v4-media/maeve/posters/m11.jpg" src="v4-media/maeve/m11.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+
+      <div class="frame"><video poster="v4-media/maeve/posters/m12.jpg" src="v4-media/maeve/m12.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+      <div class="frame"><video poster="v4-media/maeve/posters/m03.jpg" src="v4-media/maeve/m03.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+
+      <div class="frame full"><video poster="v4-media/maeve/posters/m10.jpg" src="v4-media/maeve/m10.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+
+      <div class="frame"><video poster="v4-media/maeve/posters/m06.jpg" src="v4-media/maeve/m06.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+      <div class="frame"><video poster="v4-media/maeve/posters/m01.jpg" src="v4-media/maeve/m01.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+
+      <div class="frame full"><video poster="v4-media/maeve/posters/m05.jpg" src="v4-media/maeve/m05.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+
+      <div class="frame"><video poster="v4-media/maeve/posters/m02.jpg" src="v4-media/maeve/m02.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+      <div class="frame"><video poster="v4-media/maeve/posters/m04.jpg" src="v4-media/maeve/m04.mp4" autoplay muted loop playsinline preload="metadata"></video></div>
+
+    </section>
+
+    <section class="info">
+      <p>Motion design for View Source’s case study showcasing their design work for Maeve.</p>
+      <a class="visit" href="https://maevechocolate.com" target="_blank" rel="noopener">maevechocolate.com<span>↗</span></a>
+    </section>
+
+    <footer class="end">
+      <a href="index.html">All work →</a>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+/* Eleven clips is more than a browser will decode at once, so each one is
+   only told to play while it is on screen. */
+(function () {
+  var vids = [].slice.call(document.querySelectorAll('.frame video'));
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) { v.play().catch(function(){}); }
+      else { v.pause(); }
+    });
+  }, { rootMargin: '200px 0px' });
+  vids.forEach(function (v) { io.observe(v); });
+}());
+</script>
+</body>
+</html>

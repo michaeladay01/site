@@ -89,6 +89,55 @@
      is still settling under the tick rather than having parked before it. */
   function easeOutLong(t) { return 1 - Math.pow(1 - t, 5); }
 
+  /* The tick arrives on a damped spring, the same one the goal chips use, so
+     the two pieces agree about what a check mark landing feels like. Written
+     out again rather than shared: every piece here mounts on its own and the
+     site has no module system, and a curve is cheaper to repeat than to make
+     a dependency out of. If one is retuned, retune the other — chips.js. */
+  function spring(zeta, omega) {
+    var wd = omega * Math.sqrt(1 - zeta * zeta);
+    return function (t) {
+      if (t <= 0) return 0;
+      if (t > 1.2) return 1;
+      return 1 - Math.exp(-zeta * omega * t) *
+        (Math.cos(wd * t) + (zeta * omega / wd) * Math.sin(wd * t));
+    };
+  }
+  var TICK_DRAW = spring(0.70, 21);   /* the arms growing out of the vertex */
+  var TICK_TURN = spring(0.54, 22);   /* the small rotational throw */
+  var TICK_THROW = 12;                /* degrees it swings in through */
+
+  /* The mark as drawn: a vertex with two arms, which is the same way the
+     chips build theirs. The authored directions are kept rather than rounded
+     to 45 degrees, so at rest this is exactly the tick that was drawn. */
+  var TV = { x: 14.3, y: 20 };
+  var TA = [
+    { dx: -0.70711, dy: -0.70711, len: 5.374 },   /* short, up and left */
+    { dx:  0.69744, dy: -0.71664, len: 10.325 }   /* long, up and right */
+  ];
+  var TICK_SPEED_MAX = (function () {
+    var m = 0, h = 0.004, t, v;
+    for (t = 0; t < 0.9; t += h) {
+      v = Math.abs(TICK_DRAW(t + h) - TICK_DRAW(t)) / h;
+      if (v > m) m = v;
+    }
+    return m;
+  })();
+
+  /* grow is 0..1 and overshoots; turn likewise. At grow 1 and turn 1 this
+     writes back the original path exactly. */
+  function tickPath(grow, turn) {
+    var a = (TICK_THROW * (1 - turn)) * Math.PI / 180;
+    var ca = Math.cos(a), sa = Math.sin(a), d = 'M';
+    for (var i = 1; i >= 0; i--) {
+      var A = TA[i], L = A.len * grow;
+      var dx = A.dx * ca - A.dy * sa, dy = A.dx * sa + A.dy * ca;
+      d += (TV.x + dx * L).toFixed(2) + ' ' + (TV.y + dy * L).toFixed(2) + ' ';
+      if (i === 1) d += TV.x.toFixed(2) + ' ' + TV.y.toFixed(2) + ' ';
+    }
+    return d.trim();
+  }
+
   var SVG = 'http://www.w3.org/2000/svg';
 
   function ring() {
@@ -118,10 +167,10 @@
 
     var tick = document.createElementNS(SVG, 'path');
     tick.setAttribute('class', 'protocol-tick');
-    tick.setAttribute('d', 'M10.5 16.2 14.3 20 21.5 12.6');
+    tick.setAttribute('d', tickPath(0, 0));   /* drawn by the clock */
 
     s.appendChild(track); s.appendChild(disc); s.appendChild(arc); s.appendChild(tick);
-    return { svg: s, arc: arc };
+    return { svg: s, arc: arc, tick: tick };
   }
 
   function mount(frame) {
@@ -165,7 +214,7 @@
       row.appendChild(p);
       col.appendChild(row);
 
-      return { el: row, arc: mark.arc, link: link, words: words,
+      return { el: row, arc: mark.arc, tick: mark.tick, link: link, words: words,
                top: 0, mid: 0, seen: {} };
     });
 
@@ -287,6 +336,29 @@
 
         r.el.classList.toggle('is-done', done);
         r.el.classList.toggle('is-active', on);
+
+        /* Tick. This was the one channel still left to a CSS opacity fade,
+           which is why it read as a different piece of design from the rest:
+           everything else here is driven off the clock, and the mark just
+           appeared. Now it is drawn out of its vertex on the spring, so it
+           lands with the same weight the goal chips have. A row becomes done
+           the instant the clock passes it, which is where its own time
+           starts. */
+        var tdt = done ? (ms - (i + 1) * BEAT) / 1000 : 0;
+        var grow = done ? TICK_DRAW(tdt) : 0;
+        var turn = done ? TICK_TURN(tdt) : 0;
+        var tv   = done
+          ? clamp01(Math.abs(TICK_DRAW(tdt + 0.004) - TICK_DRAW(tdt)) / 0.004 / TICK_SPEED_MAX)
+          : 0;
+        var tkey = Math.round(grow * 500) / 500 + '|' + Math.round(turn * 300) / 300;
+        if (r.seen.tick !== tkey) {
+          r.seen.tick = tkey;
+          r.tick.setAttribute('d', tickPath(grow, turn));
+          /* Thins as it travels and recovers as it lands, same as the chips:
+             the mark keeps its mass while it is being drawn. */
+          r.tick.setAttribute('stroke-width', (2 * (1 - 0.16 * tv)).toFixed(3));
+          r.tick.style.opacity = grow > 0.001 ? '1' : '0';
+        }
         /* Rows ahead fall away towards a horizon, so the list does not end in
            a hard edge. Distance is measured against the continuous clock, not
            the step index: on whole steps every row changes tier on the same
@@ -348,6 +420,9 @@
       rows.forEach(function (r) {
         r.seen = {};
         r.arc.setAttribute('stroke-dashoffset', '0');
+        r.tick.setAttribute('d', tickPath(1, 1));
+        r.tick.setAttribute('stroke-width', '2');
+        r.tick.style.opacity = '1';
         r.link.style.transform = 'scaleY(1)';
         r.words.forEach(function (s) { s.style.opacity = '1'; });
         r.el.classList.add('is-done');

@@ -25,8 +25,8 @@
      poster is painted before the morph starts; without it the browser
      snapshots an undecoded video and the frame travels as a grey box. -->
 <link rel="preload" as="image" href="media/rain/icon.jpg" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=96">
-<link rel="stylesheet" href="work.css?v=96">
+<link rel="stylesheet" href="style.css?v=99">
+<link rel="stylesheet" href="work.css?v=104">
 <script>
   /* Arriving through a view transition, the page must not also perform its
      entrance stagger: the morph and a page-wide fade-and-rise run at the same
@@ -102,10 +102,10 @@
 
 <div class="wrap wrap--work">
 
-  <header class="masthead" data-rise="1">
-    <p class="wordmark"><a class="home" href="index.html">Michaela&nbsp;Day</a></p>
-    <nav class="nav"><a href="explorations.html">Explorations</a></nav>
-    <p class="role">Motion Designer<br>Paris, France</p>
+  <header class="top" data-rise="1">
+    <div class="id"><a href="index.html">&larr;&nbsp;Michaela&nbsp;Day</a></div>
+    <nav><a href="explorations.html">Explorations</a><a href="mailto:studio@michaela.day">Contact</a></nav>
+    <div class="where">Motion Designer, Paris</div>
   </header>
 
   <main>
@@ -114,6 +114,14 @@
     </section>
 
     <section class="shots" data-rise="4">
+      <!-- The case study opens on the same artwork its card shows, so the
+           card expands straight into it: same image, same 3:2 crop, only the
+           scale changes. It lives INSIDE this grid, spanning every column,
+           so the gap beneath it is the page's own - 14px here, 24px on the
+           work pages - instead of a margin that would have to be guessed. -->
+      <div class="shot is-cover">
+        <img src="v4-media/rain/tile.svg" alt="Rain">
+      </div>
       <div class="shot">
         <video muted loop playsinline autoplay preload="auto" poster="media/rain/icon.jpg" data-vt="rain">
           <source src="media/rain/icon.webm" type="video/webm">
@@ -160,11 +168,9 @@
       </div>
     </section>
 
-    <dl class="spec">
-      <div><dt>Role</dt><dd>Motion direction, animation</dd></div>
-      <div><dt>Collaborators</dt><dd>Independent</dd></div>
-      <div><dt>Scope</dt><dd>Identity motion, marketing assets</dd></div>
-    </dl>
+    <section class="info">
+      <p>Motion direction and identity animation for Rain, including logo reveals, product launches, marketing assets and case study work. Developed motion guidelines to establish a consistent approach across the brand.</p>
+    </section>
 
     <nav class="project-nav">
       <a href="index.html">&#8592; All work</a>

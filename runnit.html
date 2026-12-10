@@ -25,8 +25,8 @@
      poster is painted before the morph starts; without it the browser
      snapshots an undecoded video and the frame travels as a grey box. -->
 <link rel="preload" as="image" href="media/runnit/carousel.jpg" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=96">
-<link rel="stylesheet" href="work.css?v=96">
+<link rel="stylesheet" href="style.css?v=99">
+<link rel="stylesheet" href="work.css?v=104">
 <script>
   /* Arriving through a view transition, the page must not also perform its
      entrance stagger: the morph and a page-wide fade-and-rise run at the same
@@ -102,10 +102,10 @@
 
 <div class="wrap wrap--work">
 
-  <header class="masthead" data-rise="1">
-    <p class="wordmark"><a class="home" href="index.html">Michaela&nbsp;Day</a></p>
-    <nav class="nav"><a href="explorations.html">Explorations</a></nav>
-    <p class="role">Motion Designer<br>Paris, France</p>
+  <header class="top" data-rise="1">
+    <div class="id"><a href="index.html">&larr;&nbsp;Michaela&nbsp;Day</a></div>
+    <nav><a href="explorations.html">Explorations</a><a href="mailto:studio@michaela.day">Contact</a></nav>
+    <div class="where">Motion Designer, Paris</div>
   </header>
 
   <main>
@@ -114,26 +114,36 @@
     </section>
 
     <section class="shots" data-rise="4">
-      <div class="shot">
-        <video muted loop playsinline autoplay preload="auto" poster="media/runnit/carousel.jpg" data-vt="runnit">
-          <source src="media/runnit/carousel.webm" type="video/webm">
-          <source src="media/runnit/carousel.mp4" type="video/mp4">
-        </video>
+      <!-- The case study opens on the same artwork its card shows, so the
+           card expands straight into it: same image, same 3:2 crop, only the
+           scale changes. It lives INSIDE this grid, spanning every column,
+           so the gap beneath it is the page's own - 14px here, 24px on the
+           work pages - instead of a margin that would have to be guessed. -->
+      <div class="shot is-cover">
+        <img src="v4-media/stills/runnit-lockup.jpg" alt="Runnit">
       </div>
-
       <div class="shot">
+        <!-- The reveal is 1.1s, which loops hard enough to pull the eye off
+             everything else on the page. The hold is baked into the file -
+             the last frame cloned for 5s - rather than done with a timer in
+             JS: a frozen frame costs almost nothing at this bitrate (12KB),
+             and it keeps looping behaviour in the one place the browser
+             already handles. The .webm source is dropped here because only
+             the mp4 carries the hold. -->
         <video muted loop playsinline autoplay preload="metadata" poster="media/runnit/reveal.jpg">
-          <source src="media/runnit/reveal.webm" type="video/webm">
-          <source src="media/runnit/reveal.mp4" type="video/mp4">
+          <source src="media/runnit/reveal-hold.mp4" type="video/mp4">
         </video>
       </div>
     </section>
 
-    <section class="shots" data-rise="6">
+    <!-- The carousel is the portrait cut now: at 4:5 it sits in a stage pair
+         rather than as one wide green frame, which was carrying the whole top
+         of the page on its own. data-vt rides on the first video, so the
+         transition from the index card still has something to land on. -->
+    <section class="shots" data-rise="5">
       <div class="stage">
-        <video muted loop playsinline autoplay preload="metadata" poster="media/runnit/ui-export.jpg">
-          <source src="media/runnit/ui-export.webm" type="video/webm">
-          <source src="media/runnit/ui-export.mp4" type="video/mp4">
+        <video muted loop playsinline autoplay preload="auto" poster="media/runnit/carousel-portrait.jpg" data-vt="runnit">
+          <source src="media/runnit/carousel-portrait.mp4" type="video/mp4">
         </video>
         <video muted loop playsinline autoplay preload="metadata" poster="media/runnit/ui-automations.jpg">
           <source src="media/runnit/ui-automations.webm" type="video/webm">
@@ -142,11 +152,32 @@
       </div>
     </section>
 
-    <dl class="spec">
-      <div><dt>Role</dt><dd>Motion direction, animation</dd></div>
-      <div><dt>Collaborators</dt><dd><a href="https://link-kit.com/robertjamespowell" target="_blank" rel="noopener">Go Design Lab</a></dd></div>
-      <div><dt>Scope</dt><dd>Interface motion, launch assets</dd></div>
-    </dl>
+
+    <!-- The high-res desktop cut of the flash. Its own frame rather than a
+         swap for reveal: they are two different shots of the same beat. -->
+    <section class="shots" data-rise="6">
+      <div class="shot">
+        <video muted loop playsinline autoplay preload="metadata" poster="media/runnit/reveal-flash-desktop.jpg">
+          <source src="media/runnit/reveal-flash-desktop.mp4" type="video/mp4">
+        </video>
+      </div>
+    </section>
+
+    <section class="shots" data-rise="7">
+      <div class="stage">
+        <video muted loop playsinline autoplay preload="metadata" poster="media/runnit/ui-export.jpg">
+          <source src="media/runnit/ui-export.webm" type="video/webm">
+          <source src="media/runnit/ui-export.mp4" type="video/mp4">
+        </video>
+        <video muted loop playsinline autoplay preload="metadata" poster="media/runnit/tagline.jpg">
+          <source src="media/runnit/tagline.mp4" type="video/mp4">
+        </video>
+      </div>
+    </section>
+
+    <section class="info">
+      <p>Identity motion for Runnit, bringing the logo and wider visual identity to life across a range of marketing assets for Go Design Lab.</p>
+    </section>
 
     <nav class="project-nav">
       <a href="rain.html">&#8592; Rain</a>

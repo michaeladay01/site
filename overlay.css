@@ -1,0 +1,371 @@
+/* overlay.css
+ *
+ * A project opens over the index instead of navigating to it. The index stays
+ * mounted underneath the whole time, which is the point: closing returns you
+ * to the exact scroll position for free, and the panel can animate in over a
+ * page that is still there rather than over a blank document.
+ *
+ * Measured off mrdiehl.com, which is the reference: the panel takes about
+ * three quarters of the column, offset from the left, over a 16px backdrop
+ * blur of the live index.
+ */
+:root{
+  /* 16px was costing more than it showed; 10 still reads as "the index is
+     behind glass" and is a smaller job for the compositor. */
+  --ov-blur:10px;
+  --ov-veil:rgba(255,255,255,.55);
+  /* --paper as channels, so the bar's fade can be built from the same colour
+     at varying alpha. Keep in step with --paper. */
+  --ov-paper-rgb:255 255 255;
+  --ov-bar-fade:104px;
+  --ov-s0:30px;   /* the bar's row down to the title */
+  --ov-panel-w:min(1080px, 78vw);
+  --ov-rise:30px;
+  /* the gutter the case-study pages themselves use, so Close lines up with
+     the content under it rather than sitting 2px inside it */
+  --ov-gutter:28px;
+
+  /* ONE spacing scale for everything inside the panel, set against the
+     title's own 25px cap height rather than picked. Each page arrived with
+     its own numbers - 60.62px here, 96px there, 138px of masthead clearance
+     on top - which is why the rhythm read as arbitrary. These three values
+     now decide it for every project, so they all open the same.
+
+       --ov-s1  title to the first work          1.3x the title
+       --ov-s2  work to the closing description  2.6x, one clear break
+       --ov-s3  the tail below everything        */
+  --ov-s1:32px;
+  --ov-s2:64px;
+  --ov-s3:88px;
+
+}
+
+/* The index does not scroll while a project is open. position:fixed on the
+   body would reset scrollTop; overflow:hidden holds the position, and
+   --ov-y pins the visual offset so nothing jumps on open or close. */
+body.ov-open{overflow:hidden}
+
+/* THE BLUR GOES ON THE INDEX, NOT ON THE OVERLAY.
+   backdrop-filter on the full-screen panel layer re-samples whatever is
+   under it on every composited frame, and what is under it is a live index
+   with video and canvas in it. Measured, the open ran at a 30.8ms median
+   with 21 of 44 frames over 32ms - about 32fps. It also caused the blink:
+   the layer fades opacity 0 -> 1 while carrying the filter, so for the first
+   half of the transition you see unblurred page through a part-opaque veil,
+   and it only resolves at the end.
+
+   filter on the index itself is a different proposition. The index is
+   scroll-locked and static the whole time the overlay is open, so it
+   rasterises once and the compositor reuses it. Nothing re-samples. */
+body > .wrap{transition:filter .28s var(--ease)}
+body.ov-open > .wrap{filter:blur(var(--ov-blur))}
+/* Set by JS one frame BEFORE the blur, and cleared when it is done. Applying
+   a filter promotes the index to its own composited layer, and doing that in
+   the same frame the panel appears means the browser rasterises the whole
+   page mid-transition - which is the blink. Promoting it a frame early moves
+   that work out of the animation. It is not left on: will-change pins the
+   layer in memory, and the index is large. */
+body > .wrap.ov-willblur{will-change:filter}
+@media (prefers-reduced-motion:reduce){ body > .wrap{transition:none} }
+
+.ov{
+  position:fixed; inset:0; z-index:90;
+  overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  background:none;
+  visibility:hidden;
+  transition:visibility 0s linear .28s;
+}
+.ov.is-open{visibility:visible; transition:visibility 0s}
+
+/* The veil fades BY ITSELF. It used to be .ov's own background with .ov
+   animating opacity 0 -> 1, and the panel is inside .ov - so the panel faded
+   up from transparent too, and for the whole third of a second you were
+   looking at the blurred index straight through a half-there white panel and
+   a dark hero. That wash is what read as a blink on opening. Fading the veil
+   on its own leaves the panel opaque from its first frame. */
+.ov-dismiss{
+  position:fixed; inset:0; cursor:zoom-out;
+  background:var(--ov-veil);
+  opacity:0;
+  transition:opacity .28s var(--ease);
+}
+.ov.is-open .ov-dismiss{opacity:1}
+
+/* The panel is what takes focus when the overlay opens - not the Close
+   button. Focusing a button draws its focus ring, which put a box around
+   Close every time a case study was opened with the mouse. Focus still lands
+   inside the dialog, so Tab and Escape behave, and a keyboard user reaches
+   Close with one Tab. */
+.ov-panel:focus{outline:none}
+.ov-panel{
+  position:relative;
+  width:var(--ov-panel-w);
+  margin:0 0 0 auto;            /* offset from the left, as the reference does */
+  min-height:100vh;
+  background:var(--paper);
+  /* The rise. It carries its content up with it now rather than arriving
+     empty, so it can afford to be a touch longer and softer. transform and
+     opacity only - both composited, neither triggers layout. */
+  transform:translateY(var(--ov-rise));
+  opacity:0;
+  transition:transform .40s var(--ease), opacity .24s var(--ease);
+}
+.ov.is-open .ov-panel{transform:none; opacity:1}
+
+/* When the hero morphs out of the card, the panel must NOT travel: the clone
+   is flying to a measured rectangle, and a panel still sliding underneath
+   would move that rectangle out from under it. The panel fades in place and
+   the morph carries the motion. */
+/* In a morph the panel is the destination, not something that arrives: it is
+   opaque from the first frame and the flying hero carries the whole move.
+   (It still fades on close, where ov--morph comes off.) */
+.ov--morph .ov-panel{transform:none; opacity:1}
+
+/* The flying hero. Fixed, above everything, and never a click target. */
+.ov-flip{
+  position:fixed; z-index:120; overflow:hidden;
+  pointer-events:none; contain:paint;
+  transform-origin:0 0;
+}
+.ov-flip img{
+  display:block; width:100%; height:100%;
+  object-fit:cover; transform-origin:0 0;
+}
+.ov-flip.is-flying,
+.ov-flip.is-flying img{
+  transition:transform .44s cubic-bezier(.22,.78,.24,1);
+  will-change:transform;
+}
+.ov-flip.is-landing{opacity:0; transition:opacity .14s linear}
+
+/* The rest of the page arriving just behind the picture. */
+@keyframes ovSettle{
+  from{opacity:0; transform:translateY(14px)}
+  to  {opacity:1; transform:none}
+}
+.ov-settle{animation:ovSettle .40s var(--ease) both}
+
+@media (prefers-reduced-motion:reduce){
+  .ov-flip,.ov-flip img{transition:none}
+  .ov-settle{animation:none}
+}
+
+/* The bar travels with the panel: out on the left, onward on the right. */
+.ov-bar{
+  position:sticky; top:0; z-index:2;
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  align-items:flex-start;
+  padding:18px var(--ov-gutter) var(--ov-bar-fade);
+  /* The fade hangs OVER the work rather than pushing it down. */
+  margin-bottom:calc(var(--ov-bar-fade) * -1);
+  pointer-events:none;
+  /* Its own compositor layer. A sticky element painting a gradient over
+     content moving underneath it is what tore on a fast scroll. */
+  will-change:transform;
+  transform:translateZ(0);
+}
+/* The fade is only there once there is something to fade. At the top of a
+   case study it was covering the project's own title, which is the one thing
+   that should be clear at rest. It lives on a layer of its own so it can be
+   faded in and out without touching the bar's layout or its links. */
+.ov-bar::after{
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  /* Longer and far more dispersed than a straight ramp. Over a dark hero a
+     short fade reads as a hard white wash with a visible edge: the eye picks
+     up the point where alpha starts falling. So the opaque part is only as
+     deep as the links need, and the rest is a long, slow tail that never
+     presents an edge to find. */
+  background:linear-gradient(180deg,
+    rgb(var(--ov-paper-rgb) / 1)    0%,
+    rgb(var(--ov-paper-rgb) / 1)    24%,
+    rgb(var(--ov-paper-rgb) / .975) 33%,
+    rgb(var(--ov-paper-rgb) / .93)  42%,
+    rgb(var(--ov-paper-rgb) / .86)  51%,
+    rgb(var(--ov-paper-rgb) / .76)  59%,
+    rgb(var(--ov-paper-rgb) / .63)  67%,
+    rgb(var(--ov-paper-rgb) / .49)  74%,
+    rgb(var(--ov-paper-rgb) / .35)  81%,
+    rgb(var(--ov-paper-rgb) / .22)  87%,
+    rgb(var(--ov-paper-rgb) / .12)  92%,
+    rgb(var(--ov-paper-rgb) / .05)  96%,
+    rgb(var(--ov-paper-rgb) / 0)    100%);
+  opacity:0;
+  transition:opacity .26s var(--ease);
+}
+.ov.is-scrolled .ov-bar::after{opacity:1}
+.ov-close,.ov-next{pointer-events:auto}
+
+@media (prefers-reduced-motion:reduce){
+  .ov-bar::after{transition:none}
+}
+.ov-close,.ov-next{
+  border:0; background:none; padding:0;
+  font:inherit; font-size:13px; color:var(--mute);
+  cursor:pointer; text-decoration:none; white-space:nowrap;
+}
+.ov-close{text-align:left}
+.ov-next{text-align:right}
+.ov-close:hover,.ov-next:hover{color:var(--ink)}
+.ov-next[hidden]{display:none}
+
+/* The pages end with their own "All work ->", and the work pages add the
+   site footer and legal line on top of 156px of margin. Inside the overlay
+   those are a third and fourth way out, below two that are always on screen,
+   so they go - and their space with them. */
+.ov-body footer,.ov-body .legal{display:none}
+
+/* index.html's own <style> sizes the INDEX CARD thumbnails:
+     .shot{aspect-ratio:3/2; background:#f3f3f3}
+   The case studies call their media wrappers .shot too, and the overlay puts
+   their markup into the index's document - so that card rule landed on them.
+   work.css only sets display and overflow on .shot, so nothing overrode it:
+   every clip is 16:9, the box was forced to 3:2, and each one sat on an 83px
+   band of card-placeholder grey. The frame should take its shape from the
+   work inside it. */
+.ov-body .shot{aspect-ratio:auto; background:none}
+
+.ov-body{padding:var(--ov-s0) 0 var(--ov-s3)}
+
+/* Every one of these pages puts a big top margin on its first section to
+   clear its own masthead - 138px on the case studies. The overlay hides that
+   masthead, so the margin becomes a hole between Close and the title. Zeroed,
+   and replaced with one spacing the overlay owns, so each project opens the
+   same distance down whatever its page happened to use. */
+.ov-body .mid > :first-child,
+.ov-body .wrap > :first-child,
+.ov-body > :first-child > :first-child > :first-child{margin-top:0}
+.ov-body > :first-child{padding-top:0}
+
+/* The scale, applied. Each page's own values are overridden rather than
+   edited, so the files still read correctly opened on their own. */
+.ov-body .lede{margin-bottom:var(--ov-s1)}
+.ov-body .info{margin-top:var(--ov-s2)}
+.ov-body .project-head{margin-bottom:var(--ov-s1)}
+
+/* The work pages (bocci, specter, runnit, rain) sit on a different skeleton
+   from the case studies: .wrap--work gives them a 72px gutter and a 704px
+   column, sized for a full window. Inside an 848px panel that strands the
+   right third and puts their content on a different edge from the bar above
+   it. Normalised onto the overlay's own gutter so both families open the
+   same way. */
+/* main here is a NAMED GRID, not a padded block:
+     [full-start] 34px [content-start] 724px [content-end] 34px [full-end]
+   and its sections sit in `content` while full-bleed images span `full`.
+   Padding it just adds to those gutter tracks (28 + 34 = 62, which is why
+   the content sat on a different edge from the bar). Resizing the tracks
+   instead puts it on the overlay's gutter and keeps the full-bleed lines
+   working. */
+.ov-body .wrap--work main{
+  padding:0;
+  grid-template-columns:
+    [full-start] var(--ov-gutter) [content-start] 1fr [content-end] var(--ov-gutter) [full-end];
+}
+.ov-body .wrap--work main > *{max-width:none}
+.ov-body .project-nav{margin-top:var(--ov-s2)}
+
+/* The page's own prev/next is redundant here: the bar carries Next at the top
+   and the block below carries it at the foot. */
+.ov-body .project-nav{display:none}
+
+/* ---- The way on, at the foot of every case study --------------------- */
+/* Condensed, and sitting in the bottom right corner: the label and the
+   thumbnail travel together as one small group rather than being pushed to
+   opposite edges of the panel. */
+.ov-nextcard{
+  display:flex; align-items:center; justify-content:flex-end; gap:16px;
+  padding:var(--ov-s1) var(--ov-gutter);
+  border-top:1px solid var(--line);
+  text-decoration:none; color:inherit;
+}
+.ov-nextcard[hidden]{display:none}
+.ov-nextcard-txt{
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+  text-align:right; align-items:flex-end;
+}
+.ov-nextcard-k{font-size:15px; letter-spacing:-.01em; line-height:1.2}
+.ov-nextcard-n{font-size:12.5px; color:var(--mute); line-height:1.2}
+.ov-nextcard-shot{
+  flex:0 0 auto; width:96px; aspect-ratio:3 / 2;
+  overflow:hidden; border-radius:7px; background:none;
+}
+.ov-nextcard-shot img{
+  display:block; width:100%; height:100%; object-fit:cover;
+  transition:transform .4s var(--ease);
+}
+.ov-nextcard:hover .ov-nextcard-shot img{transform:scale(1.04)}
+.ov-nextcard:hover .ov-nextcard-n{color:var(--ink)}
+.ov-nextcard:focus-visible{outline:2px solid var(--ink); outline-offset:-4px}
+@media (max-width:620px){
+  .ov-nextcard{gap:12px}
+  .ov-nextcard-shot{width:76px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ov-nextcard-shot img{transition:none}
+}
+
+/* The work pages lay main out as a grid with a 24px row gap. A grid gap does
+   NOT collapse with a margin the way two block margins do - it adds to it, so
+   the scale declared above arrived on these four pages as 56 and 88 instead of
+   32 and 64. Taking the gap back off puts every project on the same spacing,
+   and leaves the 24px doing its real job: separating consecutive shots. */
+.ov-body .wrap--work{--ov-rowgap:24px}
+.ov-body .wrap--work .project-head{margin-bottom:calc(var(--ov-s1) - var(--ov-rowgap))}
+.ov-body .wrap--work .info{margin-top:calc(var(--ov-s2) - var(--ov-rowgap))}
+.ov-body .wrap--work .project-nav{margin-top:calc(var(--ov-s2) - var(--ov-rowgap))}
+
+/* Trailing margin on the last work block double-counts against the break
+   below it, which is where the biggest of the gaps came from. */
+.ov-body .shots > :last-child,
+.ov-body .mid > :last-child{margin-bottom:0}
+
+/* The link under the closing paragraph is part of that block, not a new
+   one. */
+.ov-body .info p{margin:0 0 18px}
+.ov-body .info .visit{margin-top:0}
+
+/* A case study's own header is the site header; inside the overlay the index
+   is still behind it, so the page's masthead would be a second one. The two
+   families of page name it differently: .top on the newer ones, .masthead on
+   the work pages. */
+.ov-body .top,.ov-body header.top,.ov-body .masthead,.ov-body header.masthead{display:none}
+
+@media (max-width:860px){
+  :root{--ov-panel-w:100vw}
+  .ov-panel{margin:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .ov,.ov-panel{transition:none}
+  .ov-panel{transform:none}
+}
+
+/* The work pages bring their own sections in with a `rise` keyframe the first
+   time each is seen. Inside the overlay the opening is already choreographed -
+   the card morphs into the cover, then the content below it staggers in - and
+   letting the page's own entrance run as well moved the title and the cover a
+   further 9.6px AFTER the morph had already landed. That second movement was
+   the jolt. So everything from the top of the page down to and including the
+   cover's own section is pinned; sections further down keep their rise, which
+   is what makes scrolling feel alive. */
+.ov-body .project-head,
+.ov-body .lede,
+.ov-body .shots:has(> .shot.is-cover){
+  animation:none !important;
+  transform:none !important;
+  opacity:1 !important;
+}
+
+/* Touch. The bar's two controls are 13px text, which gave a 19px-tall target -
+   well under the 44px a finger needs. The padding is negative-margined back
+   out so nothing moves on screen; only the hit area grows. */
+@media (hover:none){
+  .ov-close,.ov-next{ padding:13px 10px; margin:-13px -10px; }
+}
+
+/* The opening above is for a case study read as its own page. In the panel
+   the overlay sets its own scale from the bar down, so the page's title
+   margins are cleared and --ov-s0/--ov-s1 decide the spacing instead. */
+.ov-body .wrap--work main > .project-head{
+  margin-top:0;
+  margin-bottom:calc(var(--ov-s1) - var(--ov-rowgap));
+}

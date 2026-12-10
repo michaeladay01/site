@@ -8,110 +8,387 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Eight Sleep — Michaela Day">
 <meta property="og:description" content="Interface motion, onboarding and feature explainers for Eight Sleep.">
-<meta property="og:image" content="media/poster.jpg">
+<meta property="og:image" content="v4-media/eightsleep/tile.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Inter is only used for the name. Loaded as a blocking stylesheet it
-     holds up the first paint of the page you are transitioning INTO, which
-     shows up as a pause before the morph starts. This loads it out of band
-     and applies it when it arrives; Helvetica carries the page until then. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
       media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=96">
-<link rel="stylesheet" href="work.css?v=96">
-<script>
-  /* Arriving through a view transition, the page must not also perform its
-     entrance stagger: the morph and a page-wide fade-and-rise run at the same
-     time and fight each other. This has to be set before first paint, so it
-     is inline in the head rather than in a file.
 
-     The clearing matters as much as the setting. These pages come back from
-     the back/forward cache with their DOM exactly as it was left — including
-     the is-leaving class that was added to kill the 3D context on the way out.
-     Left in place it permanently disables the card hover on the page you
-     return to. */
-  window.addEventListener('pagereveal', function (e) {
-    if (!e.viewTransition) return;
-    var root = document.documentElement;
-    root.classList.add('is-arriving');
-    /* Going back is a different move from going in, so it gets a different
-       animation. Either the browser tells us (a real back/forward traverse)
-       or the page we left did, on its way out. */
-    var flag = false;
-    try { flag = sessionStorage.getItem('md-back') === '1'; } catch (err) {}
-    try { sessionStorage.removeItem('md-back'); } catch (err) {}
+<!-- style.css carries the coded pieces themselves (starfield, temp, msg,
+     protocol, thermostat). The layout below is this page's own and overrides
+     the site chrome that comes with it. -->
+<!-- globe.js warms its own textures on requestIdleCallback, which is right
+     on a page where the globe is behind a switcher. Here it is the second
+     thing on the page, and an idle callback can land after it has already
+     been looked at — a black sphere with only its rim lit. These start the
+     fetch with the document instead. -->
+<link rel="preload" as="image" href="media/earth/day_2048.jpg">
+<link rel="preload" as="image" href="media/earth/night_2048.jpg">
+<link rel="preload" as="image" href="media/earth/earth_specular_2048.jpg">
+<link rel="preload" as="image" href="media/earth/cloud_2048.jpg">
 
-    /* Only the index and Explorations can be arrived AT backwards; a project
-       page is always somewhere you went to. Checking that stops the flag a
-       project page sets on its way out from being read by the next project
-       page along. */
-    var here = location.pathname.split('/').pop() || 'index.html';
-    var isIndex = here === 'index.html' || here === 'explorations.html';
+<link rel="stylesheet" href="style.css?v=99">
 
-    var back = flag && isIndex;
+<style>
+  :root{ --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9 }
 
-    /* Safari has no Navigation API, so navigation.activation cannot be relied
-       on for the direction — which is why this was never firing. The flag is
-       set by the page being left, on pagehide, which happens for every way of
-       leaving including the browser's own back button. */
-    if (!back && isIndex && window.navigation && navigation.activation) {
-      back = navigation.activation.navigationType === 'traverse';
-    }
-    if (back) root.classList.add('is-back');
+  /* ---- reset the inherited page chrome ---- */
+  html,body{background:#fff !important;color:#0c0c0c !important}
+  body{margin:0;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  *{box-sizing:border-box}
+  a{color:inherit;text-decoration:none}
 
-    /* is-back is cleared when the transition has finished, NOT on pageshow.
-       On a back/forward-cache restore pageshow fires immediately — while the
-       animation is still running — and stripping the class mid-flight pulls
-       the rules out from under it, so it cancels and the page snaps into
-       place. The catch is there because the browser skips the transition
-       outright in some cases and an unhandled rejection is noise. */
-    /* ready rejects too when the transition is skipped, and nothing here
-       reads it — an untouched rejected promise is reported as an unhandled
-       error, which is where "AbortError: Transition was skipped" in the
-       console came from. */
-    if (e.viewTransition.ready) e.viewTransition.ready.catch(function () {});
-    e.viewTransition.finished
-      .catch(function () {})
-      .then(function () { root.classList.remove('is-back'); });
-  });
-  window.addEventListener('pageshow', function () {
-    /* is-arriving is NOT cleared here. It suppresses the entrance stagger, and
-       removing it mid-life flips [data-rise] from animation:none back to the
-       rise keyframes — which restarts them, fading the whole page in again
-       just after the morph has landed. That is the blink. It only needs
-       clearing for a page coming back from the bfcache, which gets a fresh
-       pagereveal anyway. */
-    /* Only the leftover card state is cleared here. is-arriving stays for the
-       life of the page and is-back is cleared by the transition itself. */
-    try { sessionStorage.removeItem('md-back'); } catch (err) {}
-    document.querySelectorAll('.is-leaving').forEach(function (el) {
-      el.classList.remove('is-leaving');
-    });
-  });
-</script>
+  .pg{max-width:1500px;margin:0 auto;padding:0 28px}
+
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;
+    gap:24px;padding:22px 0 0}
+  /* Set like the bio - same weight and letter-spacing, just smaller. */
+  .id{font-size:17px;font-weight:500;letter-spacing:-.02em;line-height:1}
+  header.top{align-items:baseline}
+  header.top nav{margin-right:auto}
+  @media (max-width:620px){ .id{font-size:16px} }
+  header.top nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute)}
+  header.top nav a:hover{color:var(--ink)}
+  .where{font-size:12.5px;color:var(--mute);text-align:right}
+
+  /* ---- Porto Rocha framing: one column, media and words share an edge ----
+     The work is the argument, so it takes the column; everything written
+     about it sits in a narrower measure flush to the same left edge. */
+  .mid{max-width:980px;margin:0 auto}
+
+  .lede{margin:16vh 0 7vh}
+  .lede h1{margin:0 0 6px;font-size:17px;font-weight:700;letter-spacing:-.012em}
+  .lede p{margin:0;font-size:17px;color:var(--mute);max-width:34em;
+    letter-spacing:-.012em}
+
+  /* ---- the frames: one rhythm, one aspect ---- */
+  .shots{display:grid;gap:14px}
+  .frame{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;
+    background:#0a0a0b}
+  /* the portrait frame, the site's own 4:5. After .frame, not before:
+     same specificity, so order is what decides the aspect-ratio. */
+  .frame--tall{aspect-ratio:4/5}
+  .frame > .es-piece{display:block;position:absolute;inset:0;overflow:hidden}
+  .frame > img,.frame > video{width:100%;height:100%;object-fit:cover;display:block}
+
+
+  /* ---- the goal picker --------------------------------------------------
+     Every measurement is taken off Animation_12_Web and held as a ratio, so
+     the whole thing scales from one number. --cloud is the cloud's width as a
+     percent of the frame; the type is 4.6% of the cloud and everything else
+     is in em off the type, which is why the four-row wrap survives any size.
+     The source runs the cloud at 70% of the frame; this sits smaller on
+     purpose, so the piece reads as a control rather than as a page. */
+  /* ---- the devices: one to a container, two containers across ---- */
+  /* One device to a container, two containers across — the same rhythm as
+     the frames above, just split down the middle. */
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .band{background:#f3f3f4;padding:11% 0;
+    display:flex;justify-content:center}
+  .phone{width:62%;aspect-ratio:393/852;background:#161618;
+    border-radius:30px;padding:6px;position:relative;
+    box-shadow:0 1px 0 rgba(255,255,255,.14) inset, 0 24px 56px rgba(0,0,0,.3)}
+  .phone .screen{width:100%;height:100%;border-radius:25px;overflow:hidden;
+    background:#000;position:relative;container-type:inline-size}
+  .phone .screen img,.phone .screen video{width:100%;height:100%;
+    object-fit:cover;display:block}
+  /* the protocol, at the size it was drawn for: one screen steps to the next */
+  .phone .screen .step{position:absolute;inset:0;opacity:0;
+    animation:step 9s steps(1,end) infinite}
+  .phone .screen .step:nth-child(2){animation-delay:3s}
+  .phone .screen .step:nth-child(3){animation-delay:6s}
+  @keyframes step{0%,33.333%{opacity:1}33.334%,100%{opacity:0}}
+  @media(prefers-reduced-motion:reduce){
+    .phone .screen .step{animation:none;opacity:0}
+    .phone .screen .step:first-child{opacity:1}
+  }
+  /* The Dynamic Island, at its real size: 125 x 36.67 at 11 down, centred,
+     on a 393 screen. It was a percentage width against a fixed 15px height,
+     so its shape was whatever the phone's size happened to make it - about
+     a 0.135 ratio where the real one is 0.293, which is why it read as a
+     flat slot rather than an island. Both axes are cqw off the screen now,
+     so the proportion holds at any size. */
+  .phone .screen::after{content:"";position:absolute;left:50%;
+    transform:translateX(-50%);
+    top:2.799cqw;width:31.807cqw;height:9.331cqw;
+    background:#000;border-radius:999px;z-index:4}
+
+
+  /* ---- the pieces, back in portrait ----------------------------------
+     temp.js and thermostat.js already size everything in cqw / cqh off the
+     393px source screen, so the phone is the shape they were drawn for.
+     Only the landscape placement has to be undone. */
+  .phone .es-piece{position:absolute;inset:0;overflow:hidden}
+
+  .phone .temp-copy{max-width:84cqw;top:8.5%}   /* cap-top level with Matteo opposite */
+  .phone .temp-copy h2{font-size:6.1cqw;line-height:1.21}  /* 24px / 29px leading */
+  .phone .temp-chip{height:6.36cqw;font-size:3.3cqw;gap:1.2cqw;
+    padding:0 1.97cqw;margin-top:6.1cqw}   /* chip top lands at 200 */
+  .phone .temp-chip svg{width:2.8cqw;height:2.8cqw}
+  .phone .temp-scene{--detent:6.36cqw}
+  .phone .temp-rule{top:46%}
+  .phone .temp-names{top:calc(46% + 21cqw + 2.6cqw)}
+  .phone .temp-labels span{font-size:3.3cqw}
+
+  /* Status bar and the footer buttons are chrome, not motion: the piece
+     never drew them. The bar is lifted out of the source screen's own SVG. */
+  .phone .screen img.scr-bar{position:absolute;top:0;left:0;width:100%;
+    height:auto;object-fit:fill;z-index:3;display:block}
+
+  .phone .scr-foot{position:absolute;left:4.07%;right:4.07%;bottom:3.4%;
+    z-index:3;text-align:center;font-size:3.6cqw;letter-spacing:-.01em}
+  .phone .scr-foot b{display:block;padding:4.4cqw 0;border-radius:999px;
+    background:rgba(255,255,255,.07);font-weight:400;color:#fff}
+  .phone .scr-foot i{display:block;padding:3.2cqw 0;font-style:normal;
+    color:rgba(255,255,255,.45)}
+
+  /* The home screen keeps its SVG chrome; the card is the live piece,
+     laid on the rect the SVG reserves for it (16,144,361x336 of 393x852). */
+  .phone .card{position:absolute;left:4.071%;top:16.901%;
+    width:91.858%;height:39.437%;border-radius:4.43%/4.76%;overflow:hidden;z-index:2;
+    background:#0a0a0a;
+    /* The SVG's own card is still down there and its warm gradient haloes a
+       pixel past the rounded edge. The ring follows this radius, so it covers
+       the bleed without squaring off the corners. */
+    box-shadow:0 0 0 2px #0a0a0a}
+
+
+
+  /* ---- the goal chips (chips.js writes --p and --s; everything else is here) ---- */
+  .ch-stage{position:absolute;inset:0;container-type:inline-size;
+    display:grid;place-items:center;background:#000;--cloud:74}
+  .ch-cloud{position:relative;display:flex;flex-wrap:wrap;
+    width:calc(var(--cloud) * 1%);
+    font:400 calc(var(--cloud) * 0.04032 * 1cqw)/1.3
+      Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    letter-spacing:-.011em;gap:.57em}
+  .ch-chip{--p:0;--s:1;
+    display:inline-flex;align-items:center;gap:.63em;
+    transform:scale(var(--s));
+    padding:.721em 1.22em;border-radius:999px;white-space:nowrap;
+    /* One value drives the pill and the ink. At --p:.5 this is the grey the
+       source passes through on its way in — there is no separate press
+       state in the original, only this crossing. */
+    background:rgba(255,255,255,var(--p));
+    color:hsl(0 0% calc((1 - var(--p)) * 100%))}
+  .ch-mark{width:.96em;height:.96em;flex:none;overflow:visible}
+  /* weight is written per frame onto the group: it thins as the mark
+     travels, so it must not be set here or the sheet would win. */
+  .ch-mark line{stroke:currentColor;stroke-linecap:round}
+
+
+  /* ---- lock screen notifications -------------------------------------
+     The board is 393x852 and every number in notify.js is a board pixel, so
+     the layer is built at that size and scaled to the frame as one piece.
+     That way the measurements taken off Notifications.svg stay the numbers
+     in the file instead of being converted into percentages nobody can
+     check against the source. */
+  .nt-screen{position:absolute;inset:0;overflow:hidden;background:#000;
+    container-type:inline-size}
+  /* The lock screen itself, drawn rather than captured, so this phone is
+     the same phone as the two above it: the frame's own island, the
+     project's status bar, and a black screen. Everything inside the layer
+     is board pixels, so the clock and the notifications are measured in
+     the same units as each other.
+     The clock is iOS's standard lock screen: date above, time beneath it,
+     both centred. */
+  /* The wallpaper sits INSIDE the layer at the board's own size, so it and
+     the notifications are one coordinate system and the pill stays exactly
+     where it was measured on the capture. The capture's own island is at
+     the real geometry, so the frame's island lands on top of it rather than
+     beside it, and its status bar is covered by the project's. */
+  .nt-wall{position:absolute;left:0;top:0;width:393px;height:852px;
+    display:block}
+  /* Scaled by notify.js, not here: scale() needs a number and CSS cannot
+     divide a container unit down to one. */
+  .nt-layer{position:absolute;left:0;top:0;width:393px;height:852px;
+    transform-origin:0 0}
+
+  /* One pill. 354 x 80 at radius 16, 19.5 clear each side, resting with its
+     bottom 157 up from the foot of the screen - which is where the board
+     puts the first one, clear of the torch and camera buttons. */
+  .nt{position:absolute;left:19.5px;width:354px;height:80px;
+    bottom:157px;border-radius:16px;
+    background:rgba(245,245,245,.5);
+    -webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);
+    will-change:transform;visibility:hidden}
+  .nt-icon{position:absolute;left:10px;top:21px;width:38px;height:38px;
+    border-radius:8px;background:#000;display:grid;place-items:center}
+  .nt-icon svg{width:22px;height:22px;display:block;fill:#fff}
+  /* The board's clip is 286x56. 58 here, because the three line boxes add
+     to 57 and a 56 box would cut the last one's box - not its glyphs, which
+     end at 53, but the extra pixel costs nothing and keeps overflow:hidden
+     meaning "this body text was too long" rather than "always". */
+  .nt-text{position:absolute;left:58px;top:12px;width:286px;height:58px;
+    overflow:hidden;color:#000;
+    font-family:-apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",sans-serif}
+  .nt-text b{display:block;font-size:15px;font-weight:600;line-height:19px;
+    letter-spacing:-.01em;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;padding-right:34px}
+  .nt-text span{display:block;font-size:15px;font-weight:400;line-height:19px;
+    letter-spacing:-.01em}
+  .nt-when{position:absolute;right:14px;top:14px;font-size:13px;
+    font-style:normal;line-height:15px;color:rgba(0,0,0,.42)}
+
+  /* ---- hot flash -----------------------------------------------------
+     The scene needs a box of its own: the canvas is sized from
+     scene.clientHeight, so without one the canvas grows, the scene grows with
+     it, and the two run away together. Both colours are tokens, read out of
+     here by hotflash.js, as three-number lists so rgb() can take them. */
+  .hf-scene{position:absolute;inset:0;overflow:hidden;background:#060000;
+    container-type:inline-size;
+    --ember-base:10,10,10; --ember-deep:129,39,22;
+    --ember-mid:163,53,15;  --ember-hot:221,84,21}
+  .hf-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+  /* Standing in only where WebGL is missing - it bands, which is the whole
+     reason the field is a shader. */
+  .hf-scene[data-fallback]{background:
+    radial-gradient(120% 62% at 80% 104%, rgb(var(--ember-hot)), transparent 70%),
+    linear-gradient(to top, rgb(var(--ember-deep)) 4%, rgb(var(--ember-base)) 78%)}
+  /* The copy, measured off the board: cap height is 6.81% of the card's
+     width. 8.9cqw rather than the 9.46 that implies, because Inter is set
+     wider than the face on the board and at the cap-height figure the line
+     ran to 69% of the frame against the board's 65% - line width is what
+     sets the composition, so it is the one matched. One cqw off the frame
+     and everything else in em, so the whole thing scales with the piece.
+
+     A two-line window, centred, with the stack of lines rolling up through
+     it. The window's edge is the only thing that hides a line - there is no
+     mask around a word and opacity is never touched anywhere in here, which
+     is the rule the reference states outright. */
+  .hf-copy{position:absolute;left:0;right:0;top:50%;
+    transform:translateY(-50%);
+    height:2.3em;overflow:hidden;
+    font-size:8.9cqw;line-height:1.15;letter-spacing:-.01em;
+    color:#fff;text-align:center;pointer-events:none}
+  .hf-roll{will-change:transform}
+  .hf-copy .ln{height:1.15em}
+  /* Words are hidden outright until their moment, never faded to. */
+  .hf-copy em{display:inline-block;font-style:normal;visibility:hidden}
+  .hf-copy em.on{visibility:visible}
+
+  /* ---- the chart reel ------------------------------------------------
+     Not a phone, so not in a .phone: the cards were drawn as cards. The band
+     is the same grey ground the devices sit on, and the card holds the same
+     share of the column a phone does, so the rhythm does not break.
+     The stage carries the perspective and the card is what turns; both faces
+     are one size whichever chart is on them, which is why the silhouette
+     never changes between flips. */
+  /* in a pair the band is half the page, so the card takes the share a phone does */
+  .pair .band{align-items:center}
+  .pair .chart-reel{width:62%}
+  /* the score card takes the share of the band the chart card does */
+  /* the film's Now Playing backdrop: near-black falling to blue, the blue
+     breathing slowly. Smooth: only translation moves (no stretching), each
+     layer on its own long, sine-eased period, the pool on two periods at once
+     so the path never visibly repeats, and every layer composited rather than
+     repainted. Crisp: gaussian falloffs with no edge, and a fine static grain
+     on top that dithers the dark end so it cannot band. */
+  .frame--score{display:grid;place-items:center;
+    background:linear-gradient(180deg,#06070a 0%,#090b10 10%,#0e1219 20%,#141a25 31%,#1a2130 42%,#212a3d 54%,#28344b 66%,#2f3d5b 77%,#35456a 87%,#40517a 100%)}
+  .frame--score::before,.frame--score::after{content:"";position:absolute;pointer-events:none;z-index:0;
+    will-change:transform;backface-visibility:hidden}
+  .frame--score::before{left:-10%;right:-10%;bottom:-40%;height:140%;
+    background:linear-gradient(180deg,rgba(70,92,150,0) 0%,rgba(70,92,150,.06) 14%,rgba(70,92,150,.2) 30%,
+      rgba(72,95,154,.42) 48%,rgba(75,100,162,.64) 66%,rgba(78,104,168,.8) 84%,rgba(80,107,172,.88) 100%);
+    animation:scoreRise 11s cubic-bezier(.37,0,.63,1) infinite alternate}
+  .frame--score::after{left:-35%;bottom:-75%;width:120%;height:150%;
+    background:radial-gradient(closest-side,rgba(104,138,218,.6) 0%,rgba(104,138,218,.52) 18%,rgba(104,138,218,.38) 36%,
+      rgba(104,138,218,.22) 54%,rgba(104,138,218,.1) 72%,rgba(104,138,218,.03) 88%,rgba(104,138,218,0) 100%);
+    animation:scoreDriftX 17s cubic-bezier(.37,0,.63,1) infinite alternate,
+              scoreDriftY 10s cubic-bezier(.37,0,.63,1) -3s infinite alternate}
+  @keyframes scoreRise{from{transform:translate3d(0,20%,0)}to{transform:translate3d(0,-6%,0)}}
+  @keyframes scoreDriftX{from{translate:0 0}to{translate:62% 0}}
+  @keyframes scoreDriftY{from{transform:translate3d(0,6%,0)}to{transform:translate3d(0,-10%,0)}}
+  .score-grain{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px}
+  @media (prefers-reduced-motion:reduce){.frame--score::before,.frame--score::after{animation:none}}
+  .frame--score .score-card{z-index:1}
+  .frame--score .ss{color:#fff}
+  .frame > .es-piece.score-card{position:relative;inset:auto;overflow:visible;width:46%}
+  .chart-reel{width:33%;perspective:1600px;perspective-origin:50% 50%}
+  .cr-card{position:relative;width:100%;aspect-ratio:400/544;
+    transform-style:preserve-3d;will-change:transform}
+  .cr-face{position:absolute;inset:0;overflow:hidden;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:#0a0a0a;border-radius:6.5%/4.9%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 4px rgba(0,0,0,.2), 0 30px 60px -22px rgba(0,0,0,.45)}
+  .cr-back{transform:rotateY(180deg)}
+  .cr-face canvas{display:block}
+
+  /* ---- the globe copy, set off test.svg ------------------------------
+     The source screen is 393 wide: headline cap-top 549.3 at 30px, the
+     paragraph's cap-top 586.8 at 15px on a 21px pitch, the button 120x48
+     rx24 with its top at 660.47 and a 16px label. Holding the headline at
+     3.1cqw makes 1 source px = 0.10333cqw, and every value below is that
+     scale, measured cap-top to cap-top rather than box to box. */
+  .globe-scene--wide .globe-copy{width:37.3cqw}
+  .globe-scene--wide .globe-copy h2{font-size:3.1cqw;line-height:1.2}
+  .globe-scene--wide .globe-copy p{font-size:2.22cqw;line-height:1.4;
+    margin-top:1.43cqw;max-width:37.3cqw}
+  .globe-scene--wide .globe-cta{margin-top:4.27cqw;
+    width:16.2cqw;height:6.47cqw;font-size:1.68cqw}
+
+  /* ---- the writing ---- */
+  /* One block at the foot: what the work was, then the link to where it lives,
+     directly under it. Fixed gaps, so the link sits with the writing at any
+     window height rather than floating between sections. */
+  .info{margin:96px 0 0;max-width:620px}
+  .info p{margin:0 0 22px;font-size:17px;line-height:1.5;letter-spacing:-.005em;text-wrap:pretty}
+
+
+  /* The live site, where the work ended up. A rule under it rather than a
+     colour, so it reads as a link without colouring the page. */
+  .visit{display:inline-block;font-size:13.5px;
+    border-bottom:1px solid var(--line);padding-bottom:2px;
+    transition:border-color 180ms ease}
+  .visit:hover{border-bottom-color:var(--ink)}
+  .visit span{color:var(--mute);margin-left:.4em}
+
+  footer.end{margin:96px 0 40px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;flex-direction:row;align-items:baseline;
+    justify-content:space-between;gap:24px;font-size:12.5px;color:var(--mute)}
+
+  @media(max-width:760px){
+    .pair{grid-template-columns:1fr}
+    .chart-reel{width:62%}
+    .band{padding:9% 0}
+  }
+</style>
 </head>
 <body>
 
-<div class="wrap wrap--work">
+<div class="pg">
 
-  <header class="masthead" data-rise="1">
-    <p class="wordmark"><a class="home" href="index.html">Michaela&nbsp;Day</a></p>
-    <nav class="nav"><a href="explorations.html">Explorations</a></nav>
-    <p class="role">Motion Designer<br>Paris, France</p>
+  <header class="top">
+    <div class="id"><a href="index.html">←&nbsp;Michaela&nbsp;Day</a></div>
+    <nav><a href="explorations.html">Explorations</a><a href="mailto:studio@michaela.day">Contact</a></nav>
+    <div class="where">Motion Designer, Paris</div>
   </header>
 
-  <main>
-    <section class="project-head" data-rise="2">
+  <div class="mid">
+
+    <section class="lede">
       <h1>Eight Sleep</h1>
     </section>
 
-    <section class="shots" data-rise="4">
-      <div class="shot">
-        <div class="es-piece" data-es="star" data-vt="eight-sleep">
+    <section class="shots">
+      <!-- The case study opens on the same artwork its card shows, so the
+           card expands straight into it: same image, same 3:2 crop, only the
+           scale changes. It lives INSIDE this grid, spanning every column,
+           so the gap beneath it is the page's own - 14px here, 24px on the
+           work pages - instead of a margin that would have to be guessed. -->
+      <div class="shot is-cover">
+        <img src="v4-media/eightsleep/tile.jpg" alt="Eight Sleep">
+      </div>
+
+      <div class="frame">
+        <div class="es-piece" data-es="star">
           <div class="starfield">
             <canvas class="starfield-canvas" aria-hidden="true"></canvas>
             <div class="starfield-star">
@@ -130,51 +407,143 @@
         </div>
       </div>
 
-      <div class="shot">
-        <div class="es-piece" data-es="thermostat"></div>
+
+      <div class="pair">
+        <div class="band"><div class="phone"><div class="screen">
+          <div class="es-piece" data-es="temperature"></div>
+          <img class="scr-bar" src="v4-media/eightsleep/statusbar.svg" alt="">
+          <div class="scr-foot"><b>Submit</b><i>Skip</i></div>
+        </div></div></div>
+        <div class="band"><div class="phone"><div class="screen">
+          <img src="v4-media/eightsleep/TP-temp.svg" alt="Home, with the temperature card">
+          <div class="card"><div class="es-piece" data-es="thermostat"></div></div>
+        </div></div></div>
       </div>
 
-      <div class="shot">
-        <div class="es-piece" data-es="temperature"></div>
+      <!-- the app itself, at the size it was drawn for -->
+      <div class="frame">
+        <div class="es-piece" data-es="globe-wide">
+          <div class="globe-scene globe-scene--wide" data-layout="wide">
+            <canvas class="globe-canvas" aria-hidden="true"></canvas>
+            <div class="globe-copy">
+              <h2>Build your jet lag protocol</h2>
+              <p>Get a personalized jet lag protocol when you travel to a different timezone</p>
+              <span class="globe-cta">Plan trip</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="shot">
-        <div class="es-piece" data-es="protocol"></div>
+
+      <!-- The Sleep Fitness Score card (title, then the card on a match cut,
+           counting to 100 while the arc fills; animations/build-sleep-score.py)
+           and beside it the film: the pieces cut together as one loop, built
+           in animations/film.html and packaged by build-site-film.py.
+           The motion guidelines image (v4-media/eightsleep/guidelines.jpg)
+           sat in the left slot and is out for now. -->
+      <div class="pair">
+        <div class="frame frame--score"><i class="score-grain" aria-hidden="true"></i><div class="es-piece score-card" data-es="sleepscore"></div></div>
+        <div class="frame"><div class="es-piece" data-es="film"></div></div>
       </div>
 
-      <div class="shot">
-        <div class="es-piece" data-es="messages"></div>
+      <!-- The charts and the lock screen, side by side. -->
+      <div class="pair">
+      <!-- The chart cards. One card, three charts: it turns on its Y axis and
+           the next chart is on its back, so the hand-over is one move. -->
+      <div class="band">
+        <div class="es-piece chart-reel" data-es="charts"></div>
       </div>
+
+      <!-- The campaign as it lands: the notification from Notifications.svg,
+           rebuilt so it can be repeated and re-set, arriving on the lock
+           screen the way iOS delivers one. -->
+      <div class="band"><div class="phone"><div class="screen">
+        <div class="es-piece" data-es="notify">
+          <div class="nt-screen">
+            <div class="nt-layer">
+              <img class="nt-wall" src="v4-media/eightsleep/lockscreen.webp"
+                   alt="iPhone lock screen">
+<!-- Newest last: notify.js brings them in in document order and
+                   each one pushes the deck behind it back a place.
+                   The third is the real notification, off Notifications.svg.
+                   The first two are MINE, not Eight Sleep's - placeholder,
+                   and deliberately ordinary: Hot Flash mode is one feature,
+                   not what the Pod is, so the campaign should arrive among a
+                   night's normal notifications rather than on a phone that
+                   only ever talks about it. Both are grounded in pieces
+                   already on this page - the heart rate range from the chart
+                   reel, Autopilot from the protocol piece. Swap them for the
+                   real lines; nothing else has to change. -->
+              <div class="nt">
+                <div class="nt-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.55 9.24c0 .61-.5 1.11-1.11 1.11h-3.1c-.62 0-1.12-.5-1.12-1.11V7.75c0-.62.5-1.12 1.11-1.12h3.1c.62 0 1.11.5 1.11 1.12v1.49Zm0 8.8c0 .62-.5 1.11-1.11 1.11h-3.1c-.62 0-1.12-.49-1.12-1.11v-2.06c0-.62.5-1.11 1.11-1.11h3.1c.62 0 1.11.49 1.11 1.11v2.06ZM14.7 3.9H9.08A3.08 3.08 0 0 0 6 6.98v2.38c0 1.26.74 2.32 1.81 2.81v.44A3.07 3.07 0 0 0 6 15.42v2.86A3.08 3.08 0 0 0 9.08 21.3h5.62a3.08 3.08 0 0 0 3.08-3.02v-2.86a3.07 3.07 0 0 0-1.81-2.81v-.44A3.07 3.07 0 0 0 17.78 9.36V6.98A3.08 3.08 0 0 0 14.7 3.9Z"/></svg>
+                </div>
+                <div class="nt-text">
+                  <b>You slept better last night</b>
+                  <span>Your longest stretch of deep sleep in two weeks</span>
+                </div>
+                <i class="nt-when">1h</i>
+              </div>
+              <div class="nt">
+                <div class="nt-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.55 9.24c0 .61-.5 1.11-1.11 1.11h-3.1c-.62 0-1.12-.5-1.12-1.11V7.75c0-.62.5-1.12 1.11-1.12h3.1c.62 0 1.11.5 1.11 1.12v1.49Zm0 8.8c0 .62-.5 1.11-1.11 1.11h-3.1c-.62 0-1.12-.49-1.12-1.11v-2.06c0-.62.5-1.11 1.11-1.11h3.1c.62 0 1.11.49 1.11 1.11v2.06ZM14.7 3.9H9.08A3.08 3.08 0 0 0 6 6.98v2.38c0 1.26.74 2.32 1.81 2.81v.44A3.07 3.07 0 0 0 6 15.42v2.86A3.08 3.08 0 0 0 9.08 21.3h5.62a3.08 3.08 0 0 0 3.08-3.02v-2.86a3.07 3.07 0 0 0-1.81-2.81v-.44A3.07 3.07 0 0 0 17.78 9.36V6.98A3.08 3.08 0 0 0 14.7 3.9Z"/></svg>
+                </div>
+                <div class="nt-text">
+                  <b>Your Pod ran a little cooler</b>
+                  <span>Autopilot picked up a warm stretch around 3am</span>
+                </div>
+                <i class="nt-when">12m</i>
+              </div>
+              <div class="nt">
+                <div class="nt-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.55 9.24c0 .61-.5 1.11-1.11 1.11h-3.1c-.62 0-1.12-.5-1.12-1.11V7.75c0-.62.5-1.12 1.11-1.12h3.1c.62 0 1.11.5 1.11 1.12v1.49Zm0 8.8c0 .62-.5 1.11-1.11 1.11h-3.1c-.62 0-1.12-.49-1.12-1.11v-2.06c0-.62.5-1.11 1.11-1.11h3.1c.62 0 1.11.49 1.11 1.11v2.06ZM14.7 3.9H9.08A3.08 3.08 0 0 0 6 6.98v2.38c0 1.26.74 2.32 1.81 2.81v.44A3.07 3.07 0 0 0 6 15.42v2.86A3.08 3.08 0 0 0 9.08 21.3h5.62a3.08 3.08 0 0 0 3.08-3.02v-2.86a3.07 3.07 0 0 0-1.81-2.81v-.44A3.07 3.07 0 0 0 17.78 9.36V6.98A3.08 3.08 0 0 0 14.7 3.9Z"/></svg>
+                </div>
+                <div class="nt-text">
+                  <b>Your Pod just got smarter&hellip; for you</b>
+                  <span>Relief from nighttime heat, built for how women actually sleep</span>
+                </div>
+                <i class="nt-when">Now</i>
+              </div>
+            </div>
+          </div>
+          <!-- No scr-bar here: unlike the other two screens, this one's
+               wallpaper is a capture and carries its own status bar. The
+               project's on top of it just prints the time twice. -->
+        </div>
+      </div></div></div>
+      </div>
+      <div class="pair">
+        <div class="frame"><div class="es-piece" data-es="protocol"></div></div>
+        <div class="frame"><div class="es-piece" data-es="chips">
+          <div class="ch-stage"></div>
+        </div></div>
+      </div>
+
     </section>
 
-    <dl class="spec">
-      <div><dt>Role</dt><dd>Motion direction, animation</dd></div>
-      <div><dt>Collaborators</dt><dd>Independent</dd></div>
-      <div><dt>Scope</dt><dd>Interface motion, onboarding, feature explainers</dd></div>
-    </dl>
+    <section class="info">
+      <p>Defined the interaction and motion language for the Eight Sleep app, designing the moments, transitions and behaviours that bring the product to life. Alongside the design work, developed a motion system and guidelines to create a consistent, scalable approach across the team.</p>
+      <a class="visit" href="https://www.eightsleep.com" target="_blank" rel="noopener">eightsleep.com<span>↗</span></a>
+    </section>
 
-    <nav class="project-nav">
-      <a href="bocci.html">&#8592; Bocci</a>
-      <a href="index.html">All work &#8594;</a>
-    </nav>
-  </main>
+    <footer class="end">
+      <a href="index.html">All work →</a>
+    </footer>
 
-  <footer>
-    <div class="legal">
-      <p><a href="mailto:studio@michaela.day">studio@michaela.day</a></p>
-      <p>&copy; 2026 Michaela Day</p>
-    </div>
-  </footer>
-
+  </div>
 </div>
 
+<script src="globe.js"></script>
 <script src="starfield.js"></script>
 <script src="protocol.js"></script>
+<script src="chips.js"></script>
 <script src="temp.js"></script>
-<script src="msg.js"></script>
 <script src="thermostat.js"></script>
+<script src="charts.js"></script>
+<script src="notify.js"></script>
+<script src="film.js"></script>
+<script src="sleepscore.js"></script>
 <script>
-/* The same registry the reel uses — each piece mounts itself into its frame. */
 (function () {
   if (!window.Pieces) return;
   [].forEach.call(document.querySelectorAll('.es-piece'), function (el) {
@@ -183,8 +552,5 @@
   });
 }());
 </script>
-<script src="inview.js"></script>
-<script src="back.js?v=4"></script>
-<script src="name.js?v=8"></script>
 </body>
 </html>

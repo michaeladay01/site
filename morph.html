@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon morph</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css?v=99">
+<style>
+  /* Tool page. Nothing here is on the site, so its styles live here and
+     style.css is untouched. Colours are the page's own tokens only. */
+  .tool { display: flex; flex-direction: column; gap: 2rem; }
+
+  .morph-stage {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: var(--well);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .morph-stage svg { width: min(62%, 22rem); height: auto; display: block; }
+  .morph-shape { fill: var(--ink); }
+  /* The pins are measurement, not drawing: hairline, and they sit under the
+     shape so they read as the scaffold behind it. */
+  .morph-pins { fill: none; stroke: var(--ink); stroke-width: 0.08; opacity: 0.5; }
+
+  .morph-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.25rem;
+  }
+  .morph-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .morph-controls select,
+  .morph-controls input[type="text"],
+  .morph-controls input:not([type]),
+  .morph-controls input[type="number"],
+  .morph-controls button {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    transition: border-color 220ms var(--ease-out), color 220ms var(--ease-out);
+  }
+  .morph-controls button { cursor: pointer; }
+  .morph-controls button:hover,
+  .morph-controls select:hover { border-color: var(--ink-faint); }
+  .morph-controls button[aria-pressed="true"] { border-color: var(--ink); }
+  .morph-controls :focus-visible { outline: 1px solid var(--ink-faint); outline-offset: 3px; }
+  .morph-controls input[type="number"] { width: 5.5rem; }
+  .morph-controls input[data-from], .morph-controls input[data-to] { width: 13rem; }
+
+  .morph-scrub { flex: 1 1 14rem; }
+  .morph-scrub input { width: 100%; accent-color: var(--ink); }
+
+  .morph-readout {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+
+  .morph-out {
+    width: 100%;
+    min-height: 9rem;
+    resize: vertical;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--ink-dim);
+    background: var(--well);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+  }
+
+  .tool figcaption { color: var(--ink-dim); font-size: 0.875rem; max-width: 34rem; }
+  .tool figcaption b { display: block; font-family: var(--mono); font-size: 0.6875rem;
+                       letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+                       font-weight: 400; margin-bottom: 0.25rem; }
+  .lab-back { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em;
+              text-transform: uppercase; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <h1>Icon morph</h1>
+    <p class="role">Not on the site. Tool only.</p>
+  </header>
+
+  <main class="tool" data-morph>
+
+    <div class="morph-stage">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="morph-pins" data-pins data-on="no" d=""></path>
+        <!-- nonzero, not evenodd: SF Symbols are drawn as overlapping pieces and
+             evenodd punches a hole through every overlap. -->
+        <path class="morph-shape" data-shape fill-rule="nonzero" d=""></path>
+      </svg>
+    </div>
+
+    <div class="morph-controls">
+      <label>From <input data-from list="morph-names" spellcheck="false" autocomplete="off"></label>
+      <label>To <input data-to list="morph-names" spellcheck="false" autocomplete="off"></label>
+      <datalist id="morph-names" data-names></datalist>
+      <button type="button" data-swap>Swap</button>
+      <label class="morph-scrub">Scrub
+        <input type="range" data-scrub min="0" max="1000" value="0">
+      </label>
+      <label>Easing <select data-ease></select></label>
+      <label>Duration <input type="number" data-duration min="80" max="4000" step="20" value="600"></label>
+      <button type="button" data-play aria-pressed="false">Play</button>
+      <button type="button" data-show-pins aria-pressed="false">Pins</button>
+    </div>
+
+    <p class="morph-readout" data-readout></p>
+    <p class="morph-readout" data-status></p>
+
+    <figure>
+      <textarea class="morph-out" data-out spellcheck="false" readonly></textarea>
+      <figcaption style="margin-top:0.75rem">
+        <b>Export</b>
+        Both icons rewritten to one command structure, so CSS interpolates
+        <code>d</code> with no script. Pins draw every eighth matched point
+        along the line it travels — that view is how you tell a wrong
+        correspondence from an ugly one.
+      </figcaption>
+    </figure>
+
+    <p class="morph-controls"><button type="button" data-copy>Copy CSS</button></p>
+
+    <p class="lab-back"><a href="glyph.html">Six parts</a> · <a href="lines.html">Three lines</a> · <a href="experiments.html">Experiments</a> · <a href="index.html">Back to the site</a></p>
+
+  </main>
+</div>
+
+<script src="morph.js"></script>
+</body>
+</html>
