@@ -228,8 +228,10 @@
    rule from those pages, so all six now match the index. The overlay hides
    both kinds, so nothing here changes how a case study opens from the
    index; it only affects a direct visit. */
+/* Clears the status bar now that the pages run edge to edge - see the note
+   on .wrap in index.html. 0 where the device asks for nothing. */
 header.top{display:flex;align-items:flex-start;justify-content:space-between;
-  gap:24px;padding:22px 0 0}
+  gap:24px;padding:calc(22px + env(safe-area-inset-top, 0px)) 0 0}
 /* Set like the bio: same weight, same tight letter-spacing, just smaller.
    See index.html - the wordmark should read as writing, not furniture. */
 /* The name reads at one size across the site. It was 17px and semibold
