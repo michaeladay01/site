@@ -11,18 +11,6 @@
 <meta property="og:image" content="v4-media/eightsleep/tile.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- The CSS has always asked for Inter, but this page never loaded it, so the
-     name, the nav and the bio all rendered in the Helvetica fallback - while
-     every case study, which does load it, rendered in Inter. Worse, opening a
-     project appends ITS font link to this document, so the header changed
-     typeface while the overlay was open and changed back on close. Loading it
-     here makes the site one typeface and holds it still. Out of band, as on
-     the project pages: a blocking font stylesheet delays first paint. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
-      media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"></noscript>
 <style>
   :root{
     --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9;
@@ -31,7 +19,12 @@
   *{box-sizing:border-box}
   html{-webkit-font-smoothing:antialiased}
   body{margin:0;background:var(--paper);color:var(--ink);
-    font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    /* Helvetica Neue, deliberately - not Inter. Naming Inter here meant
+     the page rendered in whichever of the two happened to be loaded:
+     the fallback at rest, and Inter while a project was open, because
+     the overlay appends that project's font link to this document.
+     Leaving Inter out of the stack settles it for good. */
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
     font-size:14px;line-height:1.45}
   a{color:inherit;text-decoration:none}
   .wrap{max-width:1500px;margin:0 auto;padding:0 28px}
