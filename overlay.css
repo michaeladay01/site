@@ -386,6 +386,10 @@ body > .wrap.ov-willblur{will-change:filter}
 .ov-body .project-head,
 .ov-body .lede{
   position:sticky;
+  /* Above the project's own artwork, which stacks its pieces as high as 3.
+     The title lives INSIDE .ov-body, which is isolated below, so this number
+     only ever competes with the page's own - it can never reach the bar. */
+  z-index:30;
   /* Pinned flush to the bar, but the air above the title moves from .ov-body
      into this element's own padding - so the title comes to rest exactly
      where it already sat, while its paper runs all the way up to the bar.
@@ -393,7 +397,6 @@ body > .wrap.ov-willblur{will-change:filter}
      would slide through it. One continuous surface instead. */
   top:var(--ov-bar-h, 37px);
   padding-top:var(--ov-s0);
-  z-index:1;
   background:rgb(var(--ov-paper-rgb));
   box-shadow:-100vw 0 0 rgb(var(--ov-paper-rgb)),
               100vw 0 0 rgb(var(--ov-paper-rgb));
@@ -437,3 +440,16 @@ body > .wrap.ov-willblur{will-change:filter}
   .ov.is-closing .ov-panel,
   .ov.is-closing .ov-dismiss{transition:none}
 }
+
+/* Stacking --------------------------------------------------------------
+   The adopted page's own z-indexes used to compete directly with the
+   overlay's chrome, because .ov-body is a plain sibling of .ov-bar and made
+   no stacking context of its own. Eight Sleep stacks pieces of its device
+   mockups up to 3; the bar sat at 2. So on a phone the artwork painted
+   straight over the Close button, and over the pinned title, which sat at 1
+   and lost to everything.
+   Isolating .ov-body seals every number a project uses inside it. Whatever a
+   page does internally now, it cannot reach the bar - this holds for pages
+   not written yet, not just for the ones that broke. */
+.ov-body{isolation:isolate}
+.ov-bar{z-index:3}
