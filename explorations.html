@@ -35,7 +35,9 @@
   /* The wordmark is set the way the bio is set - same weight, same tight
      letter-spacing - just smaller. It is the one piece of type that should
      feel like it belongs to the writing rather than to the furniture. */
-  .id{font-size:17px;font-weight:500;letter-spacing:-.02em;line-height:1;
+  /* One size for the name across the site: the index sets it at 12.5px
+     regular, and it was 17px semibold here. */
+  .id{font-size:12.5px;font-weight:400;letter-spacing:0;line-height:1;
     color:inherit;text-decoration:none}
   a.id:hover{opacity:.55}
   @media (hover:none){
@@ -50,7 +52,7 @@
   header nav a:hover{color:var(--ink)}
   .where{font-size:12.5px;color:var(--mute);text-align:right}
   @media (max-width:620px){ .where{display:none} }
-  @media (max-width:620px){ .id{font-size:16px} }
+  @media (max-width:620px){ .id{font-size:12.5px} }
 
   .statement{max-width:21em;margin:16vh 0 14vh;
     font-size:clamp(26px,3.4vw,46px);line-height:1.14;letter-spacing:-.025em;font-weight:500}
