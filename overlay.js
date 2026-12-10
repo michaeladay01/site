@@ -185,6 +185,10 @@
   /* The title pins directly under the bar, so it needs the bar's height as a
      number. Measured rather than assumed: it changes with the viewport. */
   function syncBarHeight() {
+    /* The resize listener is live from first load, but the overlay is only
+       built when a project is first opened - so until then there is no ov to
+       measure, and resizing the window threw. */
+    if (!ov) return;
     var b = ov.querySelector('.ov-bar');
     if (!b) return;
     var h = Math.round(b.getBoundingClientRect().height);
