@@ -182,7 +182,7 @@
    breakpoints. Measured on Inter: twelve characters at this tracking come out
    a hair under the full width at 16.4cqw. */
 .hero-name {
-  font-family: 'Inter', var(--sans);
+  font-family: var(--sans);
   font-size: 16.4cqw;
   font-weight: 700;
   font-variation-settings: 'wght' 700;

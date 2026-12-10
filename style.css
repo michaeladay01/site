@@ -28,7 +28,10 @@
     [content-start] minmax(0, 1fr) [content-end]
     var(--gutter) [full-end];
 
-  --sans: ui-sans-serif, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Helvetica, throughout. This led with ui-sans-serif and -apple-system,
+     which on a Mac resolve to the system face - so the project pages were
+     set in SF Pro while the home page was Helvetica Neue. One typeface. */
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 
   /* The easing is the portfolio. Nothing here uses a browser default. */
@@ -207,8 +210,7 @@ p { margin: 0; }
    Everything else on the page stays on the system stack. */
 .masthead h1 {
   position: relative;
-  font-family: 'Inter', var(--sans);
-  font-variation-settings: 'wght' 450;
+  font-family: var(--sans);
 }
 
 /* Each letter is pinned to the width it has at the base weight, measured once.
@@ -2476,7 +2478,7 @@ footer {
      Inter at the nav's own size and weight, with no tracking of its own, and
      the swell is what marks the name out. At 400 it has somewhere to swell
      from, which a name already at 700 did not. */
-  font-family: 'Inter', var(--sans);
+  font-family: var(--sans);
   font-size: 17px;
   line-height: 1;
   color: var(--ink);

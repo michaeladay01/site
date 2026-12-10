@@ -11,12 +11,6 @@
 <meta property="og:image" content="v4-media/eightsleep/tile.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
-      media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"></noscript>
-
 <!-- style.css carries the coded pieces themselves (starfield, temp, msg,
      protocol, thermostat). The layout below is this page's own and overrides
      the site chrome that comes with it. -->
@@ -30,14 +24,14 @@
 <link rel="preload" as="image" href="media/earth/earth_specular_2048.jpg">
 <link rel="preload" as="image" href="media/earth/cloud_2048.jpg">
 
-<link rel="stylesheet" href="style.css?v=100">
+<link rel="stylesheet" href="style.css?v=101">
 
 <style>
   :root{ --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9 }
 
   /* ---- reset the inherited page chrome ---- */
   html,body{background:#fff !important;color:#0c0c0c !important}
-  body{margin:0;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
     font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
   *{box-sizing:border-box}
   a{color:inherit;text-decoration:none}
@@ -164,7 +158,7 @@
   .ch-cloud{position:relative;display:flex;flex-wrap:wrap;
     width:calc(var(--cloud) * 1%);
     font:400 calc(var(--cloud) * 0.04032 * 1cqw)/1.3
-      Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+      "Helvetica Neue",Helvetica,Arial,sans-serif;
     letter-spacing:-.011em;gap:.57em}
   .ch-chip{--p:0;--s:1;
     display:inline-flex;align-items:center;gap:.63em;
@@ -225,7 +219,7 @@
      meaning "this body text was too long" rather than "always". */
   .nt-text{position:absolute;left:58px;top:12px;width:286px;height:58px;
     overflow:hidden;color:#000;
-    font-family:-apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",sans-serif}
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
   .nt-text b{display:block;font-size:15px;font-weight:600;line-height:19px;
     letter-spacing:-.01em;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;padding-right:34px}
