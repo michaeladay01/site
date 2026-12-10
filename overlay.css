@@ -85,6 +85,13 @@ body > .wrap.ov-willblur{will-change:filter}
 
 .ov{
   position:fixed; inset:0; z-index:90;
+  /* inset:0 alone sizes this to the SMALL viewport on iOS - the one that
+     stops above Safari's floating address bar. The drawer therefore ended
+     short of the bottom of the screen and the blurred index showed through
+     underneath it, as a band of frosted grey sitting under every project.
+     The large viewport runs the full height of the screen, so the page
+     passes behind the bar the way the glass expects. */
+  height:100lvh;
   overflow-y:auto; overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
   background:none;
@@ -119,7 +126,7 @@ body > .wrap.ov-willblur{will-change:filter}
   position:relative;
   width:var(--ov-panel-w);
   margin:0 0 0 auto;            /* offset from the left, as the reference does */
-  min-height:100vh;
+  min-height:100lvh;
   background:var(--paper);
   /* The rise. It carries its content up with it now rather than arriving
      empty, so it can afford to be a touch longer and softer. transform and
@@ -351,11 +358,13 @@ body > .wrap.ov-willblur{will-change:filter}
 .ov-body .top,.ov-body header.top,.ov-body .masthead,.ov-body header.masthead{display:none}
 
 @media (max-width:860px){
-  /* Not the full width. With Close gone, the blurred page beside the drawer
-     IS the way out, so a phone needs a strip of it left to tap - at 100vw
-     there was nothing to aim at and no way back but the browser's own. */
-  :root{--ov-panel-w:92vw}
-  .ov-panel{margin:0 0 0 auto}
+  /* The full width. It was 92vw, leaving a strip of the blurred page to tap,
+     because with Close gone that strip was the only way out. It also cut
+     every project a little narrower than the screen for the sake of a
+     target nobody could see. The close button in the corner does that job
+     properly, so the work can have the whole width. */
+  :root{--ov-panel-w:100vw}
+  .ov-panel{margin:0}
 }
 @media (prefers-reduced-motion:reduce){
   .ov,.ov-panel{transition:none}
@@ -453,7 +462,7 @@ body > .wrap.ov-willblur{will-change:filter}
    page does internally now, it cannot reach the bar - this holds for pages
    not written yet, not just for the ones that broke. */
 .ov-body{isolation:isolate}
-.ov-bar{z-index:3}
+.ov-bar{z-index:6}
 
 
 /* No chrome over the work -------------------------------------------------
@@ -462,9 +471,55 @@ body > .wrap.ov-willblur{will-change:filter}
    clicking the blurred page beside it, by Escape, or by the browser's own
    back, since opening a project pushes a URL. The next project still waits
    at the foot of the page, which is where it was always better. */
-.ov-bar{display:none}
+/* What is left of the bar is the close button on its own, in the top right
+   corner, with no band behind it and no next project beside it. Sticky
+   rather than fixed: the panel carries will-change:transform, which makes it
+   the containing block for anything fixed inside it, so a fixed button would
+   scroll away with the page. Its own height is pulled back off the bottom so
+   it hangs over the work instead of pushing it down. */
+.ov-bar{
+  height:0; padding:0; margin:0;
+  display:block; background:none; overflow:visible;
+}
+.ov-bar::after{display:none}      /* no band: the corner is all that is left */
+.ov-next{display:none}
 .ov{--ov-bar-h:0px}
 .ov-body{padding-top:var(--ov-s1)}
+
+/* A circle of the page's own paper, blurred, with a hairline round it. It
+   has to sit over a white cover and over Bocci's olive and read on both,
+   which a bare glyph does not. Hidden on a desktop, where the blurred page
+   beside the drawer is wide and obvious and the chrome is better off the
+   work; a phone has no such strip any more, so this is the way out. */
+.ov-close{
+  display:none;
+  /* Absolute inside a sticky box of no height, so it rides at the top of the
+     drawer without taking a single pixel of the layout - the bar used to
+     reserve its own height and pull it back with a negative margin, which
+     went wrong the moment the button was hidden. */
+  /* env() keeps it clear of the status bar and the rounded corner on a
+     phone; it resolves to 0 everywhere else. */
+  position:absolute;
+  top:calc(14px + env(safe-area-inset-top, 0px));
+  right:calc(var(--ov-gutter) + env(safe-area-inset-right, 0px));
+  width:34px; height:34px; border-radius:50%;
+  font-size:0;                      /* the label stays for screen readers */
+  background:rgba(255,255,255,.66);
+  -webkit-backdrop-filter:blur(14px) saturate(1.6);
+  backdrop-filter:blur(14px) saturate(1.6);
+  box-shadow:0 0 0 .5px rgba(12,12,12,.10), 0 1px 3px rgba(12,12,12,.06);
+  transition:background var(--ov-close) var(--ease);
+}
+.ov-close::before,
+.ov-close::after{
+  content:''; position:absolute; top:50%; left:50%;
+  width:11px; height:1.25px; border-radius:1px;
+  background:var(--ink);
+}
+.ov-close::before{transform:translate(-50%,-50%) rotate(45deg)}
+.ov-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.ov-close:active{background:rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){ .ov-close{transition:none} }
 
 
 /* The drawer as another page of the same site ----------------------------
@@ -538,3 +593,15 @@ body > .wrap.ov-willblur{will-change:filter}
    outside each margin instead of collapsing into it, so these pages ran 62
    above and 88 below where the .lede pages run 32 and 64. */
 .ov-panel .ov-body .project-head + .info{margin-top:0; margin-bottom:40px}
+
+/* The close button is for the phone, where the drawer now runs the full
+   width and there is no blurred page beside it to tap. Last in the file
+   because the rule that hides it is written after the width rules above. */
+@media (max-width:860px){
+  .ov-close{display:block}
+  /* The drawer runs the full height of the screen now, so the end of a
+     project would finish underneath Safari's bar and the home indicator.
+     The trailing space already there is extended by whatever the device
+     says it needs. */
+  .ov-body{padding-bottom:calc(var(--ov-s3) + env(safe-area-inset-bottom, 0px))}
+}
