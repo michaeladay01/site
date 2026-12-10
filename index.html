@@ -57,10 +57,13 @@
 
   /* ---- statement, set large the way MW does it ---- */
   .statement{max-width:21em;margin:16vh 0 14vh;
-    font-size:clamp(26px,3.4vw,46px);line-height:1.04;letter-spacing:-.025em;font-weight:500}
-  /* The whole line is ink - only the role is set heavier. The sentence is
-     one clause, so greying its back half would break it mid-thought. */
-  .statement strong{font-weight:700}
+    font-size:clamp(26px,3.4vw,46px);line-height:1.04;letter-spacing:-.025em;font-weight:500;
+    color:var(--mute)}
+  /* The role is what the line is about, so it is the part set in ink and the
+     rest sits back in grey - the same grey as the rest of the page. Colour
+     carries it rather than weight: one weight through the sentence reads
+     quieter than a bold half, and the line keeps a single texture. */
+  .statement strong{font-weight:inherit;color:var(--ink)}
 
   /* ---- work: stills, consistent crop, two aligned columns ---- */
   .work{display:grid;grid-template-columns:1fr 1fr;gap:9vh 26px}
