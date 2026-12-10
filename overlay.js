@@ -651,7 +651,10 @@
          under its own settle animation. That pair of movements was the jolt. */
       var target = body.querySelector('.shot.is-cover') ||
                    body.querySelector('.frame, .shot');
-      var morphing = first && !reduced() && !!fromCard && !!target;
+      /* No morph. The card used to be cloned and flown into the panel's hero;
+         the drawer now simply slides in as its own thing, which is both
+         calmer and one less way for the two to disagree mid-flight. */
+      var morphing = false;
 
       /* This class goes on BEFORE anything reads layout. Setting it late was
          the jolt: `ov.scrollTop = 0` forces a reflow, which committed the

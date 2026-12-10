@@ -12,8 +12,11 @@
 :root{
   /* 16px was costing more than it showed; 10 still reads as "the index is
      behind glass" and is a smaller job for the compositor. */
-  --ov-blur:10px;
-  --ov-veil:rgba(255,255,255,.55);
+  /* Blur alone now. The white veil over the top was washing the index out
+     as well as blurring it; without it the page behind stays itself, just
+     out of focus, which is the whole effect. A little more blur carries it. */
+  --ov-blur:16px;
+  --ov-veil:transparent;
   /* --paper as channels, so the bar's fade can be built from the same colour
      at varying alpha. Keep in step with --paper. */
   --ov-paper-rgb:255 255 255;
@@ -22,6 +25,11 @@
   --ov-panel-w:min(1080px, 78vw);
   --ov-rise:30px;
   --ov-close:.22s;
+  /* A long, heavily decelerating curve: fast off the mark, then a long glide
+     into place. This is what gives the drawer weight rather than speed. */
+  --ov-slide:cubic-bezier(.16,1,.3,1);
+  --ov-slide-in:.62s;
+  --ov-slide-out:.42s;
   /* the gutter the case-study pages themselves use, so Close lines up with
      the content under it rather than sitting 2px inside it */
   --ov-gutter:28px;
@@ -77,7 +85,7 @@ body > .wrap.ov-willblur{will-change:filter}
   visibility:hidden;
   /* Matches --ov-close exactly. It was .28s against a .40s panel transform,
      so the panel was still moving when visibility cut it off. */
-  transition:visibility 0s linear var(--ov-close);
+  transition:visibility 0s linear var(--ov-slide-out);
 }
 .ov.is-open{visibility:visible; transition:visibility 0s}
 
@@ -110,11 +118,15 @@ body > .wrap.ov-willblur{will-change:filter}
   /* The rise. It carries its content up with it now rather than arriving
      empty, so it can afford to be a touch longer and softer. transform and
      opacity only - both composited, neither triggers layout. */
-  transform:translateY(var(--ov-rise));
-  opacity:0;
-  transition:transform .40s var(--ease), opacity .24s var(--ease);
+  /* It arrives from the edge it lives on, as a drawer, rather than rising
+     from below. Opaque the whole way: a panel you can see through while it
+     travels reads as a fade, not as something moving. */
+  transform:translateX(100%);
+  opacity:1;
+  transition:transform var(--ov-slide-in) var(--ov-slide);
+  will-change:transform;
 }
-.ov.is-open .ov-panel{transform:none; opacity:1}
+.ov.is-open .ov-panel{transform:none}
 
 /* When the hero morphs out of the card, the panel must NOT travel: the clone
    is flying to a measured rectangle, and a panel still sliding underneath
@@ -123,10 +135,7 @@ body > .wrap.ov-willblur{will-change:filter}
 /* In a morph the panel is the destination, not something that arrives: it is
    opaque from the first frame and the flying hero carries the whole move.
    (It still fades on close, where ov--morph comes off.) */
-.ov--morph .ov-panel{transform:none; opacity:1;
-  /* No transition either: if anything flushes layout before this class
-     lands, the panel must snap, never glide the 30px. */
-  transition:none}
+/* The morph is gone, so there is nothing to pin the panel for. */
 
 /* The flying hero. Fixed, above everything, and never a click target. */
 .ov-flip{
@@ -336,8 +345,11 @@ body > .wrap.ov-willblur{will-change:filter}
 .ov-body .top,.ov-body header.top,.ov-body .masthead,.ov-body header.masthead{display:none}
 
 @media (max-width:860px){
-  :root{--ov-panel-w:100vw}
-  .ov-panel{margin:0}
+  /* Not the full width. With Close gone, the blurred page beside the drawer
+     IS the way out, so a phone needs a strip of it left to tap - at 100vw
+     there was nothing to aim at and no way back but the browser's own. */
+  :root{--ov-panel-w:92vw}
+  .ov-panel{margin:0 0 0 auto}
 }
 @media (prefers-reduced-motion:reduce){
   .ov,.ov-panel{transition:none}
@@ -383,26 +395,10 @@ body > .wrap.ov-willblur{will-change:filter}
    The side shadows are the title's own box repeated left and right, so its
    paper reaches the panel edges without changing the column the text sits
    in. */
-.ov-body .project-head,
-.ov-body .lede{
-  position:sticky;
-  /* Above the project's own artwork, which stacks its pieces as high as 3.
-     The title lives INSIDE .ov-body, which is isolated below, so this number
-     only ever competes with the page's own - it can never reach the bar. */
-  z-index:30;
-  /* Pinned flush to the bar, but the air above the title moves from .ov-body
-     into this element's own padding - so the title comes to rest exactly
-     where it already sat, while its paper runs all the way up to the bar.
-     Without that the 30px between them would be a window, and the artwork
-     would slide through it. One continuous surface instead. */
-  top:var(--ov-bar-h, 37px);
-  padding-top:var(--ov-s0);
-  background:rgb(var(--ov-paper-rgb));
-  box-shadow:-100vw 0 0 rgb(var(--ov-paper-rgb)),
-              100vw 0 0 rgb(var(--ov-paper-rgb));
-  padding-bottom:calc(var(--ov-s1) - var(--ov-rowgap, 0px));
-}
-.ov-body .wrap--work .project-head{margin-bottom:0}
+/* The title no longer pins. It used to hold under the bar while the work
+   scrolled past it, which meant it floated over the content; with the bar
+   gone there is nothing for it to hold under, and the page simply scrolls. */
+
 
 /* The project pages stage themselves on arrival: every [data-rise] section
    starts at opacity 0 and lifts over 950ms, delayed 90ms apart. That is right
@@ -428,9 +424,8 @@ body > .wrap.ov-willblur{will-change:filter}
    fades with it, and visibility flips the moment both are done. Nothing
    moves, nothing is cut off mid-way. */
 .ov.is-closing .ov-panel{
-  transform:none;
-  opacity:0;
-  transition:opacity var(--ov-close) var(--ease);
+  transform:translateX(100%);
+  transition:transform var(--ov-slide-out) var(--ov-slide);
 }
 .ov.is-closing .ov-dismiss{
   opacity:0;
@@ -453,3 +448,58 @@ body > .wrap.ov-willblur{will-change:filter}
    not written yet, not just for the ones that broke. */
 .ov-body{isolation:isolate}
 .ov-bar{z-index:3}
+
+
+/* No chrome over the work -------------------------------------------------
+   The bar carried Close on the left and the next project on the right, and
+   sat over the top of every page. It is gone: the drawer is closed by
+   clicking the blurred page beside it, by Escape, or by the browser's own
+   back, since opening a project pushes a URL. The next project still waits
+   at the foot of the page, which is where it was always better. */
+.ov-bar{display:none}
+.ov{--ov-bar-h:0px}
+.ov-body{padding-top:var(--ov-s1)}
+
+
+/* The drawer as another page of the same site ----------------------------
+   The index is a small wordmark over one large paragraph. A case study is
+   now set the same way: the project's name small, the way its own name is
+   set on the grid card you clicked, and the description beneath it at the
+   size of the bio on the home page. Same two sizes, same relationship, so
+   opening a project reads as turning a page rather than entering a modal. */
+/* Scoping a page's own CSS prefixes .ov-body onto its selectors, so its
+   h1 rule carries the same weight as a plain .ov-body h1 and wins on order.
+   Naming the two sections the title can live in puts this above both. */
+.ov-panel .ov-body .lede h1,
+.ov-panel .ov-body .project-head h1{
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  line-height:1;
+  margin:0;
+}
+.ov-body .info{
+  margin-top:var(--ov-s0);
+  margin-bottom:var(--ov-s2);
+  max-width:21em;
+}
+.ov-body .info p{
+  font-size:clamp(26px,3.4vw,46px);
+  line-height:1.04;
+  letter-spacing:-.025em;
+  font-weight:500;
+  margin:0;
+}
+/* The outbound link stays small - it is a footnote to the paragraph, not
+   part of it. */
+.ov-body .info .visit{
+  display:inline-block;
+  margin-top:var(--ov-s1);
+  font-size:12.5px;
+  font-weight:400;
+}
+
+/* Next project, given the room she asked for. */
+.ov-body .project-nav,
+.ov-body .next,
+.ov-body footer.end{margin-top:var(--ov-s3)}

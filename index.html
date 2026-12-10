@@ -35,7 +35,10 @@
   /* The wordmark is set the way the bio is set - same weight, same tight
      letter-spacing - just smaller. It is the one piece of type that should
      feel like it belongs to the writing rather than to the furniture. */
-  .id{font-size:17px;font-weight:500;letter-spacing:-.02em;line-height:1;
+  /* One size across the whole header - wordmark, nav and role - with colour
+     doing the hierarchy instead of scale. Fewer type settings reads as more
+     contemporary; the wordmark earns its place by being the only one in ink. */
+  .id{font-size:12.5px;font-weight:400;letter-spacing:0;line-height:1;
     color:inherit;text-decoration:none}
   a.id:hover{opacity:.55}
   @media (hover:none){
@@ -45,16 +48,16 @@
      margin-right:auto takes the slack, so the links group to the left and
      everything after them is pushed to the far edge. */
   header{align-items:baseline}
-  header nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute);
-    margin-right:auto}
+  header nav{display:flex;gap:18px;font-size:12.5px;font-weight:400;
+    color:var(--mute);margin-right:auto}
   header nav a:hover{color:var(--ink)}
-  .where{font-size:12.5px;color:var(--mute);text-align:right}
+  .where{font-size:12.5px;font-weight:400;color:var(--mute);text-align:right}
   @media (max-width:620px){ .where{display:none} }
-  @media (max-width:620px){ .id{font-size:16px} }
+  @media (max-width:620px){ .id{font-size:12.5px} }
 
   /* ---- statement, set large the way MW does it ---- */
   .statement{max-width:21em;margin:16vh 0 14vh;
-    font-size:clamp(26px,3.4vw,46px);line-height:1.14;letter-spacing:-.025em;font-weight:500}
+    font-size:clamp(26px,3.4vw,46px);line-height:1.04;letter-spacing:-.025em;font-weight:500}
   .statement em{font-style:normal;color:var(--mute)}
 
   /* ---- work: stills, consistent crop, two aligned columns ---- */
@@ -71,11 +74,14 @@
   .yr{font-size:11.5px;color:var(--mute)}
 
   /* ---- footer ---- */
-  footer{margin:18vh 0 40px;padding-top:22px;border-top:1px solid var(--line)}
+  /* No rule above the footer: the space does the separating. */
+  footer{margin:18vh 0 40px;padding-top:22px}
   .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  .cols h4{margin:0 0 9px;font-size:11px;font-weight:500;color:var(--mute);
-    letter-spacing:.04em}
-  .cols li{list-style:none;font-size:12.5px;line-height:1.75}
+  /* Headings and items share one size and one weight. Only colour separates
+     them - the heading is grey, its items are ink. */
+  .cols h4{margin:0 0 9px;font-size:12.5px;font-weight:400;color:var(--mute);
+    letter-spacing:0}
+  .cols li{list-style:none;font-size:12.5px;font-weight:400;line-height:1.75}
   .cols ul{margin:0;padding:0}
   /* a{} above strips every link on the page, so the footer links need their
      own mark: a rule under them that fills in on hover, the same gesture as
@@ -83,8 +89,6 @@
   .cols li a{border-bottom:1px solid var(--line);padding-bottom:1px;
     transition:border-color 180ms ease}
   .cols li a:hover{border-bottom-color:var(--ink)}
-  .sign{display:flex;justify-content:space-between;margin-top:9vh;
-    font-size:11.5px;color:var(--mute)}
   @media(max-width:860px){
     /* Tighter on a phone. These are vh units, so on a tall screen 7vh came
        out at 57px between a card's name and the next card's artwork - a
@@ -94,7 +98,7 @@
     .statement{margin:7vh 0 6vh}
   }
 </style>
-<link rel="stylesheet" href="overlay.css?v=50">
+<link rel="stylesheet" href="overlay.css?v=53">
 </head>
 <body>
 <div class="wrap">
@@ -124,9 +128,9 @@
       <div class="hd"><span class="nm">Eight Sleep</span></div>
     </a>
 
-    <a class="card" href="maeve.html">
-      <div class="shot"><img src="v4-media/maeve/tile.svg" alt="Maeve" loading="lazy" decoding="async"></div>
-      <div class="hd"><span class="nm">Maeve</span></div>
+    <a class="card" href="bocci.html">
+      <div class="shot"><img src="v4-media/bocci/tile.svg" alt="Bocci" loading="lazy" decoding="async"></div>
+      <div class="hd"><span class="nm">Bocci</span></div>
     </a>
 
     <a class="card" href="https://mouthwash.studio/project/questrade/" target="_blank" rel="noopener">
@@ -139,9 +143,9 @@
       <div class="hd"><span class="nm">Runnit</span></div>
     </a>
 
-    <a class="card" href="bocci.html">
-      <div class="shot"><img src="v4-media/bocci/tile.svg" alt="Bocci" loading="lazy" decoding="async"></div>
-      <div class="hd"><span class="nm">Bocci</span></div>
+    <a class="card" href="maeve.html">
+      <div class="shot"><img src="v4-media/maeve/tile.svg" alt="Maeve" loading="lazy" decoding="async"></div>
+      <div class="hd"><span class="nm">Maeve</span></div>
     </a>
 
     <a class="card" href="specter.html">
@@ -178,10 +182,9 @@
         <ul><li><a href="mailto:studio@michaela.day">studio@michaela.day</a></li></ul>
       </div>
     </div>
-    <div class="sign"><span>Michaela Day</span><span>Available for commissions</span></div>
   </footer>
 
 </div>
-<script src="overlay.js?v=50"></script>
+<script src="overlay.js?v=53"></script>
 </body>
 </html>
