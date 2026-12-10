@@ -254,6 +254,14 @@ body > .wrap.ov-willblur{will-change:filter}
     [full-start] var(--ov-gutter) [content-start] 1fr [content-end] var(--ov-gutter) [full-end];
 }
 .ov-body .wrap--work main > *{max-width:none}
+/* Scoping a project's own CSS to .ov-body adds a class to every selector in
+   it, which lifted the page's `.wrap--work main > .shots{max-width:44rem}`
+   ABOVE the line above. The artwork dropped back into the page's centred
+   704px column while the title stayed on the overlay's gutter, so on the four
+   work pages the cover sat 44px right of the title and the Close beside it.
+   Matching that scoped specificity (and winning on order, since this file is
+   moved last) puts the whole column back on one edge. */
+.ov-panel .ov-body .wrap--work main > *{max-width:none}
 .ov-body .project-nav{margin-top:var(--ov-s2)}
 
 /* The page's own prev/next is redundant here: the bar carries Next at the top
