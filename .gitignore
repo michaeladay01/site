@@ -1,7 +1,9 @@
-source/
-node_modules/
+node_modules
 .DS_Store
 .vercel
-.env.local
-token.js
+source/
 build/
+
+# MapKit JS token. Minted from a Maps ID private key, never committed.
+token.js
+.env*

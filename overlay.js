@@ -266,7 +266,14 @@
       return sel.split(',').map(function (one) {
         var t = one.trim();
         if (!t) return t;
-        if (/^(:root|html)\b/i.test(t)) return prefix;
+        /* Replace only the element token and KEEP whatever qualifies it.
+           Returning a bare prefix here dropped the qualifier, so a rule like
+           `:root[data-theme="dark"] { --bg:#0f0f0f }` became an
+           unconditional `.ov-body { --bg:#0f0f0f }` and every case study
+           opened black whatever the theme. Rewritten this way it becomes
+           `.ov-body[data-theme="dark"]`, which correctly matches nothing. */
+        if (/^:root\b/i.test(t)) return t.replace(/^:root/i, prefix);
+        if (/^html\b/i.test(t)) return t.replace(/^html/i, prefix);
         if (/^body\b/i.test(t)) return t.replace(/^body/i, prefix);
         return prefix + ' ' + t;
       }).join(',');
@@ -496,15 +503,23 @@
     function land() {
       if (fired) return; fired = true;
       clearTimeout(timer);
+
+      /* Exactly one copy of the artwork is on screen at any moment. The clone
+         used to cross-fade over 160ms while the target was already back at
+         opacity 1, so BOTH were painted at once - and the clone is fixed to
+         the viewport while the target sits in a scrolling panel, so the two
+         drift apart whenever the panel's scroll changes between the
+         measurement and the landing. Measured, that gap was 0 one run, 30 the
+         next and over a thousand on a cold load: the artwork appeared twice,
+         offset, before snapping together. That was the jolt.
+
+         So the swap happens inside a single frame - clone out, target in -
+         with no interval where the two can disagree. If the flight lands
+         true the swap is invisible; if it does not, it costs one frame
+         instead of ten of visible ghosting. */
+      if (flip.parentNode) flip.parentNode.removeChild(flip);
       target.style.opacity = '';
-      /* The clone fades rather than vanishing: card art and hero art are not
-         always the same picture, and a cut between them would read as a
-         flicker at the very end of the move. */
-      flip.classList.add('is-landing');
-      window.setTimeout(function () {
-        if (flip.parentNode) flip.parentNode.removeChild(flip);
-        if (src.card) src.card.style.visibility = '';
-      }, 160);
+      if (src.card) src.card.style.visibility = '';
       done(true);
     }
     var timer = setTimeout(land, MORPH_MS + 120);

@@ -91,24 +91,11 @@
 
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f0f0f;
-    --ink: #ededed;
-    --ink-dim: #a0a0a0;
-    --ink-faint: #757575;
-    --line: #262626;
-    --line-strong: #363636;
-    --well: #151515;
-    --frame-lift:
-      0 1px 2px -1px rgba(0, 0, 0, 0.5),
-      0 16px 36px -18px rgba(0, 0, 0, 0.7);
-    --sheet-paper: #141412;
-    --sheet-ink: #d8d6d0;
-    --sleeve-ground: #8fa3b0;
-    --sleeve-ground-lit: #a8bcc7;
-  }
-}
+/* The site is light. It was following the operating system's dark setting
+   here, which turned the case studies black while the index - which has its
+   own tokens and no dark block - stayed white. Two different sites depending
+   on the reader's OS. Removed rather than extended: the work is the colour on
+   these pages, and it is shown against paper. */
 
 :root[data-theme="dark"] {
   --sleeve-ground: #8fa3b0;
