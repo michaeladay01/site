@@ -20,6 +20,7 @@
   /* --paper as channels, so the bar's fade can be built from the same colour
      at varying alpha. Keep in step with --paper. */
   --ov-paper-rgb:255 255 255;
+  --ov-mute:#8b8b90;   /* the index's --mute, so one grey serves the site */
   --ov-bar-fade:0px;   /* no overhang: the bar is a band, not a fade */
   --ov-s0:30px;   /* the bar's row down to the title */
   --ov-panel-w:min(1080px, 78vw);
@@ -472,6 +473,10 @@ body > .wrap.ov-willblur{will-change:filter}
    Naming the two sections the title can live in puts this above both. */
 .ov-panel .ov-body .lede h1,
 .ov-panel .ov-body .project-head h1{
+  /* The work pages carry #121212 and the case studies #0c0c0c. Inside one
+     drawer that is two blacks for the same thing, so they are normalised to
+     the index's. */
+  color:#0c0c0c;
   font-size:15px;
   font-weight:600;
   letter-spacing:-.01em;
@@ -481,14 +486,21 @@ body > .wrap.ov-willblur{will-change:filter}
 .ov-body .info{
   margin-top:var(--ov-s0);
   margin-bottom:var(--ov-s2);
-  max-width:21em;
+  max-width:34em;
 }
-.ov-body .info p{
-  font-size:clamp(26px,3.4vw,46px);
-  line-height:1.04;
-  letter-spacing:-.025em;
-  font-weight:500;
+/* Set at the project name's own size, in the index's grey. One size for the
+   pair, with colour doing the hierarchy - the name in ink, what it was in
+   grey - the same arrangement the header and footer already use. The measure
+   is wider than the name needs because 15px wants more characters to a line
+   than 26px did. */
+.ov-panel .ov-body .info p{
+  font-size:15px;
+  line-height:1.55;
+  letter-spacing:0;
+  font-weight:400;
+  color:var(--ov-mute);
   margin:0;
+  max-width:34em;
 }
 /* The outbound link stays small - it is a footnote to the paragraph, not
    part of it. */

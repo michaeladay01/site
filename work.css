@@ -205,7 +205,8 @@
    the link directly under it. Fixed gaps so both sit in the same place on
    every case study. */
 .info { margin: 96px 0 0; max-width: 620px; }
-.info p { margin: 0 0 22px; font-size: 17px; line-height: 1.5; letter-spacing: -.005em; text-wrap: pretty; color: var(--ink); }
+/* Same as the drawer: the project's own size, in grey. */
+.info p { margin: 0 0 22px; font-size: 15px; line-height: 1.55; letter-spacing: 0; text-wrap: pretty; color: #8b8b90; }
 .visit {
   display: inline-block;
   font-size: 13.5px;
