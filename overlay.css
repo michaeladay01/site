@@ -181,7 +181,6 @@ body > .wrap.ov-willblur{will-change:filter}
 .ov-bar::after{
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:rgb(var(--ov-paper-rgb));
-  box-shadow:0 1px 0 0 rgb(0 0 0 / .08);
   opacity:0;
   transition:opacity .2s var(--ease);
 }
@@ -217,7 +216,7 @@ body > .wrap.ov-willblur{will-change:filter}
    work inside it. */
 .ov-body .shot{aspect-ratio:auto; background:none}
 
-.ov-body{padding:var(--ov-s0) 0 var(--ov-s3)}
+.ov-body{padding:0 0 var(--ov-s3)}   /* the top air is the title's now */
 
 /* Every one of these pages puts a big top margin on its first section to
    clear its own masthead - 138px on the case studies. The overlay hides that
@@ -369,3 +368,29 @@ body > .wrap.ov-willblur{will-change:filter}
   margin-top:0;
   margin-bottom:calc(var(--ov-s1) - var(--ov-rowgap));
 }
+
+/* The project's title holds its place. Work used to scroll up THROUGH it and
+   on under the bar, which put two pieces of type over each other for the
+   length of the overlap - the thing that read as a smear. Pinned under the
+   bar, nothing crosses it: the artwork arrives at the title and stops, and
+   the two simply exchange places.
+   The side shadows are the title's own box repeated left and right, so its
+   paper reaches the panel edges without changing the column the text sits
+   in. */
+.ov-body .project-head,
+.ov-body .lede{
+  position:sticky;
+  /* Pinned flush to the bar, but the air above the title moves from .ov-body
+     into this element's own padding - so the title comes to rest exactly
+     where it already sat, while its paper runs all the way up to the bar.
+     Without that the 30px between them would be a window, and the artwork
+     would slide through it. One continuous surface instead. */
+  top:var(--ov-bar-h, 37px);
+  padding-top:var(--ov-s0);
+  z-index:1;
+  background:rgb(var(--ov-paper-rgb));
+  box-shadow:-100vw 0 0 rgb(var(--ov-paper-rgb)),
+              100vw 0 0 rgb(var(--ov-paper-rgb));
+  padding-bottom:calc(var(--ov-s1) - var(--ov-rowgap, 0px));
+}
+.ov-body .wrap--work .project-head{margin-bottom:0}

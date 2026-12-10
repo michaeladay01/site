@@ -190,6 +190,26 @@
     ov.querySelector('.ov-dismiss').addEventListener('click', requestClose);
   }
 
+  /* The title pins directly under the bar, so it needs the bar's height as a
+     number. Measured rather than assumed: it changes with the viewport. */
+  function syncBarHeight() {
+    var b = ov.querySelector('.ov-bar');
+    if (!b) return;
+    var h = Math.round(b.getBoundingClientRect().height);
+    if (h > 0) ov.style.setProperty('--ov-bar-h', h + 'px');
+  }
+  /* Measured once, immediately after the panel opens, this read 22px on
+     Specter and 37px everywhere else - the bar had not finished laying out.
+     A single early measurement decides where the title pins for the whole
+     visit, so it is taken again on the next frame and once the open has
+     settled, and the largest honest value wins. */
+  function syncBarHeightSoon() {
+    syncBarHeight();
+    requestAnimationFrame(syncBarHeight);
+    settled().then(syncBarHeight);
+  }
+  window.addEventListener('resize', syncBarHeight, { passive: true });
+
   function nextOf(slug) {
     var i = ORDER.findIndex(function (p) { return p.slug === slug; });
     if (i < 0) return null;
@@ -666,6 +686,7 @@
            here would hand it back the 30px slide. */
         if (!morphing) ov.offsetHeight;
         ov.classList.add('is-open');
+        syncBarHeightSoon();
 
         if (morphing) {
           /* Measured after is-open, so the panel is at its final size and the
