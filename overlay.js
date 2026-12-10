@@ -86,12 +86,33 @@
   });
   /* The document AND the stylesheets it needs, so that by click time there is
      nothing left to wait for. */
+  /* Hover is a deliberate signal, so it is worth a little network - but only
+     a little, and only on what is seen first. The head of a file is enough
+     for a clip to paint its opening frame at once; the cap stops a heavy one
+     (Maeve's first is 7MB) from turning a hover into a download. */
+  var WARM_BYTES = 1572864;
+  var warmedMedia = Object.create(null);
+  function warmMedia(src) {
+    if (!src || /^https?:/i.test(src) || warmedMedia[src]) return;
+    warmedMedia[src] = true;
+    fetch(src, { headers: { Range: 'bytes=0-' + (WARM_BYTES - 1) } })
+      .catch(function () {});
+  }
+
   function warm(href) {
     return fetchDoc(href).then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html');
       [].forEach.call(doc.querySelectorAll('link[rel="stylesheet"]'), function (n) {
         var h = n.getAttribute('href');
         if (h && !/^https?:/i.test(h)) fetchSheet(h);
+      });
+      /* Posters first - small, and they are what actually shows - then the
+         head of the two clips under the cover. */
+      [].slice.call(doc.querySelectorAll('video')).slice(0, 2).forEach(function (v) {
+        var ps = v.getAttribute('poster');
+        if (ps && !/^https?:/i.test(ps)) fetch(ps).catch(function () {});
+        var one = v.querySelector('source');
+        warmMedia(v.getAttribute('src') || (one && one.getAttribute('src')));
       });
       return html;
     }).catch(function () {});
@@ -355,6 +376,22 @@
         [].forEach.call(doc.body.querySelectorAll('video[autoplay]'), function (v) {
           v.removeAttribute('autoplay');
         });
+        /* Every clip already carries a poster, but a poster only shows
+           until the video has a frame of its own - and between the poster
+           going and the first frame arriving the element paints nothing.
+           That gap is the blink. Painting the same image as the element's
+           BACKGROUND keeps something under the video at all times: the first
+           decoded frame simply covers it, with no empty moment between.
+           Done before injection, so it holds from the very first paint. */
+        [].forEach.call(doc.body.querySelectorAll('video[poster]'), function (v) {
+          var ps = v.getAttribute('poster');
+          if (!ps) return;
+          v.style.backgroundImage = 'url("' + ps.replace(/"/g, '\\"') + '")';
+          v.style.backgroundSize = 'cover';
+          v.style.backgroundPosition = 'center';
+          v.style.backgroundRepeat = 'no-repeat';
+        });
+
         clearContent();
         body.innerHTML = doc.body.innerHTML;
         watchVideos();

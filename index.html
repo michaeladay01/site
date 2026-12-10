@@ -81,12 +81,15 @@
   .sign{display:flex;justify-content:space-between;margin-top:9vh;
     font-size:11.5px;color:var(--mute)}
   @media(max-width:860px){
-    .work{grid-template-columns:1fr;gap:7vh 0}
+    /* Tighter on a phone. These are vh units, so on a tall screen 7vh came
+       out at 57px between a card's name and the next card's artwork - a
+       desktop interval read on a device a third the width. */
+    .work{grid-template-columns:1fr;gap:5vh 0}
     .cols{grid-template-columns:1fr 1fr}
-    .statement{margin:9vh 0 8vh}
+    .statement{margin:7vh 0 6vh}
   }
 </style>
-<link rel="stylesheet" href="overlay.css?v=35">
+<link rel="stylesheet" href="overlay.css?v=37">
 </head>
 <body>
 <div class="wrap">
@@ -108,7 +111,7 @@
 
     <a class="card" href="https://mouthwash.studio/project/lululemon/" target="_blank" rel="noopener">
       <div class="shot"><img src="v3-media/credited/lululemon.jpg" alt="lululemon"></div>
-      <div class="hd"><span class="nm">lululemon<span class="out">↗ MOUTHWASH Studio</span></span></div>
+      <div class="hd"><span class="nm">lululemon<span class="out">↗&#xFE0E; MOUTHWASH Studio</span></span></div>
     </a>
 
     <a class="card" href="eight-sleep.html">
@@ -123,7 +126,7 @@
 
     <a class="card" href="https://mouthwash.studio/project/questrade/" target="_blank" rel="noopener">
       <div class="shot"><img src="v4-media/questrade/tile.jpg" alt="Questrade"></div>
-      <div class="hd"><span class="nm">Questrade<span class="out">↗ MOUTHWASH Studio</span></span></div>
+      <div class="hd"><span class="nm">Questrade<span class="out">↗&#xFE0E; MOUTHWASH Studio</span></span></div>
     </a>
 
     <a class="card" href="runnit.html">
@@ -174,6 +177,6 @@
   </footer>
 
 </div>
-<script src="overlay.js?v=35"></script>
+<script src="overlay.js?v=37"></script>
 </body>
 </html>

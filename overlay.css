@@ -17,7 +17,7 @@
   /* --paper as channels, so the bar's fade can be built from the same colour
      at varying alpha. Keep in step with --paper. */
   --ov-paper-rgb:255 255 255;
-  --ov-bar-fade:104px;
+  --ov-bar-fade:0px;   /* no overhang: the bar is a band, not a fade */
   --ov-s0:30px;   /* the bar's row down to the title */
   --ov-panel-w:min(1080px, 78vw);
   --ov-rise:30px;
@@ -172,29 +172,18 @@ body > .wrap.ov-willblur{will-change:filter}
    case study it was covering the project's own title, which is the one thing
    that should be clear at rest. It lives on a layer of its own so it can be
    faded in and out without touching the bar's layout or its links. */
+/* The bar reads as a surface, not a haze. A 104px gradient tail hanging over
+   the work dissolved the top of every cover into the paper - over Bocci's
+   olive it turned into a grey smear across the artwork, which is a effect
+   applied TO the work rather than a frame around it. A solid band and a
+   hairline do the same job honestly: the bar is paper, the work passes
+   behind it, and the edge between them is a line someone drew. */
 .ov-bar::after{
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  /* Longer and far more dispersed than a straight ramp. Over a dark hero a
-     short fade reads as a hard white wash with a visible edge: the eye picks
-     up the point where alpha starts falling. So the opaque part is only as
-     deep as the links need, and the rest is a long, slow tail that never
-     presents an edge to find. */
-  background:linear-gradient(180deg,
-    rgb(var(--ov-paper-rgb) / 1)    0%,
-    rgb(var(--ov-paper-rgb) / 1)    24%,
-    rgb(var(--ov-paper-rgb) / .975) 33%,
-    rgb(var(--ov-paper-rgb) / .93)  42%,
-    rgb(var(--ov-paper-rgb) / .86)  51%,
-    rgb(var(--ov-paper-rgb) / .76)  59%,
-    rgb(var(--ov-paper-rgb) / .63)  67%,
-    rgb(var(--ov-paper-rgb) / .49)  74%,
-    rgb(var(--ov-paper-rgb) / .35)  81%,
-    rgb(var(--ov-paper-rgb) / .22)  87%,
-    rgb(var(--ov-paper-rgb) / .12)  92%,
-    rgb(var(--ov-paper-rgb) / .05)  96%,
-    rgb(var(--ov-paper-rgb) / 0)    100%);
+  background:rgb(var(--ov-paper-rgb));
+  box-shadow:0 1px 0 0 rgb(0 0 0 / .08);
   opacity:0;
-  transition:opacity .26s var(--ease);
+  transition:opacity .2s var(--ease);
 }
 .ov.is-scrolled .ov-bar::after{opacity:1}
 .ov-close,.ov-next{pointer-events:auto}
