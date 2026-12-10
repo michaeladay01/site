@@ -499,6 +499,22 @@
   /* Give the index its composited layer a frame before the blur lands on it,
      so the rasterise does not happen inside the transition. See the note on
      .ov-willblur in overlay.css. */
+  /* On a phone the drawer scrolls the DOCUMENT rather than scrolling inside
+     itself. Safari only folds its address bar away to a small pill when the
+     page itself scrolls; a fixed layer with overflow:auto is not the page, so
+     the bar stayed at full size for the whole of every project and its glass
+     sat over the work as a grey band - which the index never showed, because
+     the index scrolls normally. While a project is open the index is taken
+     out of the page altogether and the overlay is an ordinary absolutely
+     positioned block at the top of it, so the document is the drawer and
+     scrolling it is scrolling the page. Its scroll position is put back on
+     close. Phone only: on a desktop the index is still visible beside the
+     panel and has to stay where it was. */
+  var docScrollY = 0;
+  function phoneDrawer() {
+    return window.matchMedia('(max-width:860px)').matches;
+  }
+
   var wrap = document.querySelector('body > .wrap');
   var promoteOff = null;
   function promote(on) {
@@ -713,6 +729,14 @@
       /* One frame between promoting the index's layer and asking it to blur,
          so the rasterise does not happen inside the transition. */
       requestAnimationFrame(function () {
+        /* Before anything measures: the index leaves the page, the overlay
+           becomes part of it, and the page goes to the top - all in one
+           frame, so the pin below reads the layout it will animate in. */
+        if (phoneDrawer() && !document.body.classList.contains('ov-doc')) {
+          docScrollY = window.pageYOffset || 0;
+          document.body.classList.add('ov-doc');
+          window.scrollTo(0, 0);
+        }
         document.body.classList.add('ov-open');
         /* Pin the start position by hand before opening. Relying on the
            stylesheet alone, the drawer arrived already in place - measured at
@@ -787,6 +811,13 @@
       var pe = ov.querySelector('.ov-panel');
       if (pe) { pe.style.transform = ''; pe.style.transition = ''; }
       body.innerHTML = '';
+      /* The index comes back only now. Earlier and it would return to the
+         page while the panel was still sliding, which changes the document's
+         height under a scroll position that belongs to the drawer. */
+      if (document.body.classList.contains('ov-doc')) {
+        document.body.classList.remove('ov-doc');
+        window.scrollTo(0, docScrollY);
+      }
     }, slideOutMs() + 40);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }

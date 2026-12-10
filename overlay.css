@@ -605,3 +605,22 @@ body > .wrap.ov-willblur{will-change:filter}
      says it needs. */
   .ov-body{padding-bottom:calc(var(--ov-s3) + env(safe-area-inset-bottom, 0px))}
 }
+
+/* The drawer as the page itself ------------------------------------------
+   Phone only, and only while a project is open (overlay.js puts ov-doc on
+   while it is, and takes it off once the panel has gone). The body scrolls
+   again, the index is out of the page so the document's height is the
+   drawer's, and the overlay is an ordinary block at the top rather than a
+   fixed layer with a scrollbar of its own. That is what lets Safari fold its
+   address bar away, which it will not do for a scrolling div. The veil is
+   pointless here: the panel covers the screen. */
+@media (max-width:860px){
+  body.ov-doc{overflow:visible}
+  body.ov-doc > .wrap{display:none}
+  body.ov-doc .ov{
+    position:absolute; top:0; left:0; right:0; width:auto;
+    height:auto; min-height:100lvh;
+    overflow:visible;
+  }
+  body.ov-doc .ov-dismiss{display:none}
+}
