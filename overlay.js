@@ -86,18 +86,12 @@
   });
   /* The document AND the stylesheets it needs, so that by click time there is
      nothing left to wait for. */
-  /* Hover is a deliberate signal, so it is worth a little network - but only
-     a little, and only on what is seen first. The head of a file is enough
-     for a clip to paint its opening frame at once; the cap stops a heavy one
-     (Maeve's first is 7MB) from turning a hover into a download. */
-  var WARM_BYTES = 1572864;
-  var warmedMedia = Object.create(null);
-  function warmMedia(src) {
-    if (!src || /^https?:/i.test(src) || warmedMedia[src]) return;
-    warmedMedia[src] = true;
-    fetch(src, { headers: { Range: 'bytes=0-' + (WARM_BYTES - 1) } })
-      .catch(function () {});
-  }
+  /* No video prefetch here. Warming a clip with a capped Range request left
+     a TRUNCATED copy in the cache, and the video element then tried to play
+     that: 206 Partial Content, then ERR_CONTENT_LENGTH_MISMATCH, and the clip
+     never loaded. The blink it was meant to help is already solved by
+     painting the poster behind the video, which costs no network at all.
+     Posters are still warmed below - they are small, and fetched whole. */
 
   function warm(href) {
     return fetchDoc(href).then(function (html) {
@@ -111,8 +105,6 @@
       [].slice.call(doc.querySelectorAll('video')).slice(0, 2).forEach(function (v) {
         var ps = v.getAttribute('poster');
         if (ps && !/^https?:/i.test(ps)) fetch(ps).catch(function () {});
-        var one = v.querySelector('source');
-        warmMedia(v.getAttribute('src') || (one && one.getAttribute('src')));
       });
       return html;
     }).catch(function () {});
