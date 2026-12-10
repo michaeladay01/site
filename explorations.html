@@ -11,6 +11,18 @@
 <meta property="og:image" content="v4-media/eightsleep/tile.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- The CSS has always asked for Inter, but this page never loaded it, so the
+     name, the nav and the bio all rendered in the Helvetica fallback - while
+     every case study, which does load it, rendered in Inter. Worse, opening a
+     project appends ITS font link to this document, so the header changed
+     typeface while the overlay was open and changed back on close. Loading it
+     here makes the site one typeface and holds it still. Out of band, as on
+     the project pages: a blocking font stylesheet delays first paint. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"></noscript>
 <style>
   /* Tokens, type and rhythm taken from index.html so this sits in the same system. */
   :root{
