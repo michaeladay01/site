@@ -120,7 +120,10 @@ body > .wrap.ov-willblur{will-change:filter}
 /* In a morph the panel is the destination, not something that arrives: it is
    opaque from the first frame and the flying hero carries the whole move.
    (It still fades on close, where ov--morph comes off.) */
-.ov--morph .ov-panel{transform:none; opacity:1}
+.ov--morph .ov-panel{transform:none; opacity:1;
+  /* No transition either: if anything flushes layout before this class
+     lands, the panel must snap, never glide the 30px. */
+  transition:none}
 
 /* The flying hero. Fixed, above everything, and never a click target. */
 .ov-flip{

@@ -591,8 +591,6 @@
       pairs.forEach(function (pr) { pendingCss[pr[0]] = pr[1]; });
 
       var scripts = inject(html);
-      ov.scrollTop = 0;
-      ov.classList.remove('is-scrolled');
 
       /* The morph only applies to an open that STARTED from a card: a deep
          link has no thumbnail to grow, and prev/next inside the panel has no
@@ -606,13 +604,30 @@
       var target = body.querySelector('.shot.is-cover') ||
                    body.querySelector('.frame, .shot');
       var morphing = first && !reduced() && !!fromCard && !!target;
+
+      /* This class goes on BEFORE anything reads layout. Setting it late was
+         the jolt: `ov.scrollTop = 0` forces a reflow, which committed the
+         panel's own `translateY(30px)` as a real computed value. ov--morph
+         then arrived a beat later and the panel GLIDED that 30px over 400ms,
+         underneath a clone that had already flown to a rectangle measured
+         mid-slide. Two entrance animations on the same artwork: the hero
+         landed, then the panel carried it the rest of the way.
+         Classed first, the panel's transform computes as none from its very
+         first style resolution, so there is no start state to animate from.
+         The scroll reset follows, where its reflow is harmless. */
       ov.classList.toggle('ov--morph', morphing);
+
+      ov.scrollTop = 0;
+      ov.classList.remove('is-scrolled');
 
       /* One frame between promoting the index's layer and asking it to blur,
          so the rasterise does not happen inside the transition. */
       requestAnimationFrame(function () {
         document.body.classList.add('ov-open');
-        ov.offsetHeight;      /* a start state for the panel's own transition */
+        /* Only a rising panel needs a start state to rise FROM. In a morph
+           the panel is the destination and must not travel, so forcing one
+           here would hand it back the 30px slide. */
+        if (!morphing) ov.offsetHeight;
         ov.classList.add('is-open');
 
         if (morphing) {
