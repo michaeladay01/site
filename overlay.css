@@ -394,3 +394,17 @@ body > .wrap.ov-willblur{will-change:filter}
   padding-bottom:calc(var(--ov-s1) - var(--ov-rowgap, 0px));
 }
 .ov-body .wrap--work .project-head{margin-bottom:0}
+
+/* The project pages stage themselves on arrival: every [data-rise] section
+   starts at opacity 0 and lifts over 950ms, delayed 90ms apart. That is right
+   for a page someone has navigated to, and wrong here - the morph has already
+   carried the open, so the staging plays again underneath it and each block
+   sits invisible and then appears. That is the content blinking.
+   The page already switches this off for view transitions (.is-arriving); the
+   overlay is the same situation. Specificity matches the page's own rule once
+   scoping has added .ov-body to it, and this file is moved last, so it wins. */
+.ov-panel .ov-body [data-rise]{
+  animation:none;
+  opacity:1;
+  transform:none;
+}

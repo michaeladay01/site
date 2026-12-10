@@ -589,17 +589,12 @@
        moment the panel is opaque, so sliding it up 14px read as the whole
        page jolting once the morph had finished. Content underneath has not
        been looked at yet, so it can arrive. */
-    sibs.forEach(function (el, k) {
-      if (k <= i) return;
-      el.style.animationDelay = Math.min((k - i - 1) * 38, 200) + 'ms';
-      el.classList.add('ov-settle');
-    });
-    window.setTimeout(function () {
-      sibs.forEach(function (el) {
-        el.classList.remove('ov-settle');
-        el.style.animationDelay = '';
-      });
-    }, 1100);
+    /* Nothing here now. The blocks below the hero used to start at opacity 0
+       and fade up 14px on a stagger of up to 200ms, so each one sat invisible
+       and then appeared - which is exactly what reads as the content
+       blinking. The morph already carries the motion of the open; the page it
+       lands on does not need an entrance of its own. It is simply there, from
+       the first frame, and nothing on it moves. */
   }
 
   function show(slug, href) {
@@ -752,7 +747,14 @@
       /* Measured now, while the card is still exactly where the eye last saw
          it. One frame later the overlay is in the way. */
       var im = a.querySelector('.shot img, .shot video');
-      fromCard = im ? { el: im, rect: im.getBoundingClientRect(), card: a } : null;
+      /* Cards below the fold load lazily now, so the one being clicked may
+         not have decoded yet. Flying an undecoded image would send a blank
+         rectangle across the screen; without a morph the panel simply rises,
+         which is the same thing the keyboard and deep links already get. */
+      var ready = !im ? false
+        : (im.tagName === 'IMG' ? (im.complete && im.naturalWidth > 0)
+                                : im.readyState >= 2);
+      fromCard = (im && ready) ? { el: im, rect: im.getBoundingClientRect(), card: a } : null;
       go(slugOf(a.getAttribute('href')), a.getAttribute('href'));
     });
   });
