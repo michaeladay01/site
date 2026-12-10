@@ -110,7 +110,7 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 10;
+  const COUNT = 12;
 
   // Anything listed here fills its box; the rest stay empty.
   // Numbered by position, and placed so dark and light grounds alternate
@@ -119,6 +119,11 @@
   const FIGS = {
     // Inlined so the page works opened straight from disk as well as over a
     // server — a file:// page can't fetch media/ alongside it.
+    // Six frames in the middle of this were completely black - the word had
+    // dissolved away and nothing had come back yet. On a grid of tiles that
+    // all autoplay, one going empty reads as a video that has failed rather
+    // than as part of the piece. The dead frames are cut, so it dissolves out
+    // and comes straight back. 99 frames now, 3.96s.
     1: { src: 'v4-media/explorations/fig1.mp4', caption: 'fig.1' },
 
     // 10.6s loop rendered from the haze tool at a fixed 25fps timestep, then
@@ -165,6 +170,12 @@
     // and white. The crop follows the tracked joints, so the figure stays in
     // frame instead of being sliced by a fixed centre. 14s, 1440x1800.
     10: { src: 'v4-media/explorations/tracking.mp4', caption: 'fig.10' },
+
+    // Two off the desktop, both 1070x1308 - near enough the tile's own 4:5
+    // that cover barely crops them. Re-encoded rather than dropped in as
+    // recorded: 15.9MB to 2.8MB and 4.3MB to 562KB, at SSIM .995 and .999.
+    11: { src: 'v4-media/explorations/gradient.mp4',    caption: 'fig.11' },
+    12: { src: 'v4-media/explorations/liquid-type.mp4', caption: 'fig.12' },
 
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
     // Its file is still at v4-media/explorations/fig10.mp4.

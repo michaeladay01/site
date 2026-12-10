@@ -1,0 +1,250 @@
+ffmpeg started on 2026-12-10 at 13:56:42
+Report written to "ffmpeg-20261210-135642.log"
+Log level: 48
+Command line:
+ffmpeg -nostdin -v error -i fig1.mp4 -vf "format=gray,signalstats" -f null - -report
+ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers
+  built with Apple clang version 17.0.0 (clang-1700.6.3.2)
+  configuration: --prefix=/opt/homebrew/Cellar/ffmpeg/8.0.1_1 --enable-shared --enable-pthreads --enable-version3 --cc=clang --host-cflags= --host-ldflags= --enable-ffplay --enable-gpl --enable-libsvtav1 --enable-libopus --enable-libx264 --enable-libmp3lame --enable-libdav1d --enable-libvpx --enable-libx265 --enable-videotoolbox --enable-audiotoolbox --enable-neon
+  libavutil      60.  8.100 / 60.  8.100
+  libavcodec     62. 11.100 / 62. 11.100
+  libavformat    62.  3.100 / 62.  3.100
+  libavdevice    62.  1.100 / 62.  1.100
+  libavfilter    11.  4.100 / 11.  4.100
+  libswscale      9.  1.100 /  9.  1.100
+  libswresample   6.  1.100 /  6.  1.100
+Splitting the commandline.
+Reading option '-nostdin' ... matched as option 'stdin' (enable or disable interaction on standard input) with argument 0.
+Reading option '-v' ... matched as option 'v' (set logging level) with argument 'error'.
+Reading option '-i' ... matched as input url with argument 'fig1.mp4'.
+Reading option '-vf' ... matched as option 'vf' (alias for -filter:v (apply filters to video streams)) with argument 'format=gray,signalstats'.
+Reading option '-f' ... matched as option 'f' (force container format (auto-detected otherwise)) with argument 'null'.
+Reading option '-' ... matched as output url.
+Reading option '-report' ... matched as option 'report' (generate a report) with argument '1'.
+Finished splitting the commandline.
+Parsing a group of options: global .
+Applying option nostdin (enable or disable interaction on standard input) with argument 0.
+Applying option v (set logging level) with argument error.
+Applying option report (generate a report) with argument 1.
+Successfully parsed a group of options.
+Parsing a group of options: input url fig1.mp4.
+Successfully parsed a group of options.
+Opening an input file: fig1.mp4.
+[AVFormatContext @ 0xb58c24000] Opening 'fig1.mp4' for reading
+[file @ 0xb59010150] Setting default whitelist 'file,crypto,data'
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] Format mov,mp4,m4a,3gp,3g2,mj2 probed with size=2048 and score=100
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] ISO: File Type Major Brand: isom
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] Unknown dref type 0x206c7275 size 12
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] Processing st: 0, edit list 0 - media time: 1024, duration: 53760
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] Offset DTS by 1024 to make first pts zero.
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] Setting codecpar->delay to 2 for stream st: 0
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] Before avformat_find_stream_info() pos: 2083 bytes read:32768 seeks:0 nb_streams:1
+[h264 @ 0xb58c4c380] nal_unit_type: 7(SPS), nal_ref_idc: 3
+[h264 @ 0xb58c4c380] Decoding VUI
+[h264 @ 0xb58c4c380] nal_unit_type: 8(PPS), nal_ref_idc: 3
+[h264 @ 0xb58c4c380] nal_unit_type: 7(SPS), nal_ref_idc: 3
+[h264 @ 0xb58c4c380] Decoding VUI
+[h264 @ 0xb58c4c380] nal_unit_type: 8(PPS), nal_ref_idc: 3
+[h264 @ 0xb58c4c380] nal_unit_type: 6(SEI), nal_ref_idc: 0
+[h264 @ 0xb58c4c380] nal_unit_type: 5(IDR), nal_ref_idc: 3
+[h264 @ 0xb58c4c380] Format yuv420p chosen by get_format().
+[h264 @ 0xb58c4c380] Reinit context to 1088x1360, pix_fmt: yuv420p
+[h264 @ 0xb58c4c380] no picture 
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] All info found
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0xb58c24000] After avformat_find_stream_info() pos: 8837 bytes read:32768 seeks:0 frames:1
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'fig1.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf62.3.100
+  Duration: 00:00:04.20, start: 0.000000, bitrate: 276 kb/s
+  Stream #0:0[0x1](und), 1, 1/12800: Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1080x1350, 272 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+      encoder         : Lavc62.11.100 libx264
+Successfully opened the file.
+Parsing a group of options: output url -.
+Applying option vf (alias for -filter:v (apply filters to video streams)) with argument format=gray,signalstats.
+Applying option f (force container format (auto-detected otherwise)) with argument null.
+Successfully parsed a group of options.
+Opening an output file: -.
+[out#0/null @ 0xb58c50180] No explicit maps, mapping streams automatically...
+[vost#0:0/wrapped_avframe @ 0xb58cb0300] Created video stream from input stream 0:0
+[AVFilterGraph @ 0xb5903c180] Setting 'pix_fmts' to value 'gray'
+detected 10 logical cores
+[h264 @ 0xb58c4d180] nal_unit_type: 7(SPS), nal_ref_idc: 3
+[h264 @ 0xb58c4d180] Decoding VUI
+[h264 @ 0xb58c4d180] nal_unit_type: 8(PPS), nal_ref_idc: 3
+Successfully opened the file.
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+[vost#0:0/wrapped_avframe @ 0xb58cb0300] Starting thread...
+[vf#0:0 @ 0xb59068000] Starting thread...
+[vist#0:0/h264 @ 0xb58c20300] [dec:h264 @ 0xb5900c280] Starting thread...
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0xb5900c000] Starting thread...
+[h264 @ 0xb58c4d180] nal_unit_type: 6(SEI), nal_ref_idc: 0
+[h264 @ 0xb58c4d180] nal_unit_type: 5(IDR), nal_ref_idc: 3
+[h264 @ 0xb58c4d180] Format yuv420p chosen by get_format().
+[h264 @ 0xb58c4d180] Reinit context to 1088x1360, pix_fmt: yuv420p
+[h264 @ 0xb58c4d180] no picture 
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d500] no picture 
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4f100] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[AVFilterGraph @ 0xb5903c300] Setting 'pix_fmts' to value 'gray'
+[graph -1 input from stream 0:0 @ 0xb58c53480] w:1080 h:1350 pixfmt:yuv420p tb:1/12800 fr:25/1 sar:0/1 csp:unknown range:unknown
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[auto_scale_0 @ 0xb58c53600] w:iw h:ih flags:'' interl:0
+[Parsed_format_0 @ 0xb58c53300] auto-inserting filter 'auto_scale_0' between the filter 'graph -1 input from stream 0:0' and the filter 'Parsed_format_0'
+[auto_scale_1 @ 0xb58c536c0] w:iw h:ih flags:'' interl:0
+[Parsed_signalstats_1 @ 0xb58c533c0] auto-inserting filter 'auto_scale_1' between the filter 'Parsed_format_0' and the filter 'Parsed_signalstats_1'
+[AVFilterGraph @ 0xb5903c300] query_formats: 4 queried, 3 merged, 6 already done, 0 delayed
+[auto_scale_1 @ 0xb58c536c0] picking yuvj444p out of 27 ref:gray alpha:0
+[auto_scale_0 @ 0xb58c53600] w:1080 h:1350 fmt:yuv420p csp:unknown range:unknown sar:0/1 -> w:1080 h:1350 fmt:gray csp:unknown range:pc sar:0/1 flags:0x00000004
+[auto_scale_0 @ 0xb58c53600] [framesync @ 0xb58c24a10] Selected 1/12800 time base
+[auto_scale_0 @ 0xb58c53600] [framesync @ 0xb58c24a10] Sync level 1
+[auto_scale_1 @ 0xb58c536c0] w:1080 h:1350 fmt:gray csp:unknown range:pc sar:0/1 -> w:1080 h:1350 fmt:yuvj444p csp:unknown range:pc sar:0/1 flags:0x00000004
+[auto_scale_1 @ 0xb58c536c0] [framesync @ 0xb58c24c90] Selected 1/12800 time base
+[auto_scale_1 @ 0xb58c536c0] [framesync @ 0xb58c24c90] Sync level 1
+[graph -1 input from stream 0:0 @ 0xb58c53480] video frame properties congruent with link at pts_time: 0
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4f100] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[swscaler @ 0xb5eb20000] deprecated pixel format used, make sure you did set range correctly
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf62.3.100
+  Stream #0:0(und), 0, 1/25: Video: wrapped_avframe, yuvj444p(pc, progressive), 1080x1350, q=2-31, 200 kb/s, 25 fps, 25 tbn (default)
+    Metadata:
+      encoder         : Lavc62.11.100 wrapped_avframe
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+[out#0/null @ 0xb58c50180] Starting thread...
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4f100] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f100] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f100] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4f100] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4f100] nal_unit_type: 5(IDR), nal_ref_idc: 3
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f100] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4e680] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4ea00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0xb5900c000] EOF while reading input
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0xb5900c000] Terminating thread with return code 0 (success)
+[h264 @ 0xb58c4ed80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f100] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4f480] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d180] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4d500] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4d880] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[h264 @ 0xb58c4dc00] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4df80] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 0
+[h264 @ 0xb58c4e300] nal_unit_type: 1(Coded slice of a non-IDR picture), nal_ref_idc: 2
+[vist#0:0/h264 @ 0xb58c20300] [dec:h264 @ 0xb5900c280] Decoder thread received EOF packet
+frame=   95 fps=0.0 q=-0.0 size=N/A time=00:00:03.80 bitrate=N/A speed=7.59x elapsed=0:00:00.50    [vist#0:0/h264 @ 0xb58c20300] [dec:h264 @ 0xb5900c280] Decoder returned EOF, finishing
+[vist#0:0/h264 @ 0xb58c20300] [dec:h264 @ 0xb5900c280] Terminating thread with return code 0 (success)
+[auto_scale_0 @ 0xb58c53600] [framesync @ 0xb58c24a10] Sync level 0
+[auto_scale_1 @ 0xb58c536c0] [framesync @ 0xb58c24c90] Sync level 0
+[out_#0:0 @ 0xb58c53540] EOF on sink link out_#0:0:default.
+[vf#0:0 @ 0xb59068000] Filtergraph returned EOF, finishing
+[vost#0:0/wrapped_avframe @ 0xb58cb0300] [enc:wrapped_avframe @ 0xb590104d0] Encoder thread received EOF
+[vost#0:0/wrapped_avframe @ 0xb58cb0300] Terminating thread with return code 0 (success)
+[out#0/null @ 0xb58c50180] All streams finished
+[out#0/null @ 0xb58c50180] Terminating thread with return code 0 (success)
+[vf#0:0 @ 0xb59068000] All consumers returned EOF
+[vf#0:0 @ 0xb59068000] Terminating thread with return code 0 (success)
+[out#0/null @ 0xb58c50180] Output file #0 (pipe:):
+[out#0/null @ 0xb58c50180]   Output stream #0:0 (video): 105 frames encoded; 105 packets muxed (43680 bytes); 
+[out#0/null @ 0xb58c50180]   Total: 105 packets (43680 bytes) muxed
+[out#0/null @ 0xb58c50180] video:43KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  105 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.20 bitrate=N/A speed=7.64x elapsed=0:00:00.54    
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0xb5900c000] Input file #0 (fig1.mp4):
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0xb5900c000]   Input stream #0:0 (video): 105 packets read (142878 bytes); 105 frames decoded; 0 decode errors; 
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0xb5900c000]   Total: 105 packets (142878 bytes) demuxed
+[AVIOContext @ 0xb5900c140] Statistics: 144961 bytes read, 0 seeks
+
+Exiting with exit code 0
