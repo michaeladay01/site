@@ -21,6 +21,7 @@
   --ov-s0:30px;   /* the bar's row down to the title */
   --ov-panel-w:min(1080px, 78vw);
   --ov-rise:30px;
+  --ov-close:.22s;
   /* the gutter the case-study pages themselves use, so Close lines up with
      the content under it rather than sitting 2px inside it */
   --ov-gutter:28px;
@@ -74,7 +75,9 @@ body > .wrap.ov-willblur{will-change:filter}
   -webkit-overflow-scrolling:touch;
   background:none;
   visibility:hidden;
-  transition:visibility 0s linear .28s;
+  /* Matches --ov-close exactly. It was .28s against a .40s panel transform,
+     so the panel was still moving when visibility cut it off. */
+  transition:visibility 0s linear var(--ov-close);
 }
 .ov.is-open{visibility:visible; transition:visibility 0s}
 
@@ -178,13 +181,16 @@ body > .wrap.ov-willblur{will-change:filter}
    applied TO the work rather than a frame around it. A solid band and a
    hairline do the same job honestly: the bar is paper, the work passes
    behind it, and the edge between them is a line someone drew. */
+/* Always on. This used to fade in once scrollTop passed 6px, which meant a
+   gentle scroll near the top crossed the threshold again and again - measured
+   at four flips in one short drag - and each flip was a 200ms white fade
+   behind the Close. That is the bar appearing and the Close blinking.
+   The band is paper on paper, so at rest it is invisible anyway; there is
+   nothing to gain by fading it and a flicker to lose. */
 .ov-bar::after{
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:rgb(var(--ov-paper-rgb));
-  opacity:0;
-  transition:opacity .2s var(--ease);
 }
-.ov.is-scrolled .ov-bar::after{opacity:1}
 .ov-close,.ov-next{pointer-events:auto}
 
 @media (prefers-reduced-motion:reduce){
@@ -407,4 +413,27 @@ body > .wrap.ov-willblur{will-change:filter}
   animation:none;
   opacity:1;
   transform:none;
+}
+
+/* Closing -----------------------------------------------------------------
+   Removing .is-open used to drop the panel back onto its own start state, so
+   on the way out it slid DOWN 30px over 400ms and faded over 240ms, while
+   .ov hid it at 280ms - the slide was truncated 120ms before it finished and
+   the fade had already ended 40ms earlier. Three clocks, none agreeing: that
+   is the weird blink on close.
+   Now there is one. The panel stays exactly where it is and fades, the veil
+   fades with it, and visibility flips the moment both are done. Nothing
+   moves, nothing is cut off mid-way. */
+.ov.is-closing .ov-panel{
+  transform:none;
+  opacity:0;
+  transition:opacity var(--ov-close) var(--ease);
+}
+.ov.is-closing .ov-dismiss{
+  opacity:0;
+  transition:opacity var(--ov-close) var(--ease);
+}
+@media (prefers-reduced-motion:reduce){
+  .ov.is-closing .ov-panel,
+  .ov.is-closing .ov-dismiss{transition:none}
 }

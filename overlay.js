@@ -707,6 +707,10 @@
   function hide() {
     if (!open) return;
     open = null;
+    /* is-closing pins the panel where it stands and fades it; without it,
+       dropping is-open hands the panel back its 30px start state and it
+       slides out as well as fading. */
+    ov.classList.add('is-closing');
     ov.classList.remove('is-open');
     ov.classList.remove('ov--morph');
     document.body.classList.remove('ov-open');
@@ -719,8 +723,14 @@
     adopted.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
     adopted = [];
 
-    /* Emptied after the fade so the panel does not go blank mid-transition. */
-    window.setTimeout(function () { if (!open) body.innerHTML = ''; }, 360);
+    /* Emptied after the fade so the panel does not go blank mid-transition,
+       and is-closing comes off with it - a frame later it would re-arm the
+       panel's rise while the panel is still on screen. */
+    window.setTimeout(function () {
+      if (open) return;
+      ov.classList.remove('is-closing');
+      body.innerHTML = '';
+    }, 260);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
