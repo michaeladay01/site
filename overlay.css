@@ -26,11 +26,16 @@
   --ov-panel-w:min(1080px, 78vw);
   --ov-rise:30px;
   --ov-close:.22s;
-  /* A long, heavily decelerating curve: fast off the mark, then a long glide
-     into place. This is what gives the drawer weight rather than speed. */
-  --ov-slide:cubic-bezier(.16,1,.3,1);
-  --ov-slide-in:.62s;
-  --ov-slide-out:.42s;
+  /* Waka Waka's curve, read off their own bundle: they drive everything with
+     GSAP and their transitions are almost all quart.inOut at half a second -
+     power2.inOut second, nothing else in any number. quart.inOut as a
+     bezier is .76,0,.24,1: it eases IN as well as out, so the drawer leans
+     into the move and settles out of it, rather than firing from rest. That
+     weight at both ends is what the site actually feels like; the expo-out
+     curve here before only had it at the end. Their duration too. */
+  --ov-slide:cubic-bezier(.76,0,.24,1);
+  --ov-slide-in:.5s;
+  --ov-slide-out:.5s;
   /* the gutter the case-study pages themselves use, so Close lines up with
      the content under it rather than sitting 2px inside it */
   --ov-gutter:28px;

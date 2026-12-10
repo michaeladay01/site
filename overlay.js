@@ -601,8 +601,22 @@
        the first frame, and nothing on it moves. */
   }
 
+  /* The close duration lives in CSS; ask for it rather than keep a copy. */
+  function slideOutMs() {
+    var v = getComputedStyle(ov).getPropertyValue('--ov-slide-out').trim();
+    var n = parseFloat(v);
+    if (!n) return 500;
+    return /ms$/.test(v) ? n : n * 1000;
+  }
+
   function show(slug, href) {
-    if (!ov) build();
+    var built = !ov;
+    if (built) build();
+    /* A brand new element has no previous computed style, so the browser has
+       nothing to transition FROM and the panel arrives already in place. One
+       forced layout right after it is inserted gives the first open the same
+       slide every later one gets. */
+    if (built) ov.offsetHeight;
     lastFocus = document.activeElement;
     var first = !open;
     if (first) parkIndex(true);
@@ -675,12 +689,23 @@
          so the rasterise does not happen inside the transition. */
       requestAnimationFrame(function () {
         document.body.classList.add('ov-open');
-        /* Only a rising panel needs a start state to rise FROM. In a morph
-           the panel is the destination and must not travel, so forcing one
-           here would hand it back the 30px slide. */
-        if (!morphing) ov.offsetHeight;
-        ov.classList.add('is-open');
-        syncBarHeightSoon();
+        /* Pin the start position by hand before opening. Relying on the
+           stylesheet alone, the drawer arrived already in place - measured at
+           two positions for the whole open, 707 then 0, with no slide at all.
+           Whatever the panel's transform happens to be when a project is
+           clicked, it is put at the edge WITH THE TRANSITION OFF, that is
+           committed, the transition is restored, and only then does is-open
+           pull it in. Nothing is left to the order classes happen to land in. */
+        var panelEl = ov.querySelector('.ov-panel');
+        panelEl.style.transition = 'none';
+        panelEl.style.transform = 'translateX(100%)';
+        ov.offsetHeight;
+        panelEl.style.transition = '';
+        requestAnimationFrame(function () {
+          panelEl.style.transform = '';
+          ov.classList.add('is-open');
+          syncBarHeightSoon();
+        });
 
         if (morphing) {
           /* Measured after is-open, so the panel is at its final size and the
@@ -726,14 +751,18 @@
     adopted.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
     adopted = [];
 
-    /* Emptied after the fade so the panel does not go blank mid-transition,
-       and is-closing comes off with it - a frame later it would re-arm the
-       panel's rise while the panel is still on screen. */
+    /* Emptied once the panel is actually gone, and is-closing comes off with
+       it - a frame earlier would re-arm the start state while the panel is
+       still on screen. Read from the stylesheet rather than written twice:
+       this used to be a hard 260ms against a 220ms close, and when the close
+       grew to 500ms the panel was being torn down mid-slide. */
     window.setTimeout(function () {
       if (open) return;
       ov.classList.remove('is-closing');
+      var pe = ov.querySelector('.ov-panel');
+      if (pe) { pe.style.transform = ''; pe.style.transition = ''; }
       body.innerHTML = '';
-    }, 260);
+    }, slideOutMs() + 40);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
