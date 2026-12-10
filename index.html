@@ -58,7 +58,9 @@
   /* ---- statement, set large the way MW does it ---- */
   .statement{max-width:21em;margin:16vh 0 14vh;
     font-size:clamp(26px,3.4vw,46px);line-height:1.04;letter-spacing:-.025em;font-weight:500}
-  .statement em{font-style:normal;color:var(--mute)}
+  /* The whole line is ink - only the role is set heavier. The sentence is
+     one clause, so greying its back half would break it mid-thought. */
+  .statement strong{font-weight:700}
 
   /* ---- work: stills, consistent crop, two aligned columns ---- */
   .work{display:grid;grid-template-columns:1fr 1fr;gap:9vh 26px}
@@ -98,7 +100,7 @@
     .statement{margin:7vh 0 6vh}
   }
 </style>
-<link rel="stylesheet" href="overlay.css?v=53">
+<link rel="stylesheet" href="overlay.css?v=54">
 </head>
 <body>
 <div class="wrap">
@@ -112,15 +114,14 @@
     <div class="where">Motion Designer, Paris</div>
   </header>
 
-  <p class="statement">I’m a motion designer working across brand and digital,
-    <em>with a soft spot for thoughtful ideas, playful experimentation and the
-    details that bring things together.</em></p>
+  <p class="statement"><strong>Motion designer</strong> working across identity,
+    digital experiences and creative technology.</p>
 
   <div class="work">
 
     <a class="card" href="https://mouthwash.studio/project/lululemon/" target="_blank" rel="noopener">
       <div class="shot"><img src="v3-media/credited/lululemon.jpg" alt="lululemon" decoding="async" fetchpriority="high" srcset="v3-media/credited/lululemon-840.jpg 840w, v3-media/credited/lululemon.jpg 1800w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></div>
-      <div class="hd"><span class="nm">lululemon<span class="out">↗&#xFE0E; MOUTHWASH Studio</span></span></div>
+      <div class="hd"><span class="nm">lululemon<span class="out">MOUTHWASH Studio</span></span></div>
     </a>
 
     <a class="card" href="eight-sleep.html">
@@ -135,7 +136,7 @@
 
     <a class="card" href="https://mouthwash.studio/project/questrade/" target="_blank" rel="noopener">
       <div class="shot"><img src="v4-media/questrade/tile.jpg" alt="Questrade" loading="lazy" decoding="async" srcset="v4-media/questrade/tile-840.jpg 840w, v4-media/questrade/tile.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></div>
-      <div class="hd"><span class="nm">Questrade<span class="out">↗&#xFE0E; MOUTHWASH Studio</span></span></div>
+      <div class="hd"><span class="nm">Questrade<span class="out">MOUTHWASH Studio</span></span></div>
     </a>
 
     <a class="card" href="runnit.html">
@@ -185,6 +186,6 @@
   </footer>
 
 </div>
-<script src="overlay.js?v=53"></script>
+<script src="overlay.js?v=54"></script>
 </body>
 </html>
