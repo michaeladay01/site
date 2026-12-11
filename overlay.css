@@ -314,7 +314,11 @@ body > .wrap.ov-willblur{will-change:filter}
 .ov-nextcard-n{font-size:12.5px; color:var(--mute); line-height:1.2}
 .ov-nextcard-shot{
   flex:0 0 auto; width:96px; aspect-ratio:3 / 2;
-  overflow:hidden; border-radius:7px; background:none;
+  /* Square. It was the one rounded corner on the site's own furniture - the
+     index cards, the covers inside a project and the frames are all hard
+     edged, so a 7px radius here made the next project read as a UI chip
+     rather than as another piece of the work. */
+  overflow:hidden; border-radius:0; background:none;
 }
 .ov-nextcard-shot img{
   display:block; width:100%; height:100%; object-fit:cover;
