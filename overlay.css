@@ -365,6 +365,20 @@ body > .wrap.ov-willblur{will-change:filter}
      properly, so the work can have the whole width. */
   :root{--ov-panel-w:100vw}
   .ov-panel{margin:0}
+  /* Narrower margins on a phone. 28px is the gutter the case-study pages use
+     on a desktop, where there is width to spare; on a 375px screen it was
+     taking 15% of the screen off the work and the pictures were sitting in a
+     white frame. The close button moves in with it, since it is placed on
+     the same gutter. */
+  :root{--ov-gutter:16px}
+  /* The pages set their own 28px side padding on .pg. Inside the drawer on a
+     phone that is the overlay's gutter's job, so it is handed over - one
+     margin, set in one place, and the close button lines up with the work
+     again. Specificity raised past the page's own scoped rule. */
+  .ov-panel .ov-body .pg{
+    padding-left:calc(var(--ov-gutter) + env(safe-area-inset-left, 0px));
+    padding-right:calc(var(--ov-gutter) + env(safe-area-inset-right, 0px));
+  }
 }
 @media (prefers-reduced-motion:reduce){
   .ov,.ov-panel{transition:none}
@@ -623,4 +637,16 @@ body > .wrap.ov-willblur{will-change:filter}
     overflow:visible;
   }
   body.ov-doc .ov-dismiss{display:none}
+
+  /* The closing half-second. The panel is out of the document and pinned at
+     the offset it had when the close began (overlay.js sets top), so the
+     index can be back in the page underneath it, at its own scroll position,
+     while the panel slides away over it. */
+  body.ov-detach{overflow:visible}
+  body.ov-detach .ov{
+    position:fixed; left:0; right:0; width:auto;
+    height:auto; min-height:0;
+    overflow:visible;
+  }
+  body.ov-detach .ov-dismiss{display:none}
 }

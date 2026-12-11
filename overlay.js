@@ -793,6 +793,22 @@
     document.body.classList.remove('ov-open');
     promote(false);
 
+    /* The index comes back NOW, not when the panel has finished leaving.
+       It used to wait for the teardown, which meant the whole half-second
+       of the slide played against bare white and the homepage only snapped
+       back at the end. The panel is pinned where it currently appears -
+       fixed, at its own offset - so taking it out of the document changes
+       nothing on screen; then the index is put back underneath it and the
+       page returned to where it was. The panel slides off over the top of a
+       homepage that is already there. */
+    if (document.body.classList.contains('ov-doc')) {
+      ov.style.top = ov.getBoundingClientRect().top + 'px';
+      document.body.classList.remove('ov-doc');
+      document.body.classList.add('ov-detach');
+      document.body.offsetHeight;               /* commit before scrolling */
+      window.scrollTo(0, docScrollY);
+    }
+
     parkIndex(false);
     if (watcher) { watcher.disconnect(); watcher = null; }
     teardowns.forEach(function (t) { try { t(); } catch (e) {} });
@@ -811,13 +827,11 @@
       var pe = ov.querySelector('.ov-panel');
       if (pe) { pe.style.transform = ''; pe.style.transition = ''; }
       body.innerHTML = '';
-      /* The index comes back only now. Earlier and it would return to the
-         page while the panel was still sliding, which changes the document's
-         height under a scroll position that belongs to the drawer. */
-      if (document.body.classList.contains('ov-doc')) {
-        document.body.classList.remove('ov-doc');
-        window.scrollTo(0, docScrollY);
-      }
+      /* Whatever is left of the phone layout. The index is already back; this
+         just puts the overlay's own position property down. */
+      document.body.classList.remove('ov-detach');
+      document.body.classList.remove('ov-doc');
+      ov.style.top = '';
     }, slideOutMs() + 40);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
