@@ -419,30 +419,35 @@
         </div></div></div>
       </div>
 
-      <!-- the app itself, at the size it was drawn for -->
-      <div class="frame">
-        <div class="es-piece" data-es="globe-wide">
-          <div class="globe-scene globe-scene--wide" data-layout="wide">
-            <canvas class="globe-canvas" aria-hidden="true"></canvas>
-            <div class="globe-copy">
-              <h2>Build your jet lag protocol</h2>
-              <p>Get a personalized jet lag protocol when you travel to a different timezone</p>
-              <span class="globe-cta">Plan trip</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- The film: the Eight Sleep pieces cut together as one loop, every cut
+           a match cut. Built in animations/film.html and packaged by
+           build-site-film.py. It runs full width - it is the one piece that
+           carries the whole project rather than a single screen, so it gets
+           the room the globe used to have. -->
+      <div class="frame"><div class="es-piece" data-es="film"></div></div>
 
 
       <!-- The Sleep Fitness Score card (title, then the card on a match cut,
            counting to 100 while the arc fills; animations/build-sleep-score.py)
-           and beside it the film: the pieces cut together as one loop, built
-           in animations/film.html and packaged by build-site-film.py.
+           and beside it the jet lag protocol screen, the app at half width.
+           The scene is its own container, so the wide layout's cqw type
+           scales with the frame instead of needing a second set of sizes.
            The motion guidelines image (v4-media/eightsleep/guidelines.jpg)
            sat in the left slot and is out for now. -->
       <div class="pair">
         <div class="frame frame--score"><i class="score-grain" aria-hidden="true"></i><div class="es-piece score-card" data-es="sleepscore"></div></div>
-        <div class="frame"><div class="es-piece" data-es="film"></div></div>
+        <div class="frame">
+          <div class="es-piece" data-es="globe-wide">
+            <div class="globe-scene globe-scene--wide" data-layout="wide">
+              <canvas class="globe-canvas" aria-hidden="true"></canvas>
+              <div class="globe-copy">
+                <h2>Build your jet lag protocol</h2>
+                <p>Get a personalized jet lag protocol when you travel to a different timezone</p>
+                <span class="globe-cta">Plan trip</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- The charts and the lock screen, side by side. -->
