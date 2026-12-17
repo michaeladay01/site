@@ -19,10 +19,15 @@
      easing gently after the card has landed, and on the curve from bench-ease.html:
      the first control point sits on the Y axis, so it leaves at effectively infinite
      speed and decays for the rest of the move. Same curve film.js arrives on. */
-  var TURN = 16;          // degrees at the cut
-  var TURN_T = 1.0;       // seconds from the cut to square and still
-  var TURN_DECAY = 2.2;   // how fast the swing dies away
-  var TURN_FREQ = 4.0;    // radians across the move: enough for one pass through square and back
+  var TURN = 28;          // degrees at the cut
+  var TURN_T = 0.8;       // seconds from the cut to square and still
+  var TURN_BACK = 1.0;    // how far it carries past square before easing back
+  var SPRING = 0.014;     // the card lands a little under size and springs up through it
+  /* Ease-out-back: it leaves the cut at roughly five times linear speed, so four fifths
+     of the turn is spent in the first 200ms, then it carries a little past square and
+     takes the remaining 600ms easing back - fast in, long slow landing. */
+  var TB1 = 1.70158 * TURN_BACK, TB3 = TB1 + 1;
+  function easeOutBack(x) { var u = x - 1; return 1 + TB3 * u * u * u + TB1 * u * u; }
   var TBEZ = [0, 0.42, 0.17, 1];
   function tbezAt(t, a, b) { var u = 1 - t; return 3*u*u*t*a + 3*u*t*t*b + t*t*t; }
   function tbezEase(x) {
@@ -92,8 +97,11 @@
          square on by the time it settles. Driven by the arrival's own travel (0.17 -> 0),
          so it happens only on the way in - the exit, which moves scale alone, is untouched. */
       var yv = lerp(D.pose, t, 2), tp = t / TURN_T,
-          turn = tp >= 1 ? 0 : TURN * Math.exp(-TURN_DECAY * tp) * Math.cos(TURN_FREQ * tp) * (1 - tp);
-      svg.style.transform = 'perspective(1400px) translateY(' + (yv * 100).toFixed(3) + '%) rotateY(' + turn.toFixed(2) + 'deg) scale(' + lerp(D.pose, t, 1).toFixed(4) + ')';
+          swing = tp >= 1 ? 0 : 1 - easeOutBack(tp),
+          turn = TURN * swing,
+          /* the same swing, a whisker of it, on size: under at the cut, through full, settling */
+          scl = lerp(D.pose, t, 1) * (1 - SPRING * swing);
+      svg.style.transform = 'perspective(1400px) translateY(' + (yv * 100).toFixed(3) + '%) rotateY(' + turn.toFixed(2) + 'deg) scale(' + scl.toFixed(4) + ')';
       var f = t / D.frame, i = Math.min(D.count.length - 1, Math.floor(f)), j = Math.min(D.count.length - 1, i + 1);
       var v = D.count[i] + (D.count[j] - D.count[i]) * (f - i);       /* smooth between the measured frames */
       number(Math.round(v));
