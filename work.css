@@ -3,15 +3,31 @@
    the measure; everything written about them sits in a reading column the
    same width Explorations uses, so the two pages feel like one site. */
 
+/* The wide grid, the one Eight Sleep and Maeve were already on: a 980px
+   column for the work, with the writing held narrower inside it. These four
+   pages were on 44rem (704px) with a 48px gutter, so the same furniture sat
+   138px further in depending on which project you opened. The gutter is
+   overridden here only, so the index and Explorations keep theirs. */
+/* --cols is built at :root, so its var(--gutter) was already substituted
+   with the 48px value there - setting --gutter here alone does not reach
+   the bar. The track list is restated so the header lines up with the
+   column, which is what put the wordmark 20px out from Eight Sleep's. */
+.wrap--work {
+  --gutter: 28px;
+  grid-template-columns:
+    [full-start] 28px
+    [content-start] minmax(0, 1fr) [content-end]
+    28px [full-end];
+}
 .wrap--work main > * {
   width: 100%;
-  max-width: 44rem;
+  max-width: 980px;
   margin-inline: auto;
 }
 /* Flush with the writing. A frame a little wider than the text reads as a
    mistake rather than a decision — either it lines up or it is clearly its
    own thing. One column, one edge. */
-.wrap--work main > .shots { max-width: 44rem; }
+.wrap--work main > .shots { max-width: 980px; }
 
 /* The frames run as one block; the writing above and the spec below keep
    their own air. */
@@ -25,7 +41,7 @@
 .project-head .role { color: var(--ink-dim); font-size: 15px; text-align: left; }
 
 .project-body { margin-top: 1.25rem; }
-.project-body p { margin-bottom: 0.9rem; max-width: 40rem; text-wrap: pretty; }
+.project-body p { margin-bottom: 0.9rem; max-width: 704px; text-wrap: pretty; }
 .project-body p:last-child { margin-bottom: 0; }
 
 /* The sentence only Michaela can write. Visible on purpose. */
@@ -206,9 +222,8 @@
 /* The foot of a case study, as on eight-sleep.html: what the work was, then
    the link directly under it. Fixed gaps so both sit in the same place on
    every case study. */
-.info { margin: 96px 0 0; max-width: 620px; }
 /* Same as the drawer: the project's own size, in grey. */
-.info { max-width: 704px; }
+.info { margin: 96px 0 0; max-width: 704px; }
 .info p { margin: 0 0 22px; font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; color: #6a6a6a; }
 /* A pill rather than an underline. The rule under it read as a browser's own
    link decoration - the one piece of the page that looked like markup rather
