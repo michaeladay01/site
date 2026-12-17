@@ -19,7 +19,9 @@
 .wrap--work main > .project-body { margin-top: 0.75rem; }
 
 .project-head { display: flex; flex-direction: column; gap: 0.25rem; }
-.project-head h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.012em; }
+/* Set like the bar: one size across the page, weight and colour doing the
+   hierarchy rather than scale. Matches the drawer's own title rule. */
+.project-head h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .project-head .role { color: var(--ink-dim); font-size: 15px; text-align: left; }
 
 .project-body { margin-top: 1.25rem; }
@@ -206,6 +208,7 @@
    every case study. */
 .info { margin: 96px 0 0; max-width: 620px; }
 /* Same as the drawer: the project's own size, in grey. */
+.info { max-width: 704px; }
 .info p { margin: 0 0 22px; font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; color: #6a6a6a; }
 /* A pill rather than an underline. The rule under it read as a browser's own
    link decoration - the one piece of the page that looked like markup rather
