@@ -74,7 +74,7 @@ const PILL_RATE = 1.78;   // and the badge's (3.2s). Each shot's length is set s
 // the overhang was only 96px, so the bottom edge lifted clear of the frame and
 // the stage showed through. 1.40 gives 160px. Raise this if IN_GAIN grows.
 const VIDEO_ZOOM = 1.24;
-const VIDEO_FROM = 5.35;  // seconds into the clip where the shot starts (the camera is pulling back to show the bed)
+const VIDEO_FROM = 0.2;   // seconds into the clip where the shot starts (the mattress is lifting away from the base)
 const VIDEO_RATE = 1.55;  // the footage's own speed inside the cut, on top of the film's own SPEED - so it plays at
                           // 1.15 * 1.55 = 1.78x. The shot always ends on the clip's last frame at 10.0s, and the start
                           // follows from the rate: 10.0 - 3.0 * 1.55 = 5.35. Change the rate and change FROM with it,
