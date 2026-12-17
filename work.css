@@ -206,18 +206,22 @@
    every case study. */
 .info { margin: 96px 0 0; max-width: 620px; }
 /* Same as the drawer: the project's own size, in grey. */
-.info p { margin: 0 0 22px; font-size: 15px; line-height: 1.55; letter-spacing: 0; text-wrap: pretty; color: #8b8b90; }
-.visit {
-  display: inline-block;
-  font-size: 13.5px;
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 2px;
-  transition: border-color 180ms ease;
+.info p { margin: 0 0 22px; font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; color: #6a6a6a; }
+/* A pill rather than an underline. The rule under it read as a browser's own
+   link decoration - the one piece of the page that looked like markup rather
+   than design. As a quiet button it reads as a destination. */
+.visit:not(:has(.what)) {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 15px 9px 16px;
+  border-radius: 0;
+  background: #f2f2f3;
+  font-size: 12.5px; line-height: 1;
+  color: var(--ink); text-decoration: none; border: 0;
+  transition: background 220ms cubic-bezier(.16,1,.3,1);
 }
-.visit:hover { border-bottom-color: var(--ink); }
-.visit span { color: var(--ink-faint); margin-left: .4em; }
+.visit:not(:has(.what)):hover { background: #e8e8ea; }
+
+
 
 /* ---- Header ----------------------------------------------------------
    These four pages were still on the older .masthead, which carries only
@@ -237,17 +241,17 @@ header.top{display:flex;align-items:flex-start;justify-content:space-between;
 /* The name reads at one size across the site. It was 17px and semibold
    here against 12.5px regular on the index, so the same word changed
    weight and size depending on which page you were on. */
-header.top .id{font-size:12.5px;font-weight:400;letter-spacing:0;line-height:1}
+header.top .id{font-size:15px;font-weight:500;letter-spacing:0;line-height:1}
 header.top{align-items:baseline}
 /* Beside the wordmark, not centred in the header. */
 header.top nav{margin-right:auto}
-@media (max-width:620px){ header.top .id{font-size:12.5px} }
+@media (max-width:620px){ header.top .id{font-size:15px} }
 header.top .id a{color:inherit;text-decoration:none}
 header.top .id a:hover{opacity:.55}
-header.top nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute)}
+header.top nav{display:flex;gap:20px;font-size:15px;font-weight:500;color:#6a6a6a}
 header.top nav a{color:inherit;text-decoration:none}
 header.top nav a:hover{color:var(--ink)}
-header.top .where{font-size:12.5px;color:var(--mute);text-align:right}
+header.top .where{font-size:15px;font-weight:500;color:#6a6a6a;text-align:right}
 
 @media (hover:none){
   header.top .id a, header.top nav a{ padding:13px 8px; margin:-13px -8px; }

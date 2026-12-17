@@ -502,7 +502,11 @@ body > .wrap.ov-willblur{will-change:filter}
 .ov-bar::after{display:none}      /* no band: the corner is all that is left */
 .ov-next{display:none}
 .ov{--ov-bar-h:0px}
-.ov-body{padding-top:var(--ov-s1)}
+/* The title sat 32px off the top of the panel - tight against the panel edge
+   and under the close button, so it read as pinned there rather than placed.
+   --ov-s1 is doing two jobs (this air, and title-to-work), so the extra is
+   added here rather than by changing that scale. */
+.ov-body{padding-top:calc(var(--ov-s1) + 28px)}
 
 /* A circle of the page's own paper, blurred, with a hairline round it. It
    has to sit over a white cover and over Bocci's olive and read on both,
@@ -573,10 +577,10 @@ body > .wrap.ov-willblur{will-change:filter}
    than 26px did. */
 .ov-panel .ov-body .info p{
   font-size:15px;
-  line-height:1.55;
+  line-height:1.5;
   letter-spacing:0;
-  font-weight:400;
-  color:var(--ov-mute);
+  font-weight:500;
+  color:#6a6a6a;
   margin:0;
   max-width:34em;
 }

@@ -44,7 +44,7 @@
   /* One size across the whole header - wordmark, nav and role - with colour
      doing the hierarchy instead of scale. Fewer type settings reads as more
      contemporary; the wordmark earns its place by being the only one in ink. */
-  .id{font-size:12.5px;font-weight:400;letter-spacing:0;line-height:1;
+  .id{font-size:15px;font-weight:500;letter-spacing:0;line-height:1;
     color:inherit;text-decoration:none}
   a.id:hover{opacity:.55}
   @media (hover:none){
@@ -54,12 +54,12 @@
      margin-right:auto takes the slack, so the links group to the left and
      everything after them is pushed to the far edge. */
   header{align-items:baseline}
-  header nav{display:flex;gap:18px;font-size:12.5px;font-weight:400;
-    color:var(--mute);margin-right:auto}
+  header nav{display:flex;gap:20px;font-size:15px;font-weight:500;
+    color:#6a6a6a;margin-right:auto}
   header nav a:hover{color:var(--ink)}
-  .where{font-size:12.5px;font-weight:400;color:var(--mute);text-align:right}
+  .where{font-size:15px;font-weight:500;color:#6a6a6a;text-align:right}
   @media (max-width:620px){ .where{display:none} }
-  @media (max-width:620px){ .id{font-size:12.5px} }
+  @media (max-width:620px){ .id{font-size:15px} }
 
   /* ---- statement, set large the way MW does it ---- */
   .statement{max-width:21em;margin:16vh 0 14vh;
@@ -109,7 +109,7 @@
     .statement{margin:7vh 0 6vh}
   }
 </style>
-<link rel="stylesheet" href="overlay.css?v=71">
+<link rel="stylesheet" href="overlay.css?v=73">
 </head>
 <body>
 <div class="wrap">
@@ -195,6 +195,6 @@
   </footer>
 
 </div>
-<script src="overlay.js?v=71"></script>
+<script src="overlay.js?v=72"></script>
 </body>
 </html>

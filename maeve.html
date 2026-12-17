@@ -25,13 +25,13 @@
   header.top{display:flex;align-items:flex-start;justify-content:space-between;
     gap:24px;padding:22px 0 0}
   /* Set like the bio - same weight and letter-spacing, just smaller. */
-  .id{font-size:12.5px;font-weight:400;letter-spacing:0;line-height:1}
+  .id{font-size:15px;font-weight:500;letter-spacing:0;line-height:1}
   header.top{align-items:baseline}
   header.top nav{margin-right:auto}
   @media (max-width:620px){ .id{font-size:16px} }
-  header.top nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute)}
+  header.top nav{display:flex;gap:20px;font-size:15px;font-weight:500;color:#6a6a6a}
   header.top nav a:hover{color:var(--ink)}
-  .where{font-size:12.5px;color:var(--mute);text-align:right}
+  .where{font-size:15px;font-weight:500;color:#6a6a6a;text-align:right}
 
   .mid{max-width:980px;margin:0 auto}
 
@@ -67,11 +67,14 @@
 
   /* The live site, where the work ended up. A rule under it rather than a
      colour, so it reads as a link without colouring the page. */
-  .visit{display:inline-block;font-size:13.5px;
-    border-bottom:1px solid var(--line);padding-bottom:2px;
-    transition:border-color 180ms ease}
-  .visit:hover{border-bottom-color:var(--ink)}
-  .visit span{color:var(--mute);margin-left:.4em}
+  /* A pill rather than an underline. The rule under it read as a default
+     link decoration - the one piece of the page that looked like markup
+     instead of design. Set as a quiet button, it reads as a destination. */
+  .visit{display:inline-flex;align-items:center;gap:7px;
+    padding:9px 15px 9px 16px;border-radius:0;
+    background:#f2f2f3;font-size:12.5px;line-height:1;color:var(--ink);
+    border:0;transition:background 220ms cubic-bezier(.16,1,.3,1)}
+  .visit:hover{background:#e8e8ea}
 
   footer.end{margin:96px 0 40px;padding-top:22px;border-top:1px solid var(--line);
     display:flex;flex-direction:row;align-items:baseline;
@@ -111,7 +114,7 @@
 <div class="pg">
 
   <header class="top">
-    <div class="id"><a href="index.html">←&nbsp;Michaela&nbsp;Day</a></div>
+    <div class="id"><a href="index.html">Michaela&nbsp;Day</a></div>
     <nav><a href="explorations.html">Explorations</a><a href="mailto:studio@michaela.day">Contact</a></nav>
     <div class="where">Motion Designer, Paris</div>
   </header>
@@ -123,7 +126,7 @@
     </section>
     <section class="info">
       <p>Motion design for View Source’s case study showcasing their design work for Maeve.</p>
-      <a class="visit" href="https://maevechocolate.com" target="_blank" rel="noopener">maevechocolate.com<span>↗&#xFE0E;</span></a>
+      <a class="visit" href="https://maevechocolate.com" target="_blank" rel="noopener">maevechocolate.com</a>
     </section>
 
 

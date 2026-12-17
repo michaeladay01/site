@@ -24,7 +24,7 @@
 <link rel="preload" as="image" href="media/earth/earth_specular_2048.jpg">
 <link rel="preload" as="image" href="media/earth/cloud_2048.jpg">
 
-<link rel="stylesheet" href="style.css?v=103">
+<link rel="stylesheet" href="style.css?v=105">
 
 <style>
   :root{ --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9 }
@@ -41,13 +41,13 @@
   header.top{display:flex;align-items:flex-start;justify-content:space-between;
     gap:24px;padding:22px 0 0}
   /* Set like the bio - same weight and letter-spacing, just smaller. */
-  .id{font-size:12.5px;font-weight:400;letter-spacing:0;line-height:1}
+  .id{font-size:15px;font-weight:500;letter-spacing:0;line-height:1}
   header.top{align-items:baseline}
   header.top nav{margin-right:auto}
   @media (max-width:620px){ .id{font-size:16px} }
-  header.top nav{display:flex;gap:18px;font-size:12.5px;color:var(--mute)}
+  header.top nav{display:flex;gap:20px;font-size:15px;font-weight:500;color:#6a6a6a}
   header.top nav a:hover{color:var(--ink)}
-  .where{font-size:12.5px;color:var(--mute);text-align:right}
+  .where{font-size:15px;font-weight:500;color:#6a6a6a;text-align:right}
 
   /* ---- Porto Rocha framing: one column, media and words share an edge ----
      The work is the argument, so it takes the column; everything written
@@ -109,7 +109,7 @@
   .phone .screen::after{content:"";position:absolute;left:50%;
     transform:translateX(-50%);
     top:2.799cqw;width:31.807cqw;height:9.331cqw;
-    background:#000;border-radius:999px;z-index:4}
+    background:#000;border-radius:0;z-index:4}
 
 
   /* ---- the pieces, back in portrait ----------------------------------
@@ -135,7 +135,7 @@
 
   .phone .scr-foot{position:absolute;left:4.07%;right:4.07%;bottom:3.4%;
     z-index:3;text-align:center;font-size:3.6cqw;letter-spacing:-.01em}
-  .phone .scr-foot b{display:block;padding:4.4cqw 0;border-radius:999px;
+  .phone .scr-foot b{display:block;padding:4.4cqw 0;border-radius:0;
     background:rgba(255,255,255,.07);font-weight:400;color:#fff}
   .phone .scr-foot i{display:block;padding:3.2cqw 0;font-style:normal;
     color:rgba(255,255,255,.45)}
@@ -163,7 +163,7 @@
   .ch-chip{--p:0;--s:1;
     display:inline-flex;align-items:center;gap:.63em;
     transform:scale(var(--s));
-    padding:.721em 1.22em;border-radius:999px;white-space:nowrap;
+    padding:.721em 1.22em;border-radius:0;white-space:nowrap;
     /* One value drives the pill and the ink. At --p:.5 this is the grey the
        source passes through on its way in — there is no separate press
        state in the original, only this crossing. */
@@ -338,11 +338,14 @@
 
   /* The live site, where the work ended up. A rule under it rather than a
      colour, so it reads as a link without colouring the page. */
-  .visit{display:inline-block;font-size:13.5px;
-    border-bottom:1px solid var(--line);padding-bottom:2px;
-    transition:border-color 180ms ease}
-  .visit:hover{border-bottom-color:var(--ink)}
-  .visit span{color:var(--mute);margin-left:.4em}
+  /* A pill rather than an underline. The rule under it read as a default
+     link decoration - the one piece of the page that looked like markup
+     instead of design. Set as a quiet button, it reads as a destination. */
+  .visit{display:inline-flex;align-items:center;gap:7px;
+    padding:9px 15px 9px 16px;border-radius:0;
+    background:#f2f2f3;font-size:12.5px;line-height:1;color:var(--ink);
+    border:0;transition:background 220ms cubic-bezier(.16,1,.3,1)}
+  .visit:hover{background:#e8e8ea}
 
   footer.end{margin:96px 0 40px;padding-top:22px;border-top:1px solid var(--line);
     display:flex;flex-direction:row;align-items:baseline;
@@ -360,7 +363,7 @@
 <div class="pg">
 
   <header class="top">
-    <div class="id"><a href="index.html">←&nbsp;Michaela&nbsp;Day</a></div>
+    <div class="id"><a href="index.html">Michaela&nbsp;Day</a></div>
     <nav><a href="explorations.html">Explorations</a><a href="mailto:studio@michaela.day">Contact</a></nav>
     <div class="where">Motion Designer, Paris</div>
   </header>
@@ -372,7 +375,7 @@
     </section>
     <section class="info">
       <p>Defined the interaction and motion language for the Eight Sleep app, designing the moments, transitions and behaviours that bring the product to life. Alongside the design work, developed a motion system and guidelines to create a consistent, scalable approach across the team.</p>
-      <a class="visit" href="https://www.eightsleep.com" target="_blank" rel="noopener">eightsleep.com<span>↗&#xFE0E;</span></a>
+      <a class="visit" href="https://www.eightsleep.com" target="_blank" rel="noopener">eightsleep.com</a>
     </section>
 
 
