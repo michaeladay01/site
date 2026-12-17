@@ -15,7 +15,10 @@
   /* Blur alone now. The white veil over the top was washing the index out
      as well as blurring it; without it the page behind stays itself, just
      out of focus, which is the whole effect. A little more blur carries it. */
-  --ov-blur:16px;
+  /* Deep enough that the index reads as a surface behind the panel rather
+     than as the same page gone soft. At 16px it was still legible as itself,
+     which left two things competing for the eye. */
+  --ov-blur:30px;
   --ov-veil:transparent;
   /* --paper as channels, so the bar's fade can be built from the same colour
      at varying alpha. Keep in step with --paper. */
@@ -33,8 +36,13 @@
      into the move and settles out of it, rather than firing from rest. That
      weight at both ends is what the site actually feels like; the expo-out
      curve here before only had it at the end. Their duration too. */
-  --ov-slide:cubic-bezier(.76,0,.24,1);
-  --ov-slide-in:.5s;
+  /* film.js's own curve, in place of Waka Waka's quart.inOut. The old one
+     eased in as well as out, so the panel leaned into the move before it
+     went anywhere; this one has its first control point on the Y axis, so it
+     leaves at full speed and only decelerates - the drawer is already going
+     when you notice it. */
+  --ov-slide:cubic-bezier(0,.42,.17,1);
+  --ov-slide-in:.62s;
   --ov-slide-out:.5s;
   /* the gutter the case-study pages themselves use, so Close lines up with
      the content under it rather than sitting 2px inside it */
@@ -72,8 +80,12 @@ body.ov-open{overflow:hidden}
    filter on the index itself is a different proposition. The index is
    scroll-locked and static the whole time the overlay is open, so it
    rasterises once and the compositor reuses it. Nothing re-samples. */
-body > .wrap{transition:filter .28s var(--ease)}
-body.ov-open > .wrap{filter:blur(var(--ov-blur))}
+/* The page recedes as well as defocusing: a blur alone reads as the page
+   going out of focus, the small scale reads as it stepping back. Same curve
+   and duration as the panel, so the two are one movement. */
+body > .wrap{transition:filter .52s cubic-bezier(0,.42,.17,1),
+                        transform .52s cubic-bezier(0,.42,.17,1)}
+body.ov-open > .wrap{filter:blur(var(--ov-blur));transform:scale(.988)}
 /* Set by JS one frame BEFORE the blur, and cleared when it is done. Applying
    a filter promotes the index to its own composited layer, and doing that in
    the same frame the panel appears means the browser rasterises the whole
@@ -81,7 +93,7 @@ body.ov-open > .wrap{filter:blur(var(--ov-blur))}
    that work out of the animation. It is not left on: will-change pins the
    layer in memory, and the index is large. */
 body > .wrap.ov-willblur{will-change:filter}
-@media (prefers-reduced-motion:reduce){ body > .wrap{transition:none} }
+@media (prefers-reduced-motion:reduce){ body > .wrap{transition:none;transform:none} }
 
 .ov{
   position:fixed; inset:0; z-index:90;
