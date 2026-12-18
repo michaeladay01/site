@@ -83,10 +83,17 @@
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .band{background:#f3f3f4;padding:11% 0;
     display:flex;justify-content:center}
-  .phone{width:62%;aspect-ratio:393/852;background:#161618;
+  /* The aspect belongs to the SCREEN, not the phone. With it on .phone the
+     6px of padding came out of the inside, so the inner rectangle was
+     327x723 - 0.4523 against the board's 0.4613. notify.js covers that
+     board, so the lock-screen capture rendered 2% too wide and hung 3.2px
+     off each side, which is why its own Dynamic Island read as oversized
+     and off-centre. Sized from the screen out, the frame is the board. */
+  .phone{width:62%;background:#161618;
     border-radius:30px;padding:6px;position:relative;
     box-shadow:0 1px 0 rgba(255,255,255,.14) inset, 0 24px 56px rgba(0,0,0,.3)}
-  .phone .screen{width:100%;height:100%;border-radius:25px;overflow:hidden;
+  .phone .screen{width:100%;aspect-ratio:393/852;height:auto;
+    border-radius:25px;overflow:hidden;
     background:#000;position:relative;container-type:inline-size}
   .phone .screen img,.phone .screen video{width:100%;height:100%;
     object-fit:cover;display:block}
