@@ -116,7 +116,16 @@
   .phone .screen::after{content:"";position:absolute;left:50%;
     transform:translateX(-50%);
     top:2.799cqw;width:31.807cqw;height:9.331cqw;
-    background:#000;border-radius:0;z-index:4}
+    background:#000;border-radius:4.666cqw;z-index:4}
+  /* The island is a cutout in glass, so it is a stadium - half its own
+     height each end. At radius 0 it was a black oblong with corners, which
+     no phone has.
+     And not on the lock screen: that one's wallpaper is a capture and
+     carries its own island, 124.8 x 37.5 at 9.4 down in board pixels
+     against this one's 125 x 36.7 at 11. Close, but not the same, so the
+     two drew over each other and the union read as one oversized shape
+     with a stepped top edge. The capture's is the real one; this one goes. */
+  .phone .screen:has(.nt-wall)::after{display:none}
 
 
   /* ---- the pieces, back in portrait ----------------------------------
