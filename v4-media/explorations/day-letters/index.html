@@ -296,7 +296,10 @@ const disc = (cx, cy, r, n = 48) => path().arc(cx, cy, r, 0, 360 - 360 / n, n - 
 const SETS = {
   2: { // circles and cut-outs
     D: [R(-1, -1, 0, 1), disc(0, 0, 1)],
-    A: [[[-0.6, -0.2], [0.6, -0.2], [0, 1]], [[-1, -1], [-0.5, -1], [-0.1, -0.2], [-0.6, -0.2]], [[1, -1], [0.6, -0.2], [0.1, -0.2], [0.5, -1]], disc(0, 0.12, 0.24, 32)],
+    // The eye - disc(0, 0.12, 0.24, 32) - used to sit in the counter here.
+    // The triangle and the two legs tile the A on their own; the disc only
+    // overlapped them, so taking it out leaves the letter whole.
+    A: [[[-0.6, -0.2], [0.6, -0.2], [0, 1]], [[-1, -1], [-0.5, -1], [-0.1, -0.2], [-0.6, -0.2]], [[1, -1], [0.6, -0.2], [0.1, -0.2], [0.5, -1]]],
     Y: [[[-1, 1], [0, -0.1], [1, 1], [0.4, 1], [0, 0.45], [-0.4, 1]], R(-0.28, -1, 0.28, 0.2)],
   },
   3: { // arcs

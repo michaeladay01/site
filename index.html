@@ -14,6 +14,7 @@
 <style>
   :root{
     --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9;
+    --head:#6a6a6a;  /* nav and role in the top bar: darker than --mute */
     --ease:cubic-bezier(.22,.8,.3,1);
   }
   *{box-sizing:border-box}
@@ -55,9 +56,9 @@
      everything after them is pushed to the far edge. */
   header{align-items:baseline}
   header nav{display:flex;gap:20px;font-size:15px;font-weight:500;
-    color:#6a6a6a;margin-right:auto}
+    color:var(--head);margin-right:auto}
   header nav a:hover{color:var(--ink)}
-  .where{font-size:15px;font-weight:500;color:#6a6a6a;text-align:right}
+  .where{font-size:15px;font-weight:500;color:var(--head);text-align:right}
   @media (max-width:620px){ .where{display:none} }
   @media (max-width:620px){ .id{font-size:15px} }
 
