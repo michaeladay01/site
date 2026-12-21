@@ -118,7 +118,7 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 13;
+  const COUNT = 15;
 
   // Anything listed here fills its box; the rest stay empty.
   // Numbered by position, and placed so dark and light grounds alternate
@@ -188,15 +188,31 @@
     // and copy the .mp4 here rather than editing the clip.
     12: { src: 'v4-media/explorations/corner-2005.mp4', caption: 'fig.12' },
 
-    // Dance tracking. Seven figures kept together as one:
+    // Coca-Cola: crush, fill, bubbles. Five loops kept together as one figure,
+    // drawn live on canvas rather than played from video, so it is sharp at any
+    // size. Each loop plays once and hands over to the next; the dots at the
+    // foot of the frame say which is playing and switch between them. Built by
+    // 07 In progress/Coca-Cola crush/build-site.py - re-run that rather than
+    // editing the page. Needs the server, like fig.4.
+    13: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.13' },
+
+    // Dance tracking. Seven figures kept together as one, the way Coca-Cola is:
     // a dancer's silhouette is read off stock footage in the browser, frame by
     // frame, and drawn as something else above her - boxes with coordinates, a
-    // trace, numerals, echoes, dots, streaming lines - plus the movement
-    // tracking recording as the second. Each plays for eight seconds and hands over; the dots
+    // trace, numerals, echoes, dots, streaming lines - plus fig.10's recording
+    // as the second. Each plays for eight seconds and hands over; the dots
     // switch between them. Built by 07 In progress/Dance shapes/build-site.py -
     // re-run that rather than editing the page. Needs the server, like fig.4.
     // Footage: Pexels (Andres Daza, RDNE Stock project, Israel Torres), Mixkit.
-    13: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.13' },
+    14: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.14' },
+
+    // DAY, one letter at a time. Each letter is built from a few plain shapes
+    // in a square - a circle through the D, an eye in the A, a funnel for the
+    // Y - and is one solid that reads as the next letter from the side, so a
+    // quarter turn spells the word. Drawn live on canvas, 9s loop. Built by
+    // 07 In progress/Studio site workshop/animations/build-site-day.py -
+    // re-run that rather than editing the page. Needs the server, like fig.4.
+    15: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.15' },
 
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
     // Its file is still at v4-media/explorations/fig10.mp4.

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coca-Cola: crush, fill, bubbles</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;object-fit:cover}
+  /* One piece, five loops: the dots say which one is playing and switch between them. */
+  .dots{position:absolute;left:50%;bottom:4.4%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;
+    padding:7px 9px;border-radius:9px;background:rgba(190,190,190,.92)}
+  .dots button{all:unset;position:relative;cursor:pointer;width:6px;height:6px;border-radius:3px;background:#7f7f7f;
+    transition:width .4s cubic-bezier(.22,.8,.3,1),background .25s}
+  .dots button::after{content:"";position:absolute;inset:-8px -4px}
+  .dots button.on{width:15px;background:#000}
+  .dots button:focus-visible{outline:1.5px solid #000;outline-offset:2px}
+</style></head><body>
+<canvas></canvas><div class="dots" role="tablist" aria-label="Loops"></div>
+<script>
+// Drawn live, not played from video, at the frame's own pixel size: sharp on any screen and nothing to download.
+window.EXPORT=Math.max(.6,Math.min(2.4,Math.round((innerWidth||360)*Math.min(devicePixelRatio||1,3)/900*50)/50));window.EXPORT_AR=1.25;
+const D="M430.88,14.81s-11.53,4.59-24.94,19.37S384.72,65.58,390.5,70c2.22,1.68,7.34,2,16.63-6.4a73.4,73.4,0,0,0,19.66-27.26c6-14.63,4.09-21.35,4.09-21.51M504.27,41.4c-14.9-7.64-25.79-17-37.12-22.79-10.81-5.55-17.8-7.87-26.54-6.7a27.08,27.08,0,0,0-3.6.9S441.51,28.18,423.6,54C405.46,80.18,389,80,384.32,72.81c-4.9-7.59,1.43-23.06,12-36.83,11.07-14.4,30.51-26.34,30.51-26.34s-6.2-3.79-21.42,4.84C390.56,22.86,365,42.86,341.28,76.59s-28.42,52.29-31.82,66.9-.31,30.26,15.89,30.26,35.06-24.71,40.38-33.3c9.89-16,16.34-40.54,2.88-37.17-6.63,1.66-12,9-15.39,16.07a68.75,68.75,0,0,0-4.88,14.2,56,56,0,0,0-13.13,7.64,97.09,97.09,0,0,0-12.46,11s.06-11.68,9.37-30.58,26.4-27.53,36.08-28.34c8.72-.7,20.07,6.7,10.45,34s-38,60.49-67.81,60.9c-27.51.38-45.51-34.73-7.22-96C346,24.48,395.71,3.71,411.85,1.4s21.39,4.81,21.39,4.81a69.43,69.43,0,0,1,30.69-5.06C483.64,2.48,498.88,16.43,519,26.23c-5.23,5-10.22,10.25-14.72,15.17m88.54-22.79c-13.66,8.76-32.56,16.7-50.72,15-4.6,4.75-9.52,10.25-14.45,16.25,31.49,6.23,59.08-13.28,73.75-29.89A97.91,97.91,0,0,0,615.08.3a122.82,122.82,0,0,1-22.27,18.31m-41.93,88.72a6.86,6.86,0,0,0,.58-1.31,3.18,3.18,0,0,0-2.89-2.76c-3-.14-7.09.43-17.82,12.31a161.54,161.54,0,0,0-22.81,32.36c-6.14,11.22-8.63,19.58-5.1,21.74a5.09,5.09,0,0,0,3.72.38c2.39-.57,5.1-2.81,9.22-7.58,1.93-2.24,4.07-5.41,6.63-8.92,7.1-9.66,24.94-40.07,28.47-46.22M439.42,120.25c1.79-4.68,4.07-13.87-.67-17.48-5.09-3.83-18.07,5.16-18.14,14.38-.09,9.44,9.14,13.71,11.35,14.31,1.26.34,1.7.29,2.31-.72a84.17,84.17,0,0,0,5.15-10.49m-9.82,17.17a39.24,39.24,0,0,1-8.92-5.69A28.6,28.6,0,0,1,414,123.6c-.18-.3-.36-.07-.56.2s-1,1-7.92,11.14-17.55,31.15-7.93,34.73c6.16,2.29,16.41-8.5,22-15.65a133.53,133.53,0,0,0,10.33-15.72c.29-.61,0-.75-.31-.88m109.12,24.27c-2.61,4.18-5.59,12.2,3,7.21,10.51-6.07,25.48-28.78,25.48-28.78H574a227.6,227.6,0,0,1-20.58,27c-10.65,11.8-23.64,22.52-32.79,21.46-10.69-1.25-7.34-15.28-7.34-15.28S498,189.58,487.42,188.41c-14.29-1.58-9.93-19.24-9.93-19.24S461.33,189,450.32,188.39c-17.26-1-12.92-22-8.12-36.79,2.57-7.91,4.95-14.12,4.95-14.12s-1.71.45-5.39,1c-1.92.27-5.42.47-5.42.47s-7.19,12.68-12.94,20.3-30.19,33.89-44.57,28.63c-13.3-4.86-8.9-25.22-1.16-41.4,11.3-23.59,43.08-57.48,61.41-53,19,4.61.43,39.28.43,39.28s0,.13.2.22c.38.14,1.37.25,3.66-.2a41.13,41.13,0,0,0,6.95-2.07s19.1-40,40.2-66.17S553.71-6.7,570.23,4.2c4,2.68,2.2,11.91-3.24,23.11a74.1,74.1,0,0,1-7.46,2c3.64-6.61,6.05-12.18,6.77-16.07,2.49-13.52-29.08,15-51.64,45.64a425.28,425.28,0,0,0-36.1,58.43A98.92,98.92,0,0,0,490.2,109a333.22,333.22,0,0,0,28.64-26.74,311.87,311.87,0,0,0,24.38-28.14,66.14,66.14,0,0,0,7.17-.74,308.92,308.92,0,0,1-26.9,31.78c-9,9.1-18.74,18.89-27.2,26a226.54,226.54,0,0,1-23.86,17.73s-19.73,39.79-9,42.34c6.31,1.52,18.77-17.67,18.77-17.67s16.26-24.81,26.06-36c13.37-15.2,24.88-24,36.38-24.16,6.7-.12,10.65,7,10.65,7l3.15-4.88h19.4s-36.23,61.48-39.13,66.11M592.81,18.61c-13.66,8.76-32.56,16.7-50.72,15-4.6,4.75-9.52,10.25-14.45,16.25,31.49,6.23,59.08-13.28,73.75-29.89A97.91,97.91,0,0,0,615.08.3a122.82,122.82,0,0,1-22.27,18.31M320.36,48.77H301.91L291.48,65.62l18.45,0ZM233,107.12c7.85-10.76,29.51-48.47,29.51-48.47a3.17,3.17,0,0,0-2.88-2.76c-3-.14-8,.87-17.93,13.3s-17.64,22.32-23.26,32.61c-6.16,11.23-8.85,19.15-5.31,21.3a5.26,5.26,0,0,0,3.71.38c2.3-.58,5.31-2.89,9.44-7.64,1.94-2.22,4.14-5.21,6.72-8.72m-99-51c-5.1-3.85-18.07,5.16-18.14,14.36-.08,9.45,11.67,12.34,13.19,12.41a2.31,2.31,0,0,0,1.29-.27,1.54,1.54,0,0,0,.62-.68,89.27,89.27,0,0,0,3.72-8.34c1.79-4.68,4.06-13.87-.68-17.48m-7.69,32.53a43,43,0,0,1-10-4.6,20.82,20.82,0,0,1-7.14-7.91c-.18-.3-.38-.07-.56.2s-1.22,1.57-8.16,11.75-17.22,31-7.59,34.58C99,125,109.37,114.12,115,107a185.55,185.55,0,0,0,11.66-17.46c.23-.61,0-.75-.34-.86M277,94.92h6.76s-33.87,49-53,46.72c-10.68-1.25-7.51-14.43-7.51-14.43s-15,17.56-28.78,14c-12.5-3.21-4.43-24-4.43-24-1.42.57-28.47,31.06-47.48,23.75-19.89-7.68-9.56-33.21-5.78-40.89,3.21-6.47,6.76-12.77,6.76-12.77s-3.05.86-5,1.3-4.77,1-4.77,1-9.41,15.29-15.16,22.92-30.19,33.85-44.59,28.63-10.83-25.37-2.74-41.37c13.12-25.95,44.25-57.84,63-53,18.94,4.83,3.26,35.55,3.26,35.55s3.77.49,12.8-5.67c13-8.87,30.16-32.73,48.74-29.93C207.84,48.05,216,57,204.84,74c-3.56,5.46-9.53,10.34-14.1,5.51-2.85-3-.36-8.47,2.63-12.21a11.7,11.7,0,0,1,10-4.58s3.07-7-4.74-6.9c-6.32.12-22.32,14.85-31.35,29.73-8.28,13.66-20.83,36.93-8.23,42,11.55,4.66,33.53-21.43,43.71-35.1S236.14,47.8,255.6,46.56c6.7-.44,10.69,5.67,10.69,5.67l2.25-3.56H288s-36.65,61.16-39.51,65.79c-2.25,3.62-5.24,11.76,3,7.2S277,94.92,277,94.92m-10.59,98a80.59,80.59,0,0,0-48.9-14.27,30,30,0,0,0-23.86,12.93c-7.42-12.95-22.09-20.9-44.77-20.72-36.65.42-73,17.32-101.8,17.3C19.48,188.16-.65,170.81,0,140,1.21,85.93,46.9,37.24,81,15.33,100.66,2.74,117.1-1,127.85.21c7.84.87,17.27,9.93,11.32,23.28C130.43,43,118.36,41.4,118.81,32.07c.25-6.07,4.29-9.89,7.33-12,1.93-1.33,5.34-1.71,7.12-1.75,1.73-1.46,3-12.14-11-8.63S91.26,27,75.12,44.83,33.85,96.36,27.64,131.75c-2.9,16.41-1,46.34,37.91,46,33-.27,81.64-22,126.34-21.55,17.35.17,32.45,4.85,44.22,12.11,11.56,7.12,25.42,17.52,30.34,24.62",LW=615.08,LH=192.94,AR=LH/LW,RED="#f40009",WHITE="#fff",BLACK="#000",S=900,LWp=S*.8,E=window.EXPORT||1,VP=Math.round(S*((window.EXPORT_AR||1)-1)/2);
+const P={style:'glass',fizz:1,speed:1};
+const path=new Path2D(D);
+const ease=p=>1-Math.pow(1-p,3),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=p=>p*p*(3-2*p),tri=x=>Math.abs(((x%1)+1)%1*2-1);
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function logoCanvas(w,color){const c=document.createElement('canvas');c.width=w;c.height=Math.ceil(w*AR);const x=c.getContext('2d');x.scale(w/LW,w/LW);x.fillStyle=color;x.fill(path);return c}
+const L={r:logoCanvas(Math.ceil(640*Math.max(1,E*1.2)),RED),w:logoCanvas(Math.ceil(640*Math.max(1,E*1.2)),WHITE)};
+const bg=(ctx,c)=>{ctx.fillStyle=c;ctx.fillRect(0,-VP,S,S+2*VP)};
+const pop=tt=>1-.06*Math.exp(-tt*16);
+function sched(list,t){let T=0;for(const e of list)T+=e[1];t%=T;for(const[s,d,x]of list){if(t<d)return{s,tt:t,d,x};t-=d}}
+const total=l=>l.reduce((a,e)=>a+e[1],0);
+
+/* ---------- twist crush (ref 1) ---------- */
+function crushCol(u,k){const c=u-.5,a=Math.abs(c)*2,kp=clamp(k*1.25,-1,1.05),kt=k<=0?k:smooth(clamp((k-.15)/.85));
+  let h=.1+1.0*Math.sin(Math.PI*.78*Math.pow(a,1.25));h*=1-.22*tri(u*8.5+.2);
+  return{x:Math.sign(c)*Math.pow(a,1+.6*k)/2*(1-.36*k),s:lerp(1,h,kp),o:-c*.45*kt+.12*kt*Math.sin(u*Math.PI*2)}}
+function warpLogo(ctx,src,cx,cy,W,k){const Sw=src.width,Sh=src.height,sc=W/Sw,st=1;
+  if(k<=0){ctx.drawImage(src,cx-W/2,cy-Sh*sc/2,W,Sh*sc);return}
+  let d0=crushCol(0,k);
+  for(let i=0;i<Sw;i+=st){const d1=crushCol(Math.min(1,(i+st)/Sw),k),x0=cx+d0.x*W,x1=cx+d1.x*W,hh=Sh*sc*d0.s;
+    ctx.drawImage(src,i,0,st,Sh,x0,cy+d0.o*Sh*sc-hh/2,x1-x0+.7,hh);d0=d1}}
+
+/* ---------- circle-pack the logo once: these are the bubbles' homes ---------- */
+function pack(){const Mw=1200,m=logoCanvas(Mw,'#000'),Mh=m.height,al=m.getContext('2d').getImageData(0,0,Mw,Mh).data;
+  const df=new Float32Array(Mw*Mh),INF=1e6;for(let i=0;i<Mw*Mh;i++)df[i]=al[i*4+3]>127?INF:0;
+  const at=(x,y)=>x<0||y<0||x>=Mw||y>=Mh?0:df[y*Mw+x];
+  for(let y=0;y<Mh;y++)for(let x=0;x<Mw;x++){const i=y*Mw+x;if(df[i])df[i]=Math.min(df[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+1.414,at(x+1,y-1)+1.414)}
+  for(let y=Mh-1;y>=0;y--)for(let x=Mw-1;x>=0;x--){const i=y*Mw+x;if(df[i])df[i]=Math.min(df[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+1.414,at(x-1,y+1)+1.414)}
+  const R=rng(7),c=[],key=new Float32Array(Mw*Mh);
+  for(let i=0;i<Mw*Mh;i++)if(df[i]>=1.5){c.push(i);key[i]=df[i]*(.6+.8*R())}
+  c.sort((p,q)=>key[q]-key[p]);
+  const cell=20,gw=Math.ceil(Mw/cell),gh=Math.ceil(Mh/cell),grid=Array.from({length:gw*gh},()=>[]),out=[];
+  const gap=(x,y)=>{let g=INF;const gx=x/cell|0,gy=y/cell|0;for(let j=Math.max(0,gy-2);j<=Math.min(gh-1,gy+2);j++)for(let i=Math.max(0,gx-2);i<=Math.min(gw-1,gx+2);i++)for(const b of grid[j*gw+i])g=Math.min(g,Math.hypot(b.x-x,b.y-y)-b.r);return g};
+  const add=(x,y,r)=>{const b={x,y,r};out.push(b);grid[(y/cell|0)*gw+(x/cell|0)].push(b)};
+  for(let n=0,q=0;n<9&&q<400;q++){const i=c[R()*c.length*.04|0],x=i%Mw,y=i/Mw|0,r=Math.min(df[i]*1.35,gap(x,y)-1);if(r>df[i]*1.1){add(x,y,r);n++}}
+  for(const i of c){const x=i%Mw,y=i/Mw|0,r=Math.min(df[i]*1.15,gap(x,y)+.7);if(r>=3)add(x,y,r)}
+  return out.map(b=>({u:b.x/Mw,v:(b.y-Mh/2)/Mh,r:b.r/Mw,c:R(),d:R()}))}
+const B=pack();
+const bigIdx=f=>{let m=-1;B.forEach((b,i)=>{if(f(b)&&(m<0||b.r>B[m].r))m=i});return m};
+
+/* ---------- bubble physics: Verlet circles, buoyancy, drag, wobble, collisions, a surface they foam and pop at ---------- */
+const GC=10,GO=100,GW=Math.ceil((S+2*GO)/GC),GH=Math.ceil((S+500)/GC),ci_=v=>v<0?0:v;
+class Sim{
+  constructor(N,seed=11){this.N=N;for(const k of['x','y','px','py','r','tr','gr','hx','hy','age','life','ph'])this[k]=new Float32Array(N);
+    this.st=new Uint8Array(N);this.pops=[];this.head=new Int32Array(GW*GH+1);this.fill=new Int32Array(GW*GH);this.it=new Int32Array(N);this.ci=new Int32Array(N);this.cur=0;this.R=rng(seed)}
+  // st: 0 dead · 1 free · 2 sprung to its home in the logo · 3 clinging (pinned, growing) · 4 rising towards home
+  spawn(i,x,y,r,st,vx=0,vy=0){this.x[i]=x;this.y[i]=y;this.px[i]=x-vx;this.py[i]=y-vy;this.r[i]=this.tr[i]=r;this.gr[i]=.25;this.st[i]=st;this.age[i]=0;this.life[i]=.3+this.R()*this.R()*3;this.ph[i]=this.R();return i}
+  free(lo){const n=this.N-lo;for(let k=0;k<n;k++){const i=lo+(this.cur+k)%n;if(!this.st[i]){this.cur=(this.cur+k+1)%n;return i}}return -1}
+  pop(i){if(this.st[i]){this.st[i]=0;if(this.r[i]>2.5&&this.pops.length<250)this.pops.push([this.x[i],this.y[i],this.r[i],0])}}
+  step(e){const{x,y,px,py,r,tr,gr,hx,hy,st,ph,N}=this,t=e.t,damp=e.damp??.965,buoy=(e.buoy??.22)*P.fizz,k=e.k??.03,wob=e.wob??.05,ptr=e.ptr;
+    for(let i=0;i<N;i++){const s=st[i];if(!s)continue;
+      if(r[i]<tr[i])r[i]=Math.min(tr[i],r[i]+gr[i]);
+      if(s==3){x[i]=px[i]=hx[i];y[i]=py[i]=hy[i];continue}
+      let vx=(x[i]-px[i])*damp,vy=(y[i]-py[i])*damp,ax=0,ay=0;
+      if(s==2){ax=(hx[i]-x[i])*k;ay=(hy[i]-y[i])*k;vx*=.86;vy*=.86}
+      else{ax=Math.sin(t*(4+ph[i]*5)+ph[i]*50)*wob*(1+r[i]*.05);           // bubbles zig-zag as they rise
+        if(s==4){ay=-buoy*1.2*(.8+r[i]*.03);ax+=(hx[i]-x[i])*.004;vx*=.97;if(y[i]<hy[i]+25)st[i]=2}
+        else ay=-buoy*(.6+r[i]*.1)}                                         // big bubbles rise faster
+      if(e.sfn&&s==1){const d=e.sfn(x[i])-y[i];                              // above a liquid surface a bubble is foam: it settles, stiffens, and pops sooner the higher it sits
+        if(d>0){ay=.12;ax=0;vx*=.8;vy*=.8;this.age[i]+=(1+d/30)/60*(e.popk??1)}else if(d>-25)this.age[i]+=1/400;
+        if(this.age[i]>this.life[i]){this.pop(i);continue}}
+      if(e.fade&&s==1&&(this.age[i]+=(1+Math.max(0,(e.fadeY??0)-y[i])/40)/60)>this.life[i]){this.pop(i);continue}     // bubbles that pop on the way up instead of reaching the top
+      if(ptr){const dx=x[i]-ptr[0],dy=y[i]-ptr[1],d2=dx*dx+dy*dy;if(d2<8100){const d=Math.sqrt(d2)+.01,f=(1-d/90)*1.6;ax+=dx/d*f;ay+=dy/d*f}}
+      px[i]=x[i];py[i]=y[i];x[i]+=vx+ax;y[i]+=vy+ay}
+    for(let n=0;n<2;n++){this.collide(e.cf??.82);this.bounds(e)}
+    for(const p of this.pops)p[3]+=1/12;this.pops=this.pops.filter(p=>p[3]<1)}
+  collide(cf){const{x,y,r,st,N,head,fill,it,ci}=this;head.fill(0);
+    for(let i=0;i<N;i++){if(!st[i]){ci[i]=-1;continue}const cx=Math.min(GW-1,ci_((x[i]+GO)/GC|0)),cy=Math.min(GH-1,ci_((y[i]+GO)/GC|0)),c=cy*GW+cx;ci[i]=c;head[c+1]++}
+    for(let c=0;c<GW*GH;c++){head[c+1]+=head[c];fill[c]=head[c]}
+    for(let i=0;i<N;i++)if(ci[i]>=0)it[fill[ci[i]]++]=i;
+    for(let i=0;i<N;i++){if(ci[i]<0)continue;const ri=r[i],q=2*ri*cf;     // each pair is handled once, by its larger bubble
+      const x0=Math.min(GW-1,ci_((x[i]-q+GO)/GC|0)),x1=Math.min(GW-1,ci_((x[i]+q+GO)/GC|0)),y0=Math.min(GH-1,ci_((y[i]-q+GO)/GC|0)),y1=Math.min(GH-1,ci_((y[i]+q+GO)/GC|0));
+      for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const c=cy*GW+cx;for(let m=head[c];m<head[c+1];m++){const j=it[m];if(j===i)continue;const rj=r[j];if(rj>ri||(rj===ri&&j>i))continue;
+        const dx=x[j]-x[i],dy=y[j]-y[i],md=(ri+rj)*cf,d2=dx*dx+dy*dy;if(d2>=md*md||d2<1e-6)continue;
+        const d=Math.sqrt(d2),o=(md-d)/d*.5,mi=ri*ri,mj=rj*rj;let wi=mj/(mi+mj),wj=1-wi;if(st[i]==3){wi=0;wj=1}if(st[j]==3){wj=0;wi=st[i]==3?0:1}
+        x[i]-=dx*o*wi;y[i]-=dy*o*wi;x[j]+=dx*o*wj;y[j]+=dy*o*wj}}}}
+  bounds(e){const{x,y,r,st,age,life,N}=this,surf=e.surf??0,poke=e.poke??1,top=e.top,bot=e.bot;
+    for(let i=0;i<N;i++){const s=st[i];if(!s||s==3)continue;
+      if(s==1){const lim=surf+r[i]*poke;if(y[i]<lim+40){age[i]+=y[i]<=lim+.5?1/120:1/500;if(y[i]<lim)y[i]=lim;if(age[i]>life[i])this.pop(i)}}
+      if(top!==undefined){if(y[i]<top+r[i])y[i]=top+r[i];if(y[i]>bot-r[i])y[i]=bot-r[i]}
+      if(e.walls){if(x[i]<r[i])x[i]=r[i];if(x[i]>S-r[i])x[i]=S-r[i]}}}
+}
+const SPR={},rgba=(c,a)=>c==WHITE?`rgba(255,255,255,${a})`:`rgba(244,0,9,${a})`;
+function sprite(col){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),R=120,PI=Math.PI;g.translate(128,128);
+  // a real bubble is almost all see-through: a thin bright skin, light pooling inside the far edge, and one sharp reflection
+  let gr=g.createRadialGradient(0,0,0,0,0,R);for(const[p,a]of[[0,.26],[.6,.3],[.78,.4],[.86,.6],[.925,.97],[.97,1],[1,1]])gr.addColorStop(p,rgba(col,a));
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+  g.save();g.beginPath();g.arc(0,0,R*.9,0,7);g.clip();
+  gr=g.createRadialGradient(R*.42,R*.5,0,R*.42,R*.5,R*.75);gr.addColorStop(0,rgba(col,.34));gr.addColorStop(.5,rgba(col,.12));gr.addColorStop(1,rgba(col,0));     // soft glow low on the far side
+  g.fillStyle=gr;g.fillRect(-R,-R,2*R,2*R);
+  g.strokeStyle=col;g.lineCap='round';g.shadowColor=col;g.shadowBlur=12;g.lineWidth=9;g.globalAlpha=.75;g.beginPath();g.arc(0,0,R*.83,PI*.1,PI*.43);g.stroke();     // light caught inside the lower rim
+  g.restore();g.strokeStyle=col;g.lineCap='round';
+  g.lineWidth=11;g.globalAlpha=1;g.beginPath();g.arc(0,0,R*.7,PI*1.13,PI*1.35);g.stroke();                                                                       // the window reflection, top-left
+  g.lineWidth=8;g.beginPath();g.arc(0,0,R*.7,PI*1.43,PI*1.46);g.stroke();
+  return c}
+// the small ones are the same bubble seen from further off: a bright skin round a clear middle, not a solid dot
+function spriteS(col){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),gr=g.createRadialGradient(24,24,0,24,24,22);
+  for(const[p,a]of[[0,.5],[.42,.56],[.64,.82],[.8,1],[1,1]])gr.addColorStop(p,rgba(col,a));g.fillStyle=gr;g.beginPath();g.arc(24,24,22,0,7);g.fill();return c}
+function drawSim(ctx,s,col=WHITE,flat=false){const{x,y,r,st,N}=s,glass=P.style=='glass'&&!flat;
+  if(!glass){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<N;i++)if(st[i]&&r[i]>.3){ctx.moveTo(x[i]+r[i],y[i]);ctx.arc(x[i],y[i],r[i],0,6.2832)}ctx.fill()}
+  else{const sp=SPR[col]||(SPR[col]=sprite(col)),ss=SPR[col+'s']||(SPR[col+'s']=spriteS(col));
+    for(let i=0;i<N;i++)if(st[i]&&r[i]>.3){const d=r[i]*2.1;ctx.drawImage(r[i]<3.2?ss:sp,x[i]-d/2,y[i]-d/2,d,d)}}
+  ctx.strokeStyle=col;ctx.lineWidth=1.4;for(const p of s.pops){ctx.globalAlpha=1-p[3];ctx.beginPath();ctx.arc(p[0],p[1],p[2]*(1+p[3]*.5),0,7);ctx.stroke()}ctx.globalAlpha=1}
+function logoSim(extra=0){const s=new Sim(B.length+extra);s.nb=B.length;s.hr=new Float32Array(B.length);let x0=9,x1=-9,y0=9,y1=-9;for(const b of B){x0=Math.min(x0,b.u-.5-b.r);x1=Math.max(x1,b.u-.5+b.r);y0=Math.min(y0,b.v*AR-b.r);y1=Math.max(y1,b.v*AR+b.r)}
+  const ox=-(x0+x1)/2*LWp,oy=-(y0+y1)/2*LWp;   // centred on its own outline: the pack does not reach the swash tips evenly
+  B.forEach((b,i)=>{s.hx[i]=S/2+(b.u-.5)*LWp+ox;s.hy[i]=S/2+b.v*LWp*AR+oy;s.hr[i]=b.r*LWp});return s}
+const home=(s,i)=>s.spawn(i,s.hx[i],s.hy[i],s.hr[i],2);
+const below=(s,i)=>s.spawn(i,s.hx[i]+(s.R()-.5)*260,S+VP+20+s.R()*320,s.hr[i],4,0,-6);
+const cam=(ctx,x,y,z)=>{ctx.save();ctx.translate(S/2,S/2);ctx.scale(z,z);ctx.translate(-x,-y)};
+
+/* ---------- the ideas ---------- */
+const tiles=[],tile=o=>tiles.push(o);
+// the flat logo rolled round a can: w 0 is straight, 1 is fully wrapped; sh slides it round the can (in px of label). It rolls up the way a label does, the curve tightening evenly
+function wrapLogo(ctx,src,cx,cy,W,w,sh=0,backA=.3){if(w<.002){warpLogo(ctx,src,cx+sh,cy,W,0);return}const Sw=src.width,Sh=src.height,hh=Sh*W/Sw,kp=w*3.3/W,tilt=.11;
+  const X=a=>Math.sin(kp*(a+sh))/kp,Y=a=>-tilt*(1-Math.cos(kp*(a+sh)))/kp;                                   // seen from slightly above, so the sides ride up
+  for(const back of[1,0]){ctx.globalAlpha=back?backA:1;for(let i=0;i<Sw;i++){const a0=(i/Sw-.5)*W,a1=((i+1)/Sw-.5)*W,am=(a0+a1)/2;if((Math.cos(kp*(am+sh))<0)!=!!back)continue;
+    const x0=cx+X(a0),x1=cx+X(a1);ctx.drawImage(src,i,0,1,Sh,Math.min(x0,x1),cy+Y(am)-hh/2,Math.abs(x1-x0)+.7,hh)}}ctx.globalAlpha=1}
+tile({n:'Wrap cut',d:'The logo climbs in from the bottom wrapped round a bottle you cannot see, goes all the way round it, and straightens as it comes back to the front. Then it wraps again and spirals off the top.',T:5.3,
+  draw(ctx,tl){const W=S*.8,R1=W/3.3,turn=6.2832*1.25,t=tl,e=ease(clamp(t/2.3)),u=clamp((t-3.5)/1.6),e2=u*u*u;bg(ctx,BLACK);
+    const w=Math.max(1-smooth(clamp((t-1.1)/1.2)),smooth(clamp((t-3.5)/.9)));                                 // unrolls as it comes round to the front, rolls up again to leave
+    wrapLogo(ctx,L.r,S/2,S/2+(1-ease(clamp(t/2)))*(760+VP)-e2*(780+VP),W,w,(e2-(1-e))*turn*R1,1)}});
+
+/* ---------- a can: the logo wrapped round a cylinder, drawn per pixel so it can be crushed ---------- */
+const HF=[.6,.22,.12,.16,1.54/3];
+// mode 4, a can stomped flat like a concertina. The folds fall between the logos, so each logo stays whole on its own face: the faces flatten, lean opposite ways, and the wall pinches in at each fold
+const PLC=[.48,.56,.5],PLs=new Float32Array(1025),PLr=new Float32Array(1025),PLc=new Float32Array(1025),PLt=new Float32Array(1025);
+function pleat(k){const h=[];let tot=0;for(let i=0;i<3;i++)tot+=h[i]=(1-k*PLC[i])/3;let b=0,O=0;
+  for(let j=0;j<=1024;j++){const v=j/1024*tot;while(b<2&&v>O+h[b]){O+=h[b];b++}const t=clamp((v-O)/h[b]),tr=1-Math.abs(2*t-1),dir=b&1?-1:1;
+    PLs[j]=(b+t)/3;PLr[j]=1+k*(.07*tr-.05);PLc[j]=k*dir*7*(t-.5);PLt[j]=k*dir*.2*(t-.5)}}
+function makeCan(R,H,rows,frac,sp=1.04){R=Math.round(R*E);H=Math.round(H*E);const C={R,H,frac,bow:R*.113,pad:R*.2|0,L:Math.round(2*Math.PI*R)};C.bw=Math.ceil(R*2.7);C.bh=H+C.pad*2;
+  const c=document.createElement('canvas');c.width=C.L;c.height=H;const g=c.getContext('2d'),len=C.L*frac,lh=len*AR;                 // the label, unwrapped: the logo runs round the can
+  for(let r=0;r<rows;r++){g.setTransform(1,0,0,1,0,0);g.translate(C.L/2,H/2+(r-(rows-1)/2)*lh*sp);g.scale(len/LW,len/LW);g.translate(-LW/2,-LH/2);g.fillStyle='#fff';g.fill(path)}
+  const d=g.getImageData(0,0,C.L,H).data;C.lab=new Uint8Array(C.L*H);for(let i=0;i<C.lab.length;i++)C.lab[i]=d[i*4+3];
+  C.ow=Math.ceil(C.L/8);C.oh=Math.ceil(H/8);C.occ=new Uint8Array(C.ow*C.oh);                                    // coarse map of where the label has ink, so empty pixels cost nothing
+  for(let y=0;y<H;y++)for(let x=0;x<C.L;x++)if(C.lab[y*C.L+x]){const ox=x>>3,oy=y>>3;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const yy=oy+b;if(yy>=0&&yy<C.oh)C.occ[yy*C.ow+(ox+a+C.ow)%C.ow]=1}}
+  C.buf=document.createElement('canvas');C.buf.width=C.bw;C.buf.height=C.bh;C.g=C.buf.getContext('2d');C.img=C.g.createImageData(C.bw,C.bh);return C}
+const BAND=makeCan(235,430,1,.64),BAND2=makeCan(235,430,1,.64),canO={};   // one buffer per tile: two tiles sharing one, in different colours, flickered
+// what crushing does to one slice of the can. mode 0 stomped from above · 1 wrung · 2 squeezed in a fist · 3 buckled like tin: a hard-edged dent at the waist, small crumples either side
+function canRow(s,k,mode,o,R0,neck){const P=!neck?1:s<.07?lerp(.8,1,smooth(s/.07)):s>.95?lerp(1,.86,smooth((s-.95)/.05)):1,q=R0/150;let rf=1,cx=0,tw=0,amp=0;
+  if(mode==0){rf=1+k*(.15*tri(s*6.5+.3)*(.65+.35*Math.sin(s*31))-.02);cx=k*(9*Math.sin(s*17)+18*(.5-s));amp=k*.24}
+  else if(mode==1){const b=Math.exp(-Math.pow((s-.5)/.2,2));rf=1-k*.42*b;tw=k*3.2*(s-.5);amp=k*.26*Math.exp(-Math.pow((s-.5)/.3,2))}
+  else if(mode==3){const b=Math.max(0,1-Math.abs(s-.5)/.34);rf=1-k*(.34*b-.05*tri(s*5+.2)*(1-b));amp=k*.2*(.4+.6*b)}
+  else if(mode==4){const i=(s*1024)|0;rf=PLr[i];cx=PLc[i]}
+  else{const b=Math.exp(-Math.pow((s-.48)/.16,2));rf=1-k*.5*b;cx=k*(50*smooth(clamp((.62-s)/.4))-20-16*b);amp=k*.26*Math.exp(-Math.pow((s-.48)/.24,2))}
+  o.R=R0*P*rf;o.cx=cx*q;o.tw=tw;o.amp=amp}
+const canTop=(C,k,mode)=>C.H*(1-HF[mode]*k);   // in buffer pixels: divide by E for layout
+// cb body colour, cl logo colour. With no body colour the can itself is invisible: only the logo shows, and faintly its far side through the can
+function drawCan(ctx,C,X,Y,k,mode,rot,cb,cl){const{bw,bh,pad,bow,H,L:LWc,lab,occ,ow}=C,d=C.img.data,o=canO,Hk=canTop(C,k,mode),base=bh-pad,top=base-Hk,ghost=!cb;d.fill(0);if(mode==4)pleat(k);
+  const tex=(ua,se)=>{let u=(ua/6.2832+.5)%1;if(u<0)u+=1;const ux=u*LWc,x0=ux|0,fx=ux-x0,x1=(x0+1)%LWc,vy=se*(H-1),y0=vy|0,fy=vy-y0,y1=Math.min(H-1,y0+1);
+    return((lab[y0*LWc+x0]*(1-fx)+lab[y0*LWc+x1]*fx)*(1-fy)+(lab[y1*LWc+x0]*(1-fx)+lab[y1*LWc+x1]*fx)*fy)/255};
+  const crease=(se,ang,ua)=>mode==0?6.2832*(se*6.5+.3)+ang*1.4+Math.sin(se*40)*.6:mode==1?ua*5+se*20:mode==3?ang*6+se*9:ang*8+se*6;
+  const ink=(ua,se)=>{let u=(ua/6.2832+.5)%1;if(u<0)u+=1;return occ[((se*(H-1))>>3)*ow+((u*LWc)>>3)]};
+  for(let y=Math.max(0,(top-bow)|0);y<base+bow+1&&y<bh;y++){const s=clamp((y-top)/Hk);canRow(s,k,mode,o,C.R,!ghost);const R=o.R,cxb=bw/2+o.cx,tw=o.tw,amp=o.amp;
+    for(let x=Math.max(0,Math.ceil(cxb-R));x<cxb+R&&x<bw;x++){const xn=(x+.5-cxb)/R;if(xn<=-1||xn>=1)continue;
+      const cz=Math.sqrt(1-xn*xn),se0=(y-bow*cz-top)/Hk,pf=mode==4&&se0>=0&&se0<=1?(se0*1024)|0:-1,se=pf<0?se0:PLs[pf],ang=Math.asin(xn),ua=ang+rot+(pf<0?tw:PLt[pf]),i=(y*bw+x)*4,edge=Math.min(1,(1-Math.abs(xn))*R);       // seen from slightly above, so each slice is an arc
+      if(ghost){const sb0=(y+bow*cz-top)/Hk,pb=mode==4&&sb0>=0&&sb0<=1?(sb0*1024)|0:-1,sb=pb<0?sb0:PLs[pb],ub=3.14159-ang+rot+(pb<0?tw:PLt[pb]),mf=se<0||se>1||!ink(ua,se)?0:tex(ua,se),mb=sb<0||sb>1||!ink(ub,sb)?0:tex(ub,sb)*.3,a=mf+(1-mf)*mb;if(a<.004)continue;const sn=clamp(Math.sin(crease(se,ang,ua))*5,-1,1);
+        const L=(.86+.14*Math.cos(ang+.3))*(1-amp*1.5*(.5+.5*sn)),w=mf*L/a,f=C.flat?1:w+(1-w)*.6;d[i]=cl[0]*f;d[i+1]=cl[1]*f;d[i+2]=cl[2]*f;d[i+3]=255*a*edge;continue}
+      if(se<0||se>1)continue;let c0,c1,c2;const ph=crease(se,ang,ua),sn=mode==3?clamp(Math.sin(ph)*5,-1,1):Math.sin(ph);
+      if(se<.07||se>.95){c0=214;c1=217;c2=222}else{const m=tex(ua,se);c0=cb[0]+(cl[0]-cb[0])*m;c1=cb[1]+(cl[1]-cb[1])*m;c2=cb[2]+(cl[2]-cb[2])*m}
+      const Lg=Math.min(1.08,(.74+.3*Math.cos(ang+.45))*(1-amp*(.5+.5*sn))),q=(ang+.6)/.13,cr=Math.max(0,Math.sin(ph+1.6)),sp=Math.min(1,.3*Math.exp(-q*q)+amp*.9*cr*cr*cr);
+      d[i]=c0*Lg+(255-c0*Lg)*sp;d[i+1]=c1*Lg+(255-c1*Lg)*sp;d[i+2]=c2*Lg+(255-c2*Lg)*sp;d[i+3]=255*edge}}
+  const g=C.g;g.putImageData(C.img,0,0);
+  if(!ghost){canRow(0,k,mode,o,C.R,true);const lx=bw/2+o.cx,ry=bow*o.R/C.R;                                      // the lid
+    g.fillStyle='#e6e8ec';g.strokeStyle='#b4b8bf';g.lineWidth=3;g.beginPath();g.ellipse(lx,top,o.R-1,ry,0,0,7);g.fill();g.stroke();
+    g.lineWidth=2;g.beginPath();g.ellipse(lx,top+1,o.R*.8,ry*.74,0,0,7);g.stroke();g.fillStyle='#b4b8bf';g.beginPath();g.ellipse(lx+o.R*.2,top+2,o.R*.2,ry*.3,0,0,7);g.fill();
+    ctx.fillStyle='rgba(0,0,0,.07)';ctx.beginPath();ctx.ellipse(X,Y+10,C.R*1.25,22,0,0,7);ctx.fill()}
+  if(mode==4){ctx.save();ctx.translate(X,Y-Hk/E/2);ctx.rotate(k*.025);ctx.drawImage(C.buf,-bw/E/2,(Hk/2-base)/E,bw/E,bh/E);ctx.restore()}   // a stomped can never goes down level
+  else ctx.drawImage(C.buf,X-bw/E/2,Y-base/E,bw/E,bh/E)}
+const tinK=tl=>1-Math.pow(1-clamp((tl-1.3)/.3),3);   // a hand crushing a can: it goes at once, fastest at the start, and stops dead. No spring back
+const tinS=tl=>1-Math.pow(1-Math.pow(clamp((tl-1.3)/.42),1.5),3);   // the same squeeze with a soft start, so it does not snap out of the hold
+function tinTile(n,d,C,mode,cl=[255,255,255],bgc=BLACK){tile({n,d,T:4.8,
+  draw(ctx,tl){bg(ctx,bgc);const k=tinS(tl)*(1-smooth(clamp((tl-3.5)/1.1))),a=smooth(clamp(tl/1.2));         // never leaves the frame: crushed about its own middle, then unfolds back to clean, and one turn starts the next loop
+    drawCan(ctx,C,S/2,S/2-16-(C.oy||0)+canTop(C,k,mode)/E/2,k,mode,(1-a)*-6.2832,null,cl)}})}
+function canTile(n,d,mode,dur,bgc,cb,cl,fz,C=BAND,base=760){tile({n,d,T:5.3,
+  init(){this.s=new Sim(600,5)},wrap(){this.s.st.fill(0);this.s.pops.length=0},
+  kf:tl=>Math.pow(smooth(clamp((tl-1.5)/dur)),1.35),
+  step(tl){const s=this.s,R=s.R,k=this.kf(tl);
+    if(k>.08&&tl<1.5+dur+.15)for(let n=7;n--;){const j=s.free(0);if(j<0)break;                                    // the fizz it squeezes out of the top
+      s.spawn(j,S/2+(R()-.5)*C.R*1.3,base-canTop(C,k,mode)-10,.5,1,(R()-.5)*9,-(3+R()*10));s.tr[j]=1.5+R()*R()*7;s.gr[j]=.3;s.life[j]=.3+R()*1.1}
+    s.step({t:this.time,ptr:this.ptr,fade:true,fadeY:240,buoy:.1})},
+  draw(ctx,tl){bg(ctx,bgc);const a=ease(clamp(tl/.95)),out=Math.pow(clamp((tl-4.55)/.5),2);                      // spins up into place, drops away crushed
+    drawCan(ctx,C,S/2,base+(1-a)*760+out*820,this.kf(tl),mode,(1-a)*-7.5,cb,cl);drawSim(ctx,this.s,fz,true)}})}
+tinTile('Wrapped · tin crush','No can, just the logo wrapped round where one would be. It turns once, is crushed in one quick squeeze, holds, then unfolds back to clean in place.',BAND,3,[255,255,255]);
+
+tile({n:'Fizz',d:'The logo lets go and rises, the bubbles pop away on the way up, then it refills from below.',T:7,
+  init(){const s=this.s=logoSim();for(let i=0;i<s.nb;i++)home(s,i)},
+  step(tl,X){const s=this.s;for(let i=0;i<s.nb;i++){const b=B[i];if(s.st[i]==2&&X(1.2+b.c*.5)){s.st[i]=1;s.age[i]=0;s.life[i]=.7+s.R()*1.5}if(X(3.3+b.d*.9)){s.pop(i);below(s,i)}}
+    s.step({t:this.time,ptr:this.ptr,fade:true,fadeY:460})},
+  draw(ctx){bg(ctx,RED);drawSim(ctx,this.s)}});
+
+// the logo is wrapped round the can you cannot see, so the squeeze reads as crushing a can, and the fizz comes straight out of that
+tile({n:'Wrapped → burst',d:'The logo rises in wrapped round a can you cannot see. One quick squeeze crushes it, and the crush itself bursts into bubbles that drift up and pop away.',T:4.9,
+  init(){this.s=new Sim(B.length+300,3);this.s.nb=B.length},wrap(){this.s.st.fill(0);this.s.pops.length=0},
+  pos(b,k){const C=BAND2,len=C.L*C.frac,ang=(b.u-.5)*len/C.R,s0=.5+b.v*len*AR/C.H,Hk=canTop(C,k,3)/E;canRow(clamp(s0),k,3,canO,C.R,false);            // where a bubble sits on the crushed can
+    return[S/2+(canO.cx+canO.R*Math.sin(ang))/E,S/2-16-Hk/2+s0*Hk+C.bow/E*Math.cos(ang)]},
+  step(tl,X){const s=this.s,R=s.R,k=tinK(tl),len=BAND2.L*BAND2.frac/E;
+    if(tl>=1.32&&tl<1.62)for(let n=6;n--;){const b=B[R()*B.length|0];if(Math.abs(b.u-.5)>.3)continue;const j=s.free(s.nb);if(j<0)break;const[x,y]=this.pos(b,k);
+      s.spawn(j,x,y,.4,1,(R()-.5)*4,(b.v<0?-1:1)*(1+R()*4)-1);s.tr[j]=1.5+R()*R()*5;s.gr[j]=.25;s.life[j]=.4+R()*1.4}
+    if(X(1.62))for(let i=0;i<s.nb;i++){const[x,y]=this.pos(B[i],1),dx=x-S/2,dy=y-S/2,d=Math.hypot(dx,dy)+1,v=2+R()*R()*10,r=B[i].r*len;
+      s.spawn(i,x,y,r*.5,1,dx/d*v,dy/d*v*.7-1);s.tr[i]=r*1.3;s.gr[i]=.25;s.life[i]=.5+R()*2.3}
+    if(tl>=1.3)s.step({t:this.time,ptr:this.ptr,fade:true,fadeY:300,buoy:.045})},
+  draw(ctx,tl){bg(ctx,RED);if(tl<1.62){const k=tinK(tl),a=ease(clamp(tl/.95));drawCan(ctx,BAND2,S/2,S/2-16+canTop(BAND2,k,3)/E/2+(1-a)*(760+VP),k,3,(1-a)*-7.5,null,[255,255,255])}
+    drawSim(ctx,this.s)}});
+
+const NW=80,PW=S*.8,PH=PW*AR,PB=S/2+PH/2+6,PT=S/2-PH/2;
+// pour where the left half of the logo has the most ink in a vertical band, so the falling stream shows through the letters
+const [PX,PY]=(()=>{const c=logoCanvas(400),a=c.getContext('2d').getImageData(0,0,400,c.height).data,col=new Float32Array(400);
+  for(let x=0;x<400;x++)for(let y=0;y<c.height;y++)if(a[(y*400+x)*4+3]>127)col[x]++;
+  let best=0,bx=100;for(let x=48;x<200;x++){let n=0;for(let k=-7;k<=7;k++)n+=col[x+k];if(n>best){best=n;bx=x}}let ty=0;while(ty<c.height&&a[(ty*400+bx)*4+3]<128)ty++;return[S/2+(bx/400-.5)*PW,PT+ty/400*PW]})();
+tile({n:'Pour',d:'Starts empty. A drink pours into the logo and only shows inside it: it lands, spreads, swells and fills the letters.',T:9.6,
+  init(){this.s=new Sim(2400,9);this.up=new Uint8Array(2400);this.d=new Float32Array(NW+1);this.v=new Float32Array(NW+1);this.w=new Float32Array(NW+1);this.sfn=x=>this.sf(x)},
+  wrap(){this.s.st.fill(0);this.s.pops.length=0;this.d.fill(0);this.v.fill(0)},
+  sf(x){const u=clamp(x/S)*NW,i=Math.min(NW-1,u|0);return PB-lerp(this.d[i],this.d[i+1],u-i)},
+  step(tl){const s=this.s,R=s.R,d=this.d,v=this.v,w=this.w,k=smooth(clamp((tl-.5)/.5))*smooth(clamp((5.3-tl)/.6)),drain=tl>=8.1;
+    // the liquid is a depth per column obeying a damped wave equation: what the stream adds mounds up under it, spreads both ways, reflects off the walls and settles
+    if(k>0){const tot=(PH+60)*(NW+1)/(4.25*60)*k,c=PX/S*NW;for(let i=0;i<=NW;i++){const q=(i-c)/2.5;d[i]+=tot*Math.exp(-q*q)/4.43}}
+    if(drain)for(let i=0;i<=NW;i++)d[i]*=.955;
+    if(this.ptr&&Math.abs(this.ptr[1]-this.sf(this.ptr[0]))<60){const c=clamp(this.ptr[0]/S)*NW;for(let i=0;i<=NW;i++){const q=(i-c)/3;v[i]-=.6*Math.exp(-q*q)}}
+    const damp=tl<5.6?.996:.985;
+    for(let i=0;i<=NW;i++)w[i]=(v[i]+((d[i-1]??d[i])+(d[i+1]??d[i])-2*d[i])*.2)*damp;
+    for(let i=0;i<=NW;i++){v[i]=w[i]+((w[i-1]??w[i])+(w[i+1]??w[i])-2*w[i])*.2;d[i]+=v[i];if(d[i]<0){d[i]=0;v[i]=0}}   // viscosity keeps the surface smooth
+    if(k>.1)for(let n=6;n--;){const j=s.free(0);if(j<0)break;const x=PX+(R()-.5)*44;                                    // the stream drags a plume of bubbles under
+      s.spawn(j,x,this.sf(x)+4+R()*30,.5,1,(R()-.5)*3,3+R()*6);s.tr[j]=1.5+R()*R()*8;s.gr[j]=.3;s.life[j]=.4+R()*2}
+    if(!drain)for(let n=3;n--;){const b=B[R()*B.length|0],x=S/2+(b.u-.5)*PW,y=S/2+b.v*PH;if(y<this.sf(x)+6)continue;const j=s.free(0);if(j<0)break;
+      s.spawn(j,x,y,.3,1);s.tr[j]=1.2+Math.pow(R(),3)*6;s.gr[j]=.12;s.life[j]=.5+R()*2.5}
+    s.step({t:this.time,ptr:this.ptr,surf:-1e4,sfn:this.sfn,popk:drain?5:1,buoy:.12})},
+  draw(ctx,tl){const s=this.s,{x,y,r,st,N}=s,up=this.up,glass=P.style=='glass',sp=SPR[WHITE]||(SPR[WHITE]=sprite(WHITE));
+    bg(ctx,WHITE);
+    ctx.save();ctx.translate(S/2-PW/2,S/2-PH/2);ctx.scale(PW/LW,PW/LW);ctx.clip(path);ctx.setTransform(E,0,0,E,0,VP*E);      // everything below shows only inside the logo
+    ctx.fillStyle=RED;ctx.beginPath();let qx=0,qy=this.sf(0);ctx.moveTo(-9,qy);
+    for(let i=1;i<=NW;i++){const X=i*S/NW,Y=this.sf(X);ctx.quadraticCurveTo(qx,qy,(qx+X)/2,(qy+Y)/2);qx=X;qy=Y}
+    ctx.lineTo(S+9,qy);ctx.lineTo(S+9,S+9);ctx.lineTo(-9,S+9);ctx.fill();
+    ctx.fillStyle=WHITE;ctx.beginPath();
+    for(let i=0;i<N;i++)if(st[i]){up[i]=y[i]-r[i]<this.sf(x[i])?1:0;if(!glass||r[i]<3||up[i]){ctx.moveTo(x[i]+r[i],y[i]);ctx.arc(x[i],y[i],r[i],0,6.2832)}}
+    ctx.fill();
+    if(glass)for(let i=0;i<N;i++)if(st[i]&&r[i]>=3&&!up[i]){const q=r[i]*2.1;ctx.drawImage(sp,x[i]-q/2,y[i]-q/2,q,q)}
+    ctx.restore()}});
+
+
+/* ---------- one frame, one loop at a time ---------- */
+const cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),dots=document.querySelector('.dots');
+cv.width=S*E;cv.height=(S+2*VP)*E;ctx.setTransform(E,0,0,E,0,VP*E);
+function start(o){o.time=0;o.prev=-1;o.k=null;o.init&&o.init()}
+function tick(o){o.time+=1/60;const tl=o.T?o.time%o.T:o.time;let w=false;if(tl<o.prev){o.prev=-1;o.wrap&&o.wrap();w=true}o.tl=tl;const p=o.prev;o.step&&o.step(tl,a=>p<a&&tl>=a);o.prev=tl;return w}
+let cur=-1,vis=true,acc=0,last=performance.now();
+tiles.forEach((o,i)=>{o.ctx=ctx;const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-label',o.n);b.onclick=()=>go(i);dots.append(b)});
+function go(i){cur=i;const o=tiles[i];start(o);tick(o);o.draw(ctx,o.tl);acc=0;[...dots.children].forEach((b,j)=>{b.classList.toggle('on',j==i);b.setAttribute('aria-selected',j==i)})}
+cv.onpointermove=e=>{const r=cv.getBoundingClientRect();tiles[cur].ptr=[(e.clientX-r.left)*S/r.width,(e.clientY-r.top)*(S+2*VP)/r.height-VP]};cv.onpointerleave=()=>tiles[cur].ptr=null;
+new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting)).observe(cv);
+go(0);
+(function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(vis&&!document.hidden){acc+=dt;let n=0,o=tiles[cur];
+    while(acc>=1/60&&n++<3){acc-=1/60;if(tick(o)){go((cur+1)%tiles.length);o=tiles[cur];break}}   // each loop plays once, then the next one takes over
+    if(acc>.1)acc=0;o.draw(ctx,o.tl)}
+  requestAnimationFrame(loop)})(last);
+window.cc={go,tiles,get cur(){return cur}};
+</script></body></html>
