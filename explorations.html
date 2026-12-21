@@ -125,9 +125,13 @@
   // checkerboard is not available: of the fifteen only six read light -
   // the glass, the 2005 desktop, the chrome blobs, the painting, the
   // gradient and the dance piece - so the rule kept is the one that
-  // matters, no row and no column all dark. The six sit at tiles 1, 3, 6, 8,
+  // matters, no row and no column all dark. The six sit at tiles 1, 4, 6, 8,
   // 11 and 13 counting from the top left, which gives every row at least one
   // and every column at least one.
+  //
+  // Coca-Cola is second because it wanted to be, which put four dark tiles
+  // down the second column; DAY and the gradient swapped places in the row
+  // below to put a light one back in it.
   //
   // Measured rather than guessed, mean luma 0-255 over a full loop: glass
   // 219, the 2005 desktop 172, the chrome blobs 159, the painting 107, bands
@@ -199,7 +203,7 @@
     // 8.6s, 1080x1350. Shot off the real build a step at a time by
     // 02 Apps/A Corner of 2005/Demo Reel/minis/corner-mini.mjs - re-run that
     // and copy the .mp4 here rather than editing the clip.
-    13: { src: 'v4-media/explorations/corner-2005.mp4', caption: 'fig.13' },
+    12: { src: 'v4-media/explorations/corner-2005.mp4', caption: 'fig.12' },
 
     // Coca-Cola: crush, fill, bubbles. Five loops kept together as one figure,
     // drawn live on canvas rather than played from video, so it is sharp at any
@@ -207,7 +211,7 @@
     // foot of the frame say which is playing and switch between them. Built by
     // 07 In progress/Coca-Cola crush/build-site.py - re-run that rather than
     // editing the page. Needs the server, like fig.3.
-    9: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.9' },
+    14: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.14' },
 
     // Dance tracking. Seven figures kept together as one, the way Coca-Cola is:
     // a dancer's silhouette is read off stock footage in the browser, frame by
@@ -228,7 +232,7 @@
     // whole pass and hands over; the dots at the foot switch between them.
     // Built by 07 In progress/Studio site workshop/animations/build-site-day.py
     // - re-run that rather than editing the page. Needs the server, like fig.3.
-    11: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.11' },
+    9: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.9' },
 
     // Bands: type that pushes back. Six figures kept together as one, the way
     // Coca-Cola, the dance piece and DAY are. Every line of a short phrase
@@ -239,7 +243,7 @@
     // eight seconds and hands over; the dots switch between them. Built by
     // viewfinder-type/build-site.py from the tool (warp.html) - re-run that
     // rather than editing the page. Needs the server, like fig.3.
-    12: { frame: 'v4-media/explorations/bands/index.html', caption: 'fig.12' },
+    11: { frame: 'v4-media/explorations/bands/index.html', caption: 'fig.11' },
 
     // Two magazine covers that move, kept together as one figure the way
     // Coca-Cola, the dance piece and DAY are. Late Train: a subway car at night
@@ -251,7 +255,7 @@
     // between them. Made 4:5 for this tile (the covers themselves are taller).
     // Built by 07 In progress/New Yorker cover/build-site.py - re-run that
     // rather than editing the pages. Needs the server, like fig.3.
-    14: { frame: 'v4-media/explorations/covers/index.html', caption: 'fig.14' },
+    13: { frame: 'v4-media/explorations/covers/index.html', caption: 'fig.13' },
 
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
     // Its file is still at v4-media/explorations/fig10.mp4.
