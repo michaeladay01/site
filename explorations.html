@@ -77,11 +77,6 @@
      the same way the clip is - object-fit:cover above, cover here. */
   .fig video{background-size:cover;background-position:center;background-repeat:no-repeat}
   .fig iframe{display:block;width:100%;height:100%;border:0}
-  figcaption{display:flex;align-items:baseline;justify-content:space-between;
-    gap:16px;margin-top:13px}
-  .nm{font-size:15px;font-weight:600;letter-spacing:-.01em}
-  .no{font-size:11.5px;color:var(--mute)}
-  .empty .nm{font-weight:400;color:var(--mute)}
   .empty .fig{background:none;border:1px solid var(--line)}
 
   footer{margin:18vh 0 40px;padding-top:22px;border-top:1px solid var(--line)}
@@ -120,7 +115,7 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 16;
+  const COUNT = 14;
 
   // Anything listed here fills its box; the rest stay empty.
   // Numbered by position, and placed so dark and light grounds alternate
@@ -136,41 +131,35 @@
     // and comes straight back. 99 frames now, 3.96s.
     1: { src: 'v4-media/explorations/fig1.mp4', caption: 'fig.1' },
 
-    // 10.6s loop rendered from the haze tool at a fixed 25fps timestep, then
-    // inlined like fig.1 so the page still works opened straight from disk —
-    // a file:// page cannot load a local iframe. Starts and ends on clean
-    // type, so it loops seamlessly.
-    // The ground is recoloured to lime (#D6F25C) from the grey render: each
-    // pixel is mixed between ink and ground by its brightness, so the haze
-    // keeps its shape.
-    2: { src: 'v4-media/explorations/fig2.mp4?v=lime', caption: 'fig.2' },
+    // UNDO, the lime haze piece (v4-media/explorations/fig2.mp4), sat here
+    // and is out for now. Its file is still there.
 
     // Real-time WebGL, not a render: SDF silhouette + iridescent material
     // with a dual-filter blur pyramid. 11.4s loop — 2s sweep in, 6.5s held
     // flat on one colour, 2s bloom away, 0.9s empty. Needs the server; an
     // iframe won't load from file://.
-    4: { frame: 'v4-media/explorations/iridescent-glass/index.html?tile=1',
-         caption: 'fig.4' },
+    3: { frame: 'v4-media/explorations/iridescent-glass/index.html?tile=1',
+         caption: 'fig.3' },
 
     // Dropped in from the desktop. Served from media/ rather than inlined —
     // together they are 26MB, which would bloat this file; they need the
     // server, they won't load from file://.
-    3: { src: 'v4-media/explorations/fig4.mp4',            caption: 'fig.3' },
-    5: { src: 'v4-media/explorations/fig5.mp4',            caption: 'fig.5' },
-    7: { src: 'v4-media/explorations/fig6.mp4',  caption: 'fig.7' },
-    8: { src: 'v4-media/explorations/fig7.mp4',  caption: 'fig.8' },
+    2: { src: 'v4-media/explorations/fig4.mp4',            caption: 'fig.2' },
+    4: { src: 'v4-media/explorations/fig5.mp4',            caption: 'fig.4' },
+    6: { src: 'v4-media/explorations/fig6.mp4',  caption: 'fig.6' },
+    7: { src: 'v4-media/explorations/fig7.mp4',  caption: 'fig.7' },
 
     // The cube (v4-media/explorations/fig8.mp4) sat here and is out for now.
 
     // Michaela's own take, recorded live out of 03 Tools/repel with the
     // tool's Record button (canvas stream, so the panel is not in shot).
     // 15.4s. Opens and closes with the type at rest.
-    6: { src: 'v4-media/explorations/fig9.mp4',  caption: 'fig.6' },
+    5: { src: 'v4-media/explorations/fig9.mp4',  caption: 'fig.5' },
 
     // Stickers. Exported frame by frame out of 03 Tools/stickers at a fixed
     // 30fps timestep, 1440x1800 so a 2x display is not upscaling it. One full
     // cycle, 7.4s: every sticker peels on, holds and rolls off, so it loops.
-    9: { src: 'v4-media/explorations/stickers.mp4', caption: 'fig.9' },
+    8: { src: 'v4-media/explorations/stickers.mp4', caption: 'fig.8' },
 
     // Movement tracking (p5 + ml5 bodyPose, v4-media/explorations/tracking.mp4)
     // was fig.10 on its own. It now plays as the second figure inside the
@@ -179,28 +168,24 @@
     // Two off the desktop, both 1070x1308 - near enough the tile's own 4:5
     // that cover barely crops them. Re-encoded rather than dropped in as
     // recorded: 15.9MB to 2.8MB and 4.3MB to 562KB, at SSIM .995 and .999.
-    10: { src: 'v4-media/explorations/gradient.mp4',    caption: 'fig.10' },
+    9: { src: 'v4-media/explorations/gradient.mp4',    caption: 'fig.9' },
 
     // Liquid type (v4-media/explorations/liquid-type.mp4) was fig.11 on its
     // own. It now plays as the second figure inside the DAY piece - both spell
     // DAY a letter at a time - so it is not also a tile; the figures after it
     // moved up one.
 
-    // A Corner of 2005, as one short loop instead of the whole desktop: the
-    // bare desktop, Start, LimeWire, one search and one download, then a
-    // straight cut to "Me at the zoo" on YouTube and a straight cut back.
-    // 8.6s, 1080x1350. Shot off the real build a step at a time by
-    // 02 Apps/A Corner of 2005/Demo Reel/minis/corner-mini.mjs - re-run that
-    // and copy the .mp4 here rather than editing the clip.
-    11: { src: 'v4-media/explorations/corner-2005.mp4', caption: 'fig.11' },
+    // A Corner of 2005 (v4-media/explorations/corner-2005.mp4) sat here and
+    // is out for now. Its file is still there, and
+    // 02 Apps/A Corner of 2005/Demo Reel/minis/corner-mini.mjs still builds it.
 
     // Coca-Cola: crush, fill, bubbles. Five loops kept together as one figure,
     // drawn live on canvas rather than played from video, so it is sharp at any
     // size. Each loop plays once and hands over to the next; the dots at the
     // foot of the frame say which is playing and switch between them. Built by
     // 07 In progress/Coca-Cola crush/build-site.py - re-run that rather than
-    // editing the page. Needs the server, like fig.4.
-    12: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.12' },
+    // editing the page. Needs the server, like fig.3.
+    10: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.10' },
 
     // Dance tracking. Seven figures kept together as one, the way Coca-Cola is:
     // a dancer's silhouette is read off stock footage in the browser, frame by
@@ -208,9 +193,9 @@
     // trace, numerals, echoes, dots, streaming lines - plus fig.10's recording
     // as the second. Each plays for eight seconds and hands over; the dots
     // switch between them. Built by 07 In progress/Dance shapes/build-site.py -
-    // re-run that rather than editing the page. Needs the server, like fig.4.
+    // re-run that rather than editing the page. Needs the server, like fig.3.
     // Footage: Pexels (Andres Daza, RDNE Stock project, Israel Torres), Mixkit.
-    13: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.13' },
+    11: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.11' },
 
     // DAY twice over, kept together as one figure the way Coca-Cola and the
     // dance piece are. First the built letters: each is made from a few plain
@@ -220,8 +205,8 @@
     // Then the liquid type, the 8.3s render that was fig.11. Each plays one
     // whole pass and hands over; the dots at the foot switch between them.
     // Built by 07 In progress/Studio site workshop/animations/build-site-day.py
-    // - re-run that rather than editing the page. Needs the server, like fig.4.
-    14: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.14' },
+    // - re-run that rather than editing the page. Needs the server, like fig.3.
+    12: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.12' },
 
     // Bands: type that pushes back. Six figures kept together as one, the way
     // Coca-Cola, the dance piece and DAY are. Every line of a short phrase
@@ -231,8 +216,8 @@
     // where each letter has its own cell. Drawn live on canvas. Each plays for
     // eight seconds and hands over; the dots switch between them. Built by
     // viewfinder-type/build-site.py from the tool (warp.html) - re-run that
-    // rather than editing the page. Needs the server, like fig.4.
-    15: { frame: 'v4-media/explorations/bands/index.html', caption: 'fig.15' },
+    // rather than editing the page. Needs the server, like fig.3.
+    13: { frame: 'v4-media/explorations/bands/index.html', caption: 'fig.13' },
 
     // Two magazine covers that move, kept together as one figure the way
     // Coca-Cola, the dance piece and DAY are. Late Train: a subway car at night
@@ -243,8 +228,8 @@
     // plays its entrance and one 16s loop, then hands over, and the dots switch
     // between them. Made 4:5 for this tile (the covers themselves are taller).
     // Built by 07 In progress/New Yorker cover/build-site.py - re-run that
-    // rather than editing the pages. Needs the server, like fig.4.
-    16: { frame: 'v4-media/explorations/covers/index.html', caption: 'fig.16' },
+    // rather than editing the pages. Needs the server, like fig.3.
+    14: { frame: 'v4-media/explorations/covers/index.html', caption: 'fig.14' },
 
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
     // Its file is still at v4-media/explorations/fig10.mp4.
@@ -269,16 +254,12 @@
         ? `<iframe src="${f.frame}" title="${f.caption}" loading="eager"></iframe>`
         : `<video src="${f.src}" poster="${poster(f.src)}" autoplay loop muted playsinline
              style="background-image:url('${poster(f.src)}')"></video>`;
-    // "fig.1 — EVIDENCE" sets the title left and the number right, the way a
-    // project name and its year sit on the index. Untitled ones just read fig.n.
-    const [num, title] = (f ? f.caption : 'fig.' + n).split(' — ');
+    // No caption under the tile: the work is the label. caption is kept as
+    // data because the iframes still need a title, and because the comments
+    // above refer to the figures by number.
     return `
     <figure${f ? '' : ' class="empty"'}>
       <div class="fig" id="fig-${n}">${body}</div>
-      <figcaption>
-        <span class="nm">${title || num}</span>
-        <span class="no">${title ? num : ''}</span>
-      </figcaption>
     </figure>`;
   }).join('');
 </script>
