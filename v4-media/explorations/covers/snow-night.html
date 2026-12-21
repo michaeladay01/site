@@ -12,12 +12,14 @@
   .tile, .tile body{background:#141d3c;display:block}
   .tile canvas{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;aspect-ratio:auto;box-shadow:none;cursor:default}
   .tile a.nav{display:none}
+  .tile.bw, .tile.bw body{background:#1c1c1c}
 </style>
 </head>
 <body>
 <a class="nav" href="subway.html">Late Train →</a>
 <canvas id="c" width="1800" height="2456" title="Click to replay"></canvas>
-<script>window.__TILE = 1;</script>
+<script>window.__TILE = 1; window.__BW = 1;   // grey tones, lights left warm: drop __BW for full colour
+</script>
 <script>
 (() => {
 'use strict';
@@ -26,6 +28,26 @@ const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const TILE = !!window.__TILE || new URLSearchParams(location.search).has('tile'), CUT = TILE ? 103 : 0;
 const W = 900, H = 1228, LOOP = 16, TAU = Math.PI * 2, STRAP = 0, GROUND = 1128;
 if (TILE) { document.documentElement.classList.add('tile'); const k = Math.min(2, Math.max(.7, innerWidth * (devicePixelRatio || 1) / W)); cv.width = Math.round(W * k); cv.height = Math.round((H - CUT) * k); cv.removeAttribute('title'); }
+// Grey tones with the lights left warm (on the site, or with ?bw): every colour set on the canvas is turned to its grey, except the ones that are light.
+const BW = !!window.__BW || new URLSearchParams(location.search).has('bw');
+if (BW) {
+  const LIGHT = new Set(['#ffd27c', '#ffc38c', '#ffdf9c', '#ffcf7a', '#f7ecc6', '#eadba8', '#ffe7a6', '#ffdc96', '#ffe6a0', '#fff3c4', '#fff6d0', '#ffe28a', '#ff8a2a', '#fff3b0', '#fff1b8']), memo = new Map();
+  const grey = v => {
+    if (typeof v !== 'string') return v; let o = memo.get(v); if (o) return o; o = v;
+    if (!LIGHT.has(v.toLowerCase())) {
+      let m, r, g, b, a = 1;
+      if ((m = /^#([0-9a-f]{3})$/i.exec(v))) [r, g, b] = [...m[1]].map(c => parseInt(c + c, 16));
+      else if ((m = /^#([0-9a-f]{6})$/i.exec(v))) { const n = parseInt(m[1], 16); r = n >> 16; g = n >> 8 & 255; b = n & 255; }
+      else if ((m = /^rgba?\(([^)]+)\)$/.exec(v))) { const q = m[1].split(',').map(Number); [r, g, b] = q; if (q.length > 3) a = q[3]; }
+      const glow = /^rgba/.test(v) && r >= 250 && g >= 190 && g - b >= 25;      // the warm glows
+      if (r !== undefined && !glow) { const y = Math.round(.299 * r + .587 * g + .114 * b); o = `rgba(${y},${y},${y},${a})`; }
+    }
+    memo.set(v, o); return o;
+  };
+  for (const k of ['fillStyle', 'strokeStyle']) { const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, k); Object.defineProperty(ctx, k, { get() { return d.get.call(this); }, set(v) { d.set.call(this, grey(v)); } }); }
+  for (const k of ['createLinearGradient', 'createRadialGradient']) { const f = ctx[k].bind(ctx); ctx[k] = (...a) => { const gr = f(...a), add = gr.addColorStop.bind(gr); gr.addColorStop = (p, c) => add(p, grey(c)); return gr; }; }
+  document.documentElement.classList.add('bw');
+}
 ctx.scale(cv.width / W, cv.width / W);
 
 /* ───────── helpers */
