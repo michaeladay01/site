@@ -120,7 +120,7 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 15;
+  const COUNT = 16;
 
   // Anything listed here fills its box; the rest stay empty.
   // Numbered by position, and placed so dark and light grounds alternate
@@ -233,6 +233,18 @@
     // viewfinder-type/build-site.py from the tool (warp.html) - re-run that
     // rather than editing the page. Needs the server, like fig.4.
     15: { frame: 'v4-media/explorations/bands/index.html', caption: 'fig.15' },
+
+    // Two magazine covers that move, kept together as one figure the way
+    // Coca-Cola, the dance piece and DAY are. Late Train: a subway car at night
+    // - a reader, a man nodding off beside his Christmas tree, a kid at the
+    // window - with the city sliding by outside. Snow Night: three brownstones
+    // in the snow, something different going on in every window. Drawn live on
+    // canvas, every shape redrawn six times a second like cel animation; each
+    // plays its entrance and one 16s loop, then hands over, and the dots switch
+    // between them. Made 4:5 for this tile (the covers themselves are taller).
+    // Built by 07 In progress/New Yorker cover/build-site.py - re-run that
+    // rather than editing the pages. Needs the server, like fig.4.
+    16: { frame: 'v4-media/explorations/covers/index.html', caption: 'fig.16' },
 
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
     // Its file is still at v4-media/explorations/fig10.mp4.
