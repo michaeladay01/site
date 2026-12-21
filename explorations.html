@@ -118,7 +118,7 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 15;
+  const COUNT = 14;
 
   // Anything listed here fills its box; the rest stay empty.
   // Numbered by position, and placed so dark and light grounds alternate
@@ -178,7 +178,11 @@
     // that cover barely crops them. Re-encoded rather than dropped in as
     // recorded: 15.9MB to 2.8MB and 4.3MB to 562KB, at SSIM .995 and .999.
     10: { src: 'v4-media/explorations/gradient.mp4',    caption: 'fig.10' },
-    11: { src: 'v4-media/explorations/liquid-type.mp4', caption: 'fig.11' },
+
+    // Liquid type (v4-media/explorations/liquid-type.mp4) was fig.11 on its
+    // own. It now plays as the second figure inside the DAY piece - both spell
+    // DAY a letter at a time - so it is not also a tile; the figures after it
+    // moved up one.
 
     // A Corner of 2005, as one short loop instead of the whole desktop: the
     // bare desktop, Start, LimeWire, one search and one download, then a
@@ -186,7 +190,7 @@
     // 8.6s, 1080x1350. Shot off the real build a step at a time by
     // 02 Apps/A Corner of 2005/Demo Reel/minis/corner-mini.mjs - re-run that
     // and copy the .mp4 here rather than editing the clip.
-    12: { src: 'v4-media/explorations/corner-2005.mp4', caption: 'fig.12' },
+    11: { src: 'v4-media/explorations/corner-2005.mp4', caption: 'fig.11' },
 
     // Coca-Cola: crush, fill, bubbles. Five loops kept together as one figure,
     // drawn live on canvas rather than played from video, so it is sharp at any
@@ -194,7 +198,7 @@
     // foot of the frame say which is playing and switch between them. Built by
     // 07 In progress/Coca-Cola crush/build-site.py - re-run that rather than
     // editing the page. Needs the server, like fig.4.
-    13: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.13' },
+    12: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.12' },
 
     // Dance tracking. Seven figures kept together as one, the way Coca-Cola is:
     // a dancer's silhouette is read off stock footage in the browser, frame by
@@ -204,15 +208,18 @@
     // switch between them. Built by 07 In progress/Dance shapes/build-site.py -
     // re-run that rather than editing the page. Needs the server, like fig.4.
     // Footage: Pexels (Andres Daza, RDNE Stock project, Israel Torres), Mixkit.
-    14: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.14' },
+    13: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.13' },
 
-    // DAY, one letter at a time. Each letter is built from a few plain shapes
-    // in a square - a circle through the D, an eye in the A, a funnel for the
-    // Y - and is one solid that reads as the next letter from the side, so a
-    // quarter turn spells the word. Drawn live on canvas, 9s loop. Built by
-    // 07 In progress/Studio site workshop/animations/build-site-day.py -
-    // re-run that rather than editing the page. Needs the server, like fig.4.
-    15: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.15' },
+    // DAY twice over, kept together as one figure the way Coca-Cola and the
+    // dance piece are. First the built letters: each is made from a few plain
+    // shapes in a square - a circle through the D, an eye in the A, a funnel
+    // for the Y - and is one solid that reads as the next letter from the
+    // side, so a quarter turn spells the word. Drawn live on canvas, 9s loop.
+    // Then the liquid type, the 8.3s render that was fig.11. Each plays one
+    // whole pass and hands over; the dots at the foot switch between them.
+    // Built by 07 In progress/Studio site workshop/animations/build-site-day.py
+    // - re-run that rather than editing the page. Needs the server, like fig.4.
+    14: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.14' },
 
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
     // Its file is still at v4-media/explorations/fig10.mp4.
