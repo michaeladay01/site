@@ -115,12 +115,30 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 14;
+  const COUNT = 15;
 
   // Anything listed here fills its box; the rest stay empty.
-  // Numbered by position, and placed so dark and light grounds alternate
-  // across the four-column grid, checkerboard fashion (D L D L / L D L D / D):
-  // no row or column is all dark. Keep that when adding one.
+  // Numbered by position: the highest number leads the grid and fig.1 closes
+  // it, so the newest work is still at the top.
+  //
+  // Placed by ground, dark against light, on the four-column grid. A true
+  // checkerboard is not available: of the fifteen only six read light -
+  // the glass, the 2005 desktop, the chrome blobs, the painting, the
+  // gradient and the dance piece - so the rule kept is the one that
+  // matters, no row and no column all dark. The six sit at tiles 1, 3, 6, 8,
+  // 11 and 13 counting from the top left, which gives every row at least one
+  // and every column at least one.
+  //
+  // Measured rather than guessed, mean luma 0-255 over a full loop: glass
+  // 219, the 2005 desktop 172, the chrome blobs 159, the painting 107, bands
+  // 104, stickers 87, dance 79, gradient 73, studio 65, DAY 45, Clair-obscur
+  // 36, EVIDENCE 21, repel 10, Coca-Cola and the covers darker still. Two of
+  // those were overruled by eye: stickers at 87 is white on a black ground
+  // and reads dark, and the gradient at 73 is saturated pink and reads
+  // light. The pieces that cycle - bands, DAY, dance, Coca-Cola, the covers -
+  // change ground as they run, so they are placed on the ground they rest on.
+  //
+  // Keep a light tile in every row and column when adding one.
   const FIGS = {
     // Inlined so the page works opened straight from disk as well as over a
     // server — a file:// page can't fetch media/ alongside it.
@@ -145,21 +163,21 @@
     // together they are 26MB, which would bloat this file; they need the
     // server, they won't load from file://.
     2: { src: 'v4-media/explorations/fig4.mp4',            caption: 'fig.2' },
-    4: { src: 'v4-media/explorations/fig5.mp4',            caption: 'fig.4' },
-    6: { src: 'v4-media/explorations/fig6.mp4',  caption: 'fig.6' },
-    7: { src: 'v4-media/explorations/fig7.mp4',  caption: 'fig.7' },
+    5: { src: 'v4-media/explorations/fig5.mp4',            caption: 'fig.5' },
+    8: { src: 'v4-media/explorations/fig6.mp4',  caption: 'fig.8' },
+    6: { src: 'v4-media/explorations/fig7.mp4',  caption: 'fig.6' },
 
     // The cube (v4-media/explorations/fig8.mp4) sat here and is out for now.
 
     // Michaela's own take, recorded live out of 03 Tools/repel with the
     // tool's Record button (canvas stream, so the panel is not in shot).
     // 15.4s. Opens and closes with the type at rest.
-    5: { src: 'v4-media/explorations/fig9.mp4',  caption: 'fig.5' },
+    4: { src: 'v4-media/explorations/fig9.mp4',  caption: 'fig.4' },
 
     // Stickers. Exported frame by frame out of 03 Tools/stickers at a fixed
     // 30fps timestep, 1440x1800 so a 2x display is not upscaling it. One full
     // cycle, 7.4s: every sticker peels on, holds and rolls off, so it loops.
-    8: { src: 'v4-media/explorations/stickers.mp4', caption: 'fig.8' },
+    7: { src: 'v4-media/explorations/stickers.mp4', caption: 'fig.7' },
 
     // Movement tracking (p5 + ml5 bodyPose, v4-media/explorations/tracking.mp4)
     // was fig.10 on its own. It now plays as the second figure inside the
@@ -168,16 +186,20 @@
     // Two off the desktop, both 1070x1308 - near enough the tile's own 4:5
     // that cover barely crops them. Re-encoded rather than dropped in as
     // recorded: 15.9MB to 2.8MB and 4.3MB to 562KB, at SSIM .995 and .999.
-    9: { src: 'v4-media/explorations/gradient.mp4',    caption: 'fig.9' },
+    10: { src: 'v4-media/explorations/gradient.mp4',    caption: 'fig.10' },
 
     // Liquid type (v4-media/explorations/liquid-type.mp4) was fig.11 on its
     // own. It now plays as the second figure inside the DAY piece - both spell
     // DAY a letter at a time - so it is not also a tile; the figures after it
     // moved up one.
 
-    // A Corner of 2005 (v4-media/explorations/corner-2005.mp4) sat here and
-    // is out for now. Its file is still there, and
-    // 02 Apps/A Corner of 2005/Demo Reel/minis/corner-mini.mjs still builds it.
+    // A Corner of 2005, as one short loop instead of the whole desktop: the
+    // bare desktop, Start, LimeWire, one search and one download, then a
+    // straight cut to "Me at the zoo" on YouTube and a straight cut back.
+    // 8.6s, 1080x1350. Shot off the real build a step at a time by
+    // 02 Apps/A Corner of 2005/Demo Reel/minis/corner-mini.mjs - re-run that
+    // and copy the .mp4 here rather than editing the clip.
+    13: { src: 'v4-media/explorations/corner-2005.mp4', caption: 'fig.13' },
 
     // Coca-Cola: crush, fill, bubbles. Five loops kept together as one figure,
     // drawn live on canvas rather than played from video, so it is sharp at any
@@ -185,7 +207,7 @@
     // foot of the frame say which is playing and switch between them. Built by
     // 07 In progress/Coca-Cola crush/build-site.py - re-run that rather than
     // editing the page. Needs the server, like fig.3.
-    10: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.10' },
+    9: { frame: 'v4-media/explorations/coca-cola/index.html', caption: 'fig.9' },
 
     // Dance tracking. Seven figures kept together as one, the way Coca-Cola is:
     // a dancer's silhouette is read off stock footage in the browser, frame by
@@ -195,7 +217,7 @@
     // switch between them. Built by 07 In progress/Dance shapes/build-site.py -
     // re-run that rather than editing the page. Needs the server, like fig.3.
     // Footage: Pexels (Andres Daza, RDNE Stock project, Israel Torres), Mixkit.
-    11: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.11' },
+    15: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.15' },
 
     // DAY twice over, kept together as one figure the way Coca-Cola and the
     // dance piece are. First the built letters: each is made from a few plain
@@ -206,7 +228,7 @@
     // whole pass and hands over; the dots at the foot switch between them.
     // Built by 07 In progress/Studio site workshop/animations/build-site-day.py
     // - re-run that rather than editing the page. Needs the server, like fig.3.
-    12: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.12' },
+    11: { frame: 'v4-media/explorations/day-letters/index.html', caption: 'fig.11' },
 
     // Bands: type that pushes back. Six figures kept together as one, the way
     // Coca-Cola, the dance piece and DAY are. Every line of a short phrase
@@ -217,7 +239,7 @@
     // eight seconds and hands over; the dots switch between them. Built by
     // viewfinder-type/build-site.py from the tool (warp.html) - re-run that
     // rather than editing the page. Needs the server, like fig.3.
-    13: { frame: 'v4-media/explorations/bands/index.html', caption: 'fig.13' },
+    12: { frame: 'v4-media/explorations/bands/index.html', caption: 'fig.12' },
 
     // Two magazine covers that move, kept together as one figure the way
     // Coca-Cola, the dance piece and DAY are. Late Train: a subway car at night
