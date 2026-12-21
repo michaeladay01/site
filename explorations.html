@@ -118,7 +118,7 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 12;
+  const COUNT = 13;
 
   // Anything listed here fills its box; the rest stay empty.
   // Numbered by position, and placed so dark and light grounds alternate
@@ -170,20 +170,33 @@
     // cycle, 7.4s: every sticker peels on, holds and rolls off, so it loops.
     9: { src: 'v4-media/explorations/stickers.mp4', caption: 'fig.9' },
 
-    // Movement tracking. p5 + ml5 bodyPose (MoveNet), recorded live out of a
-    // portrait cut of LLL_MovementTracking_Yoga - the pose is read per frame,
-    // so it cannot be stepped deterministically the way the stickers were.
-    // Half and half: the body written as type over the body it was read from,
-    // the clip cropped to fill rather than letterboxed and graded to black
-    // and white. The crop follows the tracked joints, so the figure stays in
-    // frame instead of being sliced by a fixed centre. 14s, 1440x1800.
-    10: { src: 'v4-media/explorations/tracking.mp4', caption: 'fig.10' },
+    // Movement tracking (p5 + ml5 bodyPose, v4-media/explorations/tracking.mp4)
+    // was fig.10 on its own. It now plays as the second figure inside the
+    // dance piece, so it is not also a tile; the figures after it moved up one.
 
     // Two off the desktop, both 1070x1308 - near enough the tile's own 4:5
     // that cover barely crops them. Re-encoded rather than dropped in as
     // recorded: 15.9MB to 2.8MB and 4.3MB to 562KB, at SSIM .995 and .999.
-    11: { src: 'v4-media/explorations/gradient.mp4',    caption: 'fig.11' },
-    12: { src: 'v4-media/explorations/liquid-type.mp4', caption: 'fig.12' },
+    10: { src: 'v4-media/explorations/gradient.mp4',    caption: 'fig.10' },
+    11: { src: 'v4-media/explorations/liquid-type.mp4', caption: 'fig.11' },
+
+    // A Corner of 2005, as one short loop instead of the whole desktop: the
+    // bare desktop, Start, LimeWire, one search and one download, then a
+    // straight cut to "Me at the zoo" on YouTube and a straight cut back.
+    // 8.6s, 1080x1350. Shot off the real build a step at a time by
+    // 02 Apps/A Corner of 2005/Demo Reel/minis/corner-mini.mjs - re-run that
+    // and copy the .mp4 here rather than editing the clip.
+    12: { src: 'v4-media/explorations/corner-2005.mp4', caption: 'fig.12' },
+
+    // Dance tracking. Seven figures kept together as one:
+    // a dancer's silhouette is read off stock footage in the browser, frame by
+    // frame, and drawn as something else above her - boxes with coordinates, a
+    // trace, numerals, echoes, dots, streaming lines - plus the movement
+    // tracking recording as the second. Each plays for eight seconds and hands over; the dots
+    // switch between them. Built by 07 In progress/Dance shapes/build-site.py -
+    // re-run that rather than editing the page. Needs the server, like fig.4.
+    // Footage: Pexels (Andres Daza, RDNE Stock project, Israel Torres), Mixkit.
+    13: { frame: 'v4-media/explorations/dance/index.html', caption: 'fig.13' },
 
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
     // Its file is still at v4-media/explorations/fig10.mp4.
@@ -200,8 +213,9 @@
   const poster = src =>
     src.replace(/\?.*$/, '').replace(/\/([^/]+)\.mp4$/, '/posters/$1.jpg');
 
+  // Newest first: the highest number leads the grid and fig.1 closes it.
   document.getElementById('grid').innerHTML = Array.from({length: COUNT}, (_, i) => {
-    const n = i + 1, f = FIGS[n];
+    const n = COUNT - i, f = FIGS[n];
     const body = !f ? ''
       : f.frame
         ? `<iframe src="${f.frame}" title="${f.caption}" loading="eager"></iframe>`

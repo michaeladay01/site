@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dance tracking</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  canvas,video.orig{position:absolute;left:0;width:100%;display:block}
+  #shape{top:0;height:50%;background:#ededeb}
+  #film{top:50%;height:50%;background:#000}
+  video.orig{top:0;height:100%;object-fit:cover;background:#ededeb;visibility:hidden}
+  video.src{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+  /* One piece, seven figures: the dots say which one is playing and switch between them. */
+  .dots{position:absolute;left:50%;bottom:4.4%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;
+    padding:7px 9px;border-radius:9px;background:rgba(190,190,190,.92)}
+  .dots button{all:unset;position:relative;cursor:pointer;width:6px;height:6px;border-radius:3px;background:#7f7f7f;
+    transition:width .4s cubic-bezier(.22,.8,.3,1),background .25s}
+  .dots button::after{content:"";position:absolute;inset:-8px -4px}
+  .dots button.on{width:15px;background:#000}
+  .dots button:focus-visible{outline:1.5px solid #000;outline-offset:2px}
+</style></head><body>
+<canvas id="shape"></canvas><canvas id="film"></canvas>
+<video class="orig" muted playsinline preload="none"></video>
+<div class="dots" role="tablist" aria-label="Figures"></div>
+<script>
+const CLIPS = [
+  { src:'clips/01-red.mp4',       sys:'boxes',   letter:'D', mode:'dark',  t:0.22, roi:[0, 0.05, 1, 0.88], look:'grayscale(1) brightness(1.7) contrast(1.15)' },
+  { src:'clips/02-neon.mp4',      sys:'readout',letter:'A', mode:'dark',  t:0.20, roi:[0, 0.20, 1, 0.89], thin:1, look:'grayscale(1) brightness(1.15) contrast(1.1)' },
+  { src:'clips/03-window.mp4',    sys:'echo',   letter:'N', mode:'dark',  t:0.09, roi:[0, 0.20, 1, 0.95], thin:1, look:'grayscale(1) brightness(1.25) contrast(1.1)' },
+  { src:'clips/04-pink.mp4',      sys:'track',  letter:'C', mode:'light', t:0.22, roi:[0, 0, 1, 1],       look:'grayscale(1) contrast(1.1)' },
+  { src:'clips/05-purple.mp4',    sys:'trace',  letter:'E', mode:'light', t:0.33, roi:[0, 0, 1, 0.92], ch:2, look:'grayscale(1) contrast(1.1)' },
+  { src:'clips/06-warehouse.mp4', sys:'dots',   letter:'R', mode:'dark',  t:0.23, roi:[0.04, 0.15, 0.96, 1], look:'grayscale(1) contrast(1.1)' },
+];
+const K = 9;                  // corners on the blob
+const RN = 36;                // rays around the body
+const N = 26;                 // horizontal slices through the body
+const SPAN = 2.3;             // how tall those slices reach, in body radii
+const G = 14;                 // dot grid is G x G
+const TN = 24;                // points followed by the Tracking system
+const AH = 200;               // analysis height in px
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+function makeClip(cfg, index) {
+  const v = document.createElement('video');
+  v.className = 'src'; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+  v.src = cfg.src; document.body.appendChild(v);
+  const ac = document.createElement('canvas');
+  const c = { cfg, index, v, ac, actx:ac.getContext('2d', { willReadFrequently:true }), sys:cfg.sys,
+              ready:false, cx:null, cy:null, rad:null, tcx:0, tcy:0, lastT:-1, time:0, energy:0,
+              pts:null, ray:new Float32Array(RN), L:new Float32Array(N), R:new Float32Array(N), on:new Float32Array(N),
+              grid:new Float32Array(G * G), ext:null, trail:[], hist:[], histT:0, th:[] };
+  v.addEventListener('loadedmetadata', () => {
+    c.aw = Math.round(AH * v.videoWidth / v.videoHeight); c.ah = AH;
+    ac.width = c.aw; ac.height = c.ah;
+    c.mask = new Uint8Array(c.aw * c.ah); c.er = new Uint8Array(c.aw * c.ah);
+    c.lab = new Int32Array(c.aw * c.ah); c.stack = new Int32Array(c.aw * c.ah);
+    v.play().catch(() => {});
+  });
+  return c;
+}
+
+// ---------- tracking: find the dancer and measure her ----------
+function analyse(c, dt) {
+  const ease = tau => 1 - Math.exp(-dt / tau);   // smoothing that does not depend on frame rate
+  const { aw:w, ah:h, mask, er, lab, stack, cfg } = c;
+  c.actx.drawImage(c.v, 0, 0, w, h);
+  const d = c.actx.getImageData(0, 0, w, h).data;
+  const x0 = Math.floor(cfg.roi[0] * w), y0 = Math.floor(cfg.roi[1] * h);
+  const x1 = Math.ceil(cfg.roi[2] * w),  y1 = Math.ceil(cfg.roi[3] * h);
+  const T = cfg.t * 255, dark = cfg.mode === 'dark', ch = cfg.ch;
+  mask.fill(0);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * w + x) * 4, m = ch === undefined ? Math.max(d[i], d[i + 1], d[i + 2]) : d[i + ch];
+    if (dark ? m < T : m > T) mask[y * w + x] = 1;
+  }
+  if (cfg.thin) {
+    er.fill(0);
+    for (let y = y0 + 2; y < y1 - 2; y++) for (let x = x0 + 2; x < x1 - 2; x++) {
+      const p = y * w + x;
+      if (mask[p] && mask[p - 2] && mask[p + 2] && mask[p - 2 * w] && mask[p + 2 * w]) er[p] = 1;
+    }
+  } else er.set(mask);
+  // connected blobs; keep the one that is most plausibly the dancer
+  lab.fill(0);
+  let best = null, n = 0;
+  for (let p0 = 0; p0 < w * h; p0++) {
+    if (!er[p0] || lab[p0]) continue;
+    n++; let sp = 0; stack[sp++] = p0; lab[p0] = n;
+    let area = 0, sx = 0, sy = 0, bx0 = w, bx1 = 0, by0 = h, by1 = 0;
+    while (sp) {
+      const p = stack[--sp], x = p % w, y = (p - x) / w;
+      area++; sx += x; sy += y;
+      if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
+      if (x > 0 && er[p - 1] && !lab[p - 1]) { lab[p - 1] = n; stack[sp++] = p - 1; }
+      if (x < w - 1 && er[p + 1] && !lab[p + 1]) { lab[p + 1] = n; stack[sp++] = p + 1; }
+      if (y > 0 && er[p - w] && !lab[p - w]) { lab[p - w] = n; stack[sp++] = p - w; }
+      if (y < h - 1 && er[p + w] && !lab[p + w]) { lab[p + w] = n; stack[sp++] = p + w; }
+    }
+    if (area < 20) continue;
+    const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+    if (bw > 0.7 * (x1 - x0) && bw > 2.5 * bh) continue;        // a floor or wall band, not a person
+    const mx = sx / area, my = sy / area;
+    let score = area;
+    if (c.cx !== null) { const dd = Math.hypot(mx - c.cx, my - c.cy) / (0.12 * h); score = area / (1 + dd * dd); }
+    if (!best || score > best.score) best = { score, id:n, mx, my, bx0, bx1, by0, by1 };
+  }
+  if (!best) return;
+  c.best = best; c.time += dt;
+  const first = !c.pts;
+  const { mx, my } = best;
+
+  // pass 1: farthest reach in K coarse and RN fine directions
+  const far = new Float32Array(K), fang = new Float32Array(K), rayT = new Float32Array(RN);
+  for (let y = best.by0; y <= best.by1; y++) for (let x = best.bx0; x <= best.bx1; x++) {
+    if (lab[y * w + x] !== best.id) continue;
+    const dx = x - mx, dy = y - my, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), u = (a + Math.PI) / (2 * Math.PI);
+    const k = Math.floor(u * K) % K, q = Math.floor(u * RN) % RN;
+    if (r > far[k]) { far[k] = r; fang[k] = a; }
+    if (r > rayT[q]) rayT[q] = r;
+  }
+  let rmax = 1; for (let k = 0; k < K; k++) if (far[k] > rmax) rmax = far[k];
+  if (!first && rmax < 0.1 * h) return;                                    // too small to be her (a foot, a shadow): hold the last pose
+  c.rad = c.rad === null ? rmax : c.rad + (rmax - c.rad) * ease(0.5);      // slow: keeps scale steady
+  c.cx = c.cx === null ? mx : c.cx + (mx - c.cx) * ease(0.04);
+  c.cy = c.cy === null ? my : c.cy + (my - c.cy) * ease(0.04);
+  c.tcx += (c.cx - c.tcx) * (first ? 1 : ease(0.35));                      // camera follows gently
+  c.tcy += (c.cy - c.tcy) * (first ? 1 : ease(0.35));
+  const rad = c.rad;
+
+  // pass 2: width of the body at each height, extreme points, and coverage of the dot grid
+  const Lt = new Float32Array(N).fill(1e9), Rt = new Float32Array(N).fill(-1e9), cnt = new Float32Array(G * G);
+  const side = 2.9 * rad, gx0 = c.tcx - side / 2, gy0 = c.tcy - side * 0.52, cell = side / G;
+  let top = [0, 1e9], left = [1e9, 0], right = [-1e9, 0];
+  for (let y = best.by0; y <= best.by1; y++) for (let x = best.bx0; x <= best.bx1; x++) {
+    if (lab[y * w + x] !== best.id) continue;
+    const dx = (x - mx) / rad, dy = (y - my) / rad;
+    const row = Math.floor((dy + SPAN / 2) / SPAN * N);
+    if (row >= 0 && row < N) { if (dx < Lt[row]) Lt[row] = dx; if (dx > Rt[row]) Rt[row] = dx; }
+    if (dy < top[1]) top = [dx, dy]; if (dx < left[0]) left = [dx, dy]; if (dx > right[0]) right = [dx, dy];
+    const gi = Math.floor((x - gx0) / cell), gj = Math.floor((y - gy0) / cell);
+    if (gi >= 0 && gi < G && gj >= 0 && gj < G) cnt[gj * G + gi]++;
+  }
+
+  // smooth everything towards this frame's measurements
+  const e1 = first ? 1 : ease(0.05), e2 = first ? 1 : ease(0.09);
+  const target = [];
+  for (let k = 0; k < K; k++) {
+    const mid = -Math.PI + (k + 0.5) * (2 * Math.PI / K);
+    const r = Math.max(far[k] + 1, 0.45 * rad);                // never thinner than this: keeps the blob chunky
+    const a = far[k] > 0 ? mid + (fang[k] - mid) * 0.9 : mid;
+    target.push([Math.cos(a) * r / rad, Math.sin(a) * r / rad]);
+  }
+  let moved = 0;
+  if (first) c.pts = target;
+  else for (let k = 0; k < K; k++) {
+    const ox = c.pts[k][0], oy = c.pts[k][1];
+    c.pts[k][0] += (target[k][0] - ox) * e1; c.pts[k][1] += (target[k][1] - oy) * e1;
+    moved += Math.hypot(c.pts[k][0] - ox, c.pts[k][1] - oy);
+  }
+  for (let q = 0; q < RN; q++) c.ray[q] += (rayT[q] / rad - c.ray[q]) * e1;
+  for (let i = 0; i < N; i++) {
+    const has = Rt[i] > -1e8;
+    c.on[i] += ((has ? 1 : 0) - c.on[i]) * e2;
+    if (has) { c.L[i] += (Lt[i] - c.L[i]) * (c.on[i] < 0.1 ? 1 : e1); c.R[i] += (Rt[i] - c.R[i]) * (c.on[i] < 0.1 ? 1 : e1); }
+  }
+  for (let i = 0; i < G * G; i++) c.grid[i] += (Math.min(1, cnt[i] / (cell * cell)) - c.grid[i]) * e2;
+  const ext = { top, left, right };
+  if (!c.ext) c.ext = ext; else for (const key in ext) { c.ext[key][0] += (ext[key][0] - c.ext[key][0]) * e1; c.ext[key][1] += (ext[key][1] - c.ext[key][1]) * e1; }
+
+  // speed: how much the body changed this frame, quick to rise and slow to settle
+  const speed = moved / K / dt + Math.hypot(mx - c.cx, my - c.cy) / rad * 4;
+  const et = Math.min(1, Math.max(0, (speed - 0.3) / 2.2));
+  c.energy += (et - c.energy) * ease(et > c.energy ? 0.05 : 0.45);
+
+  // trail of the three extreme points, in the film's frame, for the last 1.6 seconds
+  const ox = (mx - c.tcx) / rad, oy = (my - c.tcy) / rad;
+  c.trail.push({ t:c.time, p:[[c.ext.top[0] + ox, c.ext.top[1] + oy], [c.ext.left[0] + ox, c.ext.left[1] + oy], [c.ext.right[0] + ox, c.ext.right[1] + oy]] });
+  while (c.trail.length && c.time - c.trail[0].t > 1.6) c.trail.shift();
+  // where 24 points on her edge are, kept for 2.6 seconds, for the tracking lines
+  const tp = new Float32Array(TN * 2);
+  for (let k = 0; k < TN; k++) { const q = Math.floor(k * RN / TN), a = rayA(q), r = c.ray[q]; tp[2 * k] = Math.cos(a) * r + ox; tp[2 * k + 1] = Math.sin(a) * r + oy; }
+  if (!c.tps) c.tps = tp.slice(); else { const e = ease(0.22); for (let i = 0; i < TN * 2; i++) c.tps[i] += (tp[i] - c.tps[i]) * e; }   // extra calm: these points must glide, not jump
+  c.th.push({ t:c.time, p:c.tps.slice() });
+  while (c.th.length && c.time - c.th[0].t > 2.6) c.th.shift();
+  // a snapshot of the outline every 80 ms for the echo
+  if (c.time - c.histT > 0.08) { c.histT = c.time; c.hist.push({ L:c.L.slice(), R:c.R.slice(), on:c.on.slice() }); if (c.hist.length > 7) c.hist.shift(); }
+  c.ready = true;
+}
+
+// ---------- drawing systems: black on paper, one line weight  ----------
+// Each gets g (context), c (the clip's measurements), and helpers: X/Y map body units to pixels, R is one body radius, lw the line weight.
+const rowY = i => (i + 0.5) / N * SPAN - SPAN / 2;
+const rayA = q => -Math.PI + (q + 0.5) * 2 * Math.PI / RN;
+const SHARD = Array.from({ length:44 }, (_, i) => ({ a:0.25 + ((i * 0.618034) % 1) * 0.9, s:((i * 0.381966) % 1) - 0.5 }));
+
+function outline(g, o, X, Y) {            // the body's outline from its slices
+  const rows = []; for (let i = 0; i < N; i++) if (o.on[i] > 0.5) rows.push(i);
+  if (rows.length < 2) return false;
+  g.beginPath();
+  rows.forEach((i, j) => j ? g.lineTo(X(o.L[i]), Y(rowY(i))) : g.moveTo(X(o.L[i]), Y(rowY(i))));
+  for (let j = rows.length - 1; j >= 0; j--) g.lineTo(X(o.R[rows[j]]), Y(rowY(rows[j])));
+  g.closePath(); return true;
+}
+function zoneTip(c, a0, a1) {             // where the body reaches farthest between two angles (degrees)
+  let sx = 0, sy = 0, sw = 0, mr = 0;
+  for (let q = 0; q < RN; q++) {
+    let deg = rayA(q) * 180 / Math.PI; if (deg < a0) deg += 360;
+    if (deg < a0 || deg > a1) continue;
+    const r = c.ray[q], wgt = Math.pow(r, 6) + 1e-6;
+    sx += Math.cos(rayA(q)) * wgt; sy += Math.sin(rayA(q)) * wgt; sw += wgt; if (r > mr) mr = r;
+  }
+  const a = Math.atan2(sy / sw, sx / sw);
+  return [Math.cos(a) * mr, Math.sin(a) * mr];
+}
+function bar(g, ax, ay, bx, by, wd) { g.lineWidth = wd; g.lineCap = 'butt'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }
+
+const AURA = (() => {                      // small off-screen canvases for the Aura system, and a tile of grain
+  const S = 200, mk = n => { const cv = document.createElement('canvas'); cv.width = cv.height = n; return cv; };
+  const grain = mk(256), gg = grain.getContext('2d'), im = gg.createImageData(256, 256);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  gg.putImageData(im, 0, 0);
+  const M = 72, m = mk(M), sq = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) ** 2);
+  const cols = ['#ffc44d', '#ff5533', '#5a2bd8', '#101f7a', '#e61e8c'].map(sq);   // head gold, left coral, right violet, feet deep blue, centre magenta
+  return { M, m, im:m.getContext('2d').createImageData(M, M), cols, grain };
+})();
+
+const SYSTEMS = {
+  rings: { name:'Rings', draw(g, c, X, Y, R, lw) {
+    // concentric rings around her centre; each ring is drawn only where her body reaches that far,
+    // so the inner rings are nearly whole and the outer ones break into short arcs that point at her limbs
+    const M = 8, STEP = 240, reach = a => { const f = ((a + Math.PI) / (2 * Math.PI) * RN - 0.5 + RN) % RN, q = Math.floor(f), t = f - q; return c.ray[q] * (1 - t) + c.ray[(q + 1) % RN] * t; };
+    g.lineWidth = R * 0.085; g.lineCap = 'butt';
+    for (let j = 0; j < M; j++) {
+      const r = 0.14 + j * 0.165; let start = null;
+      for (let i = 0; i <= STEP * 2; i++) {
+        const a = -Math.PI + i * 2 * Math.PI / STEP, inside = i < STEP * 2 && reach(a) >= r;
+        if (inside && start === null) start = a;
+        if (!inside && start !== null) {
+          if (a - start >= 2 * Math.PI) { g.beginPath(); g.arc(X(0), Y(0), r * R, 0, 2 * Math.PI); g.stroke(); break; }
+          if (start < Math.PI) { g.beginPath(); g.arc(X(0), Y(0), r * R, start, a); g.stroke(); }
+          start = null;
+        }
+      }
+    }
+  } },
+  aura: { name:'Gradient', draw(g, c, X, Y, R, lw, W, H) {
+    // one full-bleed gradient of five colours. Each colour is anchored to a part of her (head, two arm reaches, feet, centre):
+    // the anchor moves with that part, and the further she reaches that way the more of the panel its colour takes
+    const M = AURA.M, im = AURA.im, d = im.data, t = c.time;
+    const tips = [zoneTip(c, 225, 315), zoneTip(c, 135, 225), zoneTip(c, 315, 405), zoneTip(c, 45, 135)];
+    const home = [[0, -0.75], [-0.8, 0], [0.8, 0], [0, 0.8]];                     // where each anchor rests, in panel units (-1..1)
+    const P = tips.map((p, i) => { const r = Math.hypot(p[0], p[1]); return { x:home[i][0] * 0.3 + p[0] * 0.95, y:home[i][1] * 0.3 + p[1] * 0.95, w:0.2 + r * r * r * 1.3, col:AURA.cols[i] }; });
+    P.push({ x:(c.cx - c.tcx) / c.rad * 0.6, y:(c.cy - c.tcy) / c.rad * 0.6, w:0.55 + 0.9 * c.energy, col:AURA.cols[4] });
+    const amp = 0.10 + 0.22 * c.energy;                                           // the field ripples more when she moves fast
+    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+      let x = (i + 0.5) / M * 2 - 1, y = (j + 0.5) / M * 2 - 1;
+      const wx = x + amp * Math.sin(y * 2.3 + t * 0.9), wy = y + amp * Math.sin(x * 2.1 - t * 0.7 + 1.3);
+      let r = 0, gr = 0, bl = 0, sw = 0;
+      for (const q of P) { const dd = (wx - q.x) * (wx - q.x) + (wy - q.y) * (wy - q.y) + 0.02, k = q.w / (dd * dd); r += q.col[0] * k; gr += q.col[1] * k; bl += q.col[2] * k; sw += k; }
+      const o = (j * M + i) * 4; d[o] = Math.sqrt(r / sw); d[o + 1] = Math.sqrt(gr / sw); d[o + 2] = Math.sqrt(bl / sw); d[o + 3] = 255;   // mixed in squared space: keeps the blends clean, not muddy
+    }
+    AURA.m.getContext('2d').putImageData(im, 0, 0);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.filter = `blur(${W * 0.012}px)`; g.drawImage(AURA.m, -W * 0.03, -H * 0.03, W * 1.06, H * 1.06); g.filter = 'none';
+    g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.1; g.fillStyle = g.createPattern(AURA.grain, 'repeat'); g.fillRect(0, 0, W, H);   // fine grain: hides banding, adds texture
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  } },
+  boxes: { name:'Tracking', draw(g, c, X, Y, R, lw, W, H) {
+    // five boxes that follow her head, hands and feet, each labelled with where that point is in the footage (in pixels),
+    // tied by hairlines to her centre, inside a dashed frame around all of her
+    const zones = [[250, 290, 0.24], [170, 250, 0.19], [290, 370, 0.19], [95, 170, 0.21], [10, 85, 0.21]];
+    const now = zones.map(z => zoneTip(c, z[0], z[1]));
+    if (!c.box) c.box = now.map(p => p.slice()); else c.box.forEach((p, i) => { p[0] += (now[i][0] - p[0]) * 0.25; p[1] += (now[i][1] - p[1]) * 0.25; });   // glide, never jump
+    const hair = Math.max(1, W * 0.0016), pad = n => String(Math.round(n)).padStart(4, '0');
+    const px = p => pad((c.cx + p[0] * c.rad) / c.aw * c.v.videoWidth), py = p => pad((c.cy + p[1] * c.rad) / c.ah * c.v.videoHeight);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < N; i++) if (c.on[i] > 0.5) { x0 = Math.min(x0, c.L[i]); x1 = Math.max(x1, c.R[i]); y0 = Math.min(y0, rowY(i)); y1 = Math.max(y1, rowY(i)); }
+    g.lineWidth = hair; g.strokeStyle = '#b9b9b2';
+    if (x1 > x0) { g.setLineDash([hair * 4, hair * 4]); g.strokeRect(X(x0) - R * 0.08, Y(y0) - R * 0.08, (x1 - x0) * R + R * 0.16, (y1 - y0) * R + R * 0.16); g.setLineDash([]); }
+    g.beginPath(); for (const p of c.box) { g.moveTo(X(0), Y(0)); g.lineTo(X(p[0]), Y(p[1])); } g.stroke();
+    g.strokeStyle = '#111'; g.fillStyle = '#111';
+    g.beginPath(); g.moveTo(X(0) - R * 0.05, Y(0)); g.lineTo(X(0) + R * 0.05, Y(0)); g.moveTo(X(0), Y(0) - R * 0.05); g.lineTo(X(0), Y(0) + R * 0.05); g.stroke();
+    g.font = `${Math.min(W, H) * 0.024}px ui-monospace, "SF Mono", Menlo, monospace`; g.textBaseline = 'top'; g.textAlign = 'left';
+    c.box.forEach((p, i) => {
+      const b = R * zones[i][2], x = X(p[0]), y = Y(p[1]);
+      g.strokeRect(x - b / 2, y - b / 2, b, b);
+      g.beginPath(); g.arc(x, y, hair * 1.6, 0, 7); g.fill();
+      const lefty = p[0] < 0; g.textAlign = lefty ? 'right' : 'left';                      // labels run outward from her, so the two sides never collide
+      g.fillText(`0${i + 1}  ${px(p)}, ${py(p)}`, lefty ? x + b / 2 : x - b / 2, y + b / 2 + R * 0.03);
+    });
+  } },
+  readout: { name:'Readout', draw(g, c, X, Y, R, lw, W, H) {
+    // a grid of numerals: 0 where she is not, rising to 9 where she fills the cell
+    const cell = Math.min(W, H) / G, ox = (W - G * cell) / 2, oy = (H - G * cell) / 2, ex = Math.ceil(ox / cell), ey = Math.ceil(oy / cell);
+    g.font = `${cell * 0.46}px ui-monospace, "SF Mono", Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let j = -ey; j < G + ey; j++) for (let i = -ex; i < G + ex; i++) {
+      const v = i >= 0 && i < G && j >= 0 && j < G ? c.grid[j * G + i] : 0, dgt = Math.round(v * 9);
+      g.fillStyle = dgt ? '#111' : '#c9c9c3';
+      g.fillText(String(dgt), ox + (i + 0.5) * cell, oy + (j + 0.5) * cell);
+    }
+  } },
+  trace: { name:'Trace', draw(g, c, X, Y, R, lw) {
+    g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) for (let i = 1; i < c.trail.length; i++) {
+      const a = c.trail[i - 1], b = c.trail[i], age = (c.time - b.t) / 1.6;
+      g.lineWidth = Math.max(0.5, lw * 2.2 * (1 - age)); g.beginPath();
+      g.moveTo(X(a.p[k][0]), Y(a.p[k][1])); g.lineTo(X(b.p[k][0]), Y(b.p[k][1])); g.stroke();
+    }
+  } },
+  scan: { name:'Scan lines', draw(g, c, X, Y, R, lw) {
+    const hgt = SPAN / N * R * 0.6;
+    for (let i = 0; i < N; i++) if (c.on[i] > 0.05) g.fillRect(X(c.L[i]), Y(rowY(i)) - hgt * c.on[i] / 2, (c.R[i] - c.L[i]) * R + 1, hgt * c.on[i]);
+  } },
+  type: { name:'Type', draw(g, c, X, Y, R, lw) {
+    const l = zoneTip(c, 135, 225), r = zoneTip(c, 315, 405), u = zoneTip(c, 225, 315), dn = zoneTip(c, 45, 135);
+    const sx = Math.max(0.35, (r[0] - l[0]) / 1.5), sy = Math.max(0.5, (dn[1] - u[1]) / 1.8), lean = (u[0] - dn[0]) * 0.55;
+    g.save(); g.translate(X(0), Y(0)); g.transform(1, 0, -lean, 1, 0, 0); g.scale(sx, sy);
+    g.font = `900 ${R * 1.9}px "Helvetica Neue", "Arial Black", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(c.cfg.letter || 'A', 0, R * 0.06); g.restore();
+  } },
+  dots: { name:'Dot field', draw(g, c, X, Y, R, lw, W, H) {
+    const cell = Math.min(W, H) / G, ox = (W - G * cell) / 2, oy = (H - G * cell) / 2, ex = Math.ceil(ox / cell), ey = Math.ceil(oy / cell);   // the measured grid is square: it sits in the middle, with empty dots filling the rest of the panel
+    for (let j = -ey; j < G + ey; j++) for (let i = -ex; i < G + ex; i++) {
+      const r = cell * (0.045 + 0.27 * Math.sqrt(i >= 0 && i < G && j >= 0 && j < G ? c.grid[j * G + i] : 0));
+      g.beginPath(); g.arc(ox + (i + 0.5) * cell, oy + (j + 0.5) * cell, r, 0, 7); g.fill();
+    }
+  } },
+  track: { name:'Stream', draw(g, c, X, Y, R, lw, W, H) {
+    const th = c.th; if (th.length < 2) return;
+    const S = W * 0.21, PX = x => W * 0.25 + x * S, PY = y => H * 0.52 + y * S;
+    const now = c.time, T = 2.5, xe = W * 1.02, last = th.length - 1, cur = th[last].p;
+    // each point on her edge streams right as its height over the last 2.5 seconds: heavy now, hairline in the past
+    g.lineCap = 'round';
+    for (let k = 0; k < TN; k++) {
+      const sx = PX(cur[2 * k]); let px = sx, py = PY(cur[2 * k + 1]);
+      for (let i = last - 1; i >= 0; i--) {
+        const u = Math.min(1, (now - th[i].t) / T), x = sx + (xe - sx) * u, y = PY(th[i].p[2 * k + 1]);
+        g.lineWidth = Math.max(0.6, lw * 0.5 * Math.pow(1 - u, 1.2)); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+        px = x; py = y;
+      }
+    }
+    // where each point is now: one small dot, the same size always
+    for (let k = 0; k < TN; k++) { g.beginPath(); g.arc(PX(cur[2 * k]), PY(cur[2 * k + 1]), lw * 0.75, 0, 7); g.fill(); }
+  } },
+  echo: { name:'Echo', draw(g, c, X, Y, R, lw) {
+    g.lineWidth = Math.max(0.75, lw * 0.2); g.lineJoin = 'round';
+    for (const o of c.hist) if (outline(g, o, X, Y)) g.stroke();
+    if (outline(g, c, X, Y)) g.stroke();
+  } },
+  burst: { name:'Speed', draw(g, c, X, Y, R, lw) {
+    const M = SHARD.length, e = c.energy;
+    for (let i = 0; i < M; i++) {
+      const a0 = i / M * Math.PI * 2, a1 = (i + 1) / M * Math.PI * 2 + 0.004, am = (a0 + a1) / 2;
+      const off = e * SHARD[i].a * 0.75, tw = e * SHARD[i].s * 0.9;
+      g.save(); g.translate(X(Math.cos(am) * off), Y(Math.sin(am) * off)); g.rotate(tw);
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 0.62, a0, a1); g.closePath(); g.fill(); g.restore();
+    }
+  } },
+  blob: { name:'Blob', draw(g, c, X, Y, R, lw) {
+    const P = c.pts, px = k => X(P[(k + K) % K][0]), py = k => Y(P[(k + K) % K][1]);
+    const curved = k => { const mid = -180 + (((k % K) + K) % K + 0.5) * (360 / K); return mid > -185 && mid < -35; };
+    g.beginPath(); g.moveTo(px(0), py(0));
+    for (let k = 0; k < K; k++) {
+      if (curved(k) && curved(k + 1)) {
+        const ax = curved(k - 1) ? px(k - 1) : px(k), ay = curved(k - 1) ? py(k - 1) : py(k);
+        const bx = curved(k + 2) ? px(k + 2) : px(k + 1), by = curved(k + 2) ? py(k + 2) : py(k + 1);
+        g.bezierCurveTo(px(k) + (px(k + 1) - ax) / 5, py(k) + (py(k + 1) - ay) / 5, px(k + 1) - (bx - px(k)) / 5, py(k + 1) - (by - py(k)) / 5, px(k + 1), py(k + 1));
+      } else g.lineTo(px(k + 1), py(k + 1));
+    }
+    g.closePath(); g.fill();
+  } },
+};
+const ORDER = Object.keys(SYSTEMS);
+
+function fit(cv) {
+  const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+}
+function drawFilm(c, cv, g) {
+  fit(cv);
+  const v = c.v, s = v.videoHeight / c.ah;
+  const ar = cv.width / cv.height, side = Math.min(v.videoWidth, v.videoHeight * ar), sh = side / ar;   // never zoom: the biggest crop of the panel's shape the frame allows, sliding to keep her in it
+  const fx = Math.min(Math.max(c.tcx * s - side / 2, 0), v.videoWidth - side);
+  const fy = Math.min(Math.max((c.tcy - c.rad * 0.55) * s - sh / 2, 0), v.videoHeight - sh);   // on tall footage the wide panel cannot hold all of her: favour head and torso over feet
+  g.drawImage(v, fx, fy, side, sh, 0, 0, cv.width, cv.height);
+  if (DEBUG) {
+    g.fillStyle = 'rgba(0,255,120,.55)';
+    const u = cv.width / (side / s);
+    for (let y = c.best.by0; y <= c.best.by1; y++) for (let x = c.best.bx0; x <= c.best.bx1; x++)
+      if (c.lab[y * c.aw + x] === c.best.id) g.fillRect((x - fx / s) * u, (y - fy / s) * u, u, u);
+  }
+}
+function drawShape(c, sys, cv, g) {
+  fit(cv);
+  const W = cv.width, H = cv.height, R = Math.min(W, H) * 0.34;      // the film shows 1.45 radii each side, so 0.34 keeps shape and dancer the same size
+  g.clearRect(0, 0, W, H); g.fillStyle = '#000'; g.strokeStyle = '#000';
+  SYSTEMS[sys].draw(g, c, x => W / 2 + x * R, y => H * 0.52 + y * R, R, W * 0.011, W, H);
+}
+
+
+/* ---------- one frame, one figure at a time ---------- */
+// Each figure: a dancer (index into CLIPS) and the system drawn from her, or a finished recording.
+const SLIDES = [
+  { n:'Tracking',        clip:0, sys:'boxes' },
+  { n:'Still in motion', video:'../tracking.mp4' },      // fig.10's own recording, as it is on the page
+  { n:'Trace',           clip:4, sys:'trace' },
+  { n:'Readout',         clip:1, sys:'readout' },
+  { n:'Echo',            clip:2, sys:'echo' },
+  { n:'Dot field',       clip:5, sys:'dots' },
+  { n:'Stream',          clip:3, sys:'track' },
+];
+const HOLD = 8;                                            // seconds each figure plays before the next takes over
+const shape = document.getElementById('shape'), sg = shape.getContext('2d');
+const film = document.getElementById('film'), fg = film.getContext('2d');
+const orig = document.querySelector('video.orig'), dots = document.querySelector('.dots');
+const made = {};                                           // a dancer's footage is only fetched when her figure is first due
+const clipOf = i => made[i] || (made[i] = makeClip(CLIPS[i], i));
+let cur = -1, vis = true, played = 0, last = performance.now();
+
+SLIDES.forEach((o, i) => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-label', o.n); b.onclick = () => go(i); dots.append(b); });
+function go(i) {
+  cur = i; played = 0; const o = SLIDES[i];
+  for (const k in made) made[k].v.pause();
+  orig.pause(); orig.style.visibility = o.video ? 'visible' : 'hidden';
+  if (o.video) { if (!orig.src) orig.src = o.video; orig.currentTime = 0; }
+  else {
+    const c = clipOf(o.clip);                               // start her from the top, with nothing remembered from last time
+    Object.assign(c, { cx:null, lastT:-1, trail:[], hist:[], th:[], tps:null, box:null, started:false });
+    film.style.filter = c.cfg.look || 'none';
+    if (c.v.readyState) c.v.currentTime = 0;
+  }
+  const nx = SLIDES[(i + 1) % SLIDES.length]; if (nx.video) orig.preload = 'auto'; else clipOf(nx.clip).v.pause();   // have the next one ready
+  [...dots.children].forEach((b, j) => { b.classList.toggle('on', j == i); b.setAttribute('aria-selected', j == i); });
+}
+new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(shape);
+go(0);
+(function loop(now) {
+  const dt = Math.min(0.25, Math.max(0.001, (now - last) / 1000)); last = now;
+  const o = SLIDES[cur], on = vis && !document.hidden, v = o.video ? orig : clipOf(o.clip).v;
+  if (on && v.paused) v.play().catch(() => {}); if (!on && !v.paused) v.pause();
+  if (on && v.readyState >= 2) {
+    if (!o.video) {
+      const c = clipOf(o.clip);
+      if (c.aw && v.currentTime !== c.lastT) { c.lastT = v.currentTime; analyse(c, dt); }
+      if (c.ready && c.pts) { drawFilm(c, film, fg); drawShape(c, o.sys, shape, sg); c.started = true; }
+    }
+    played += dt; if (played >= HOLD) go((cur + 1) % SLIDES.length);
+  }
+  requestAnimationFrame(loop);
+})(last);
+window.dance = { go, SLIDES, get cur() { return cur; }, clipOf };
+</script></body></html>
