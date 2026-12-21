@@ -354,6 +354,19 @@
            dropped. Dropping it rendered the project with no CSS and no
            warning; a link is a frame or two later than inlined text but it
            always arrives, so the page is never styleless. */
+        /* The outgoing project's sheets go before the incoming one's arrive.
+           Only close() used to drop them, and clearContent() - the
+           project-to-project teardown - runs AFTER these are appended, so it
+           cannot do it either. Stepping through "next project" therefore left
+           every visited project's CSS in the head, all of it scoped to
+           .ov-body and so all of it applying to whatever was on screen; at
+           equal specificity the most recently adopted sheet won. Opening a
+           project from the index was right because there was only ever one.
+           Six projects in, the head held fourteen sheets and the media was
+           being sized by a project the reader had left two clicks ago. */
+        adopted.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+        adopted = [];
+
         var missing = [];
         var css = [].slice.call(doc.querySelectorAll('link[rel="stylesheet"], style'))
           .map(function (n) {
