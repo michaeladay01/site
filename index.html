@@ -10,9 +10,9 @@
 <meta property="og:description" content="Michaela Day is a motion designer in Paris working across brand and digital.">
 <meta property="og:image" content="v4-media/eightsleep/tile.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=4" type="image/png" sizes="96x96">
-<link rel="apple-touch-icon" href="favicon-180.png?v=4">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=2" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="favicon-180.png?v=2">
 <style>
   /* ---- the grid -----------------------------------------------------------
      Eight columns, one gutter, one margin. Everything on the page sits on a
@@ -95,16 +95,12 @@
   .home span{display:block;font-size:var(--body);line-height:1;font-weight:400;letter-spacing:-.008em;white-space:nowrap;
     margin-top:calc(.12 * clamp(26px,3.4vw,46px) - .04em)}   /* undoes the link's lift; the M's top is as far from the top edge as its stem is from the left */
   .home:hover{color:color-mix(in srgb, #8a8a8a calc(var(--t) * 100%), #fff)}
-  /* The MD mark stands in for the name: md-mark.js puts a canvas in the link,
+  /* The MD mark stands in for the name: md-mark.js puts an SVG in the link,
      one line of the statement tall, drawn in the link's own colour so the
      difference blend above still turns it dark on the page and light over a
      slide. The name stays in the markup for readers and for no-JS. */
-  .home canvas{display:block}
+  .home svg{display:block}
   .home.has-mark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-  /* With script on, the name is never painted while the mark is on its way -
-     otherwise it shows for a moment and is then swapped out. If the mark's
-     script fails to arrive, the name is let back in. */
-  body:not(.no-js) .home[data-md-mark]:not(.no-mark) span{visibility:hidden}
   /* ---- the envelope ------------------------------------------------------
      A rectangle and one fold, on a 24x17 board at a single hairline weight,
      sized in em so it sits on the wordmark's line like a glyph. It answers
@@ -133,16 +129,6 @@
     font-size:clamp(26px,3.4vw,46px);line-height:1.04;letter-spacing:-.035em;font-weight:500;
     color:var(--mute)}
   .intro strong{font-weight:inherit;color:var(--ink)}
-  /* On a wide screen the heading does not scroll. It holds its place while the
-     first project comes up the page, going out of focus and fading as it
-     does, and the projects pass over where it was. --t is the same 0-to-1
-     that turns the page from grey to white. */
-  @media (min-width:900px){
-    .intro p{position:fixed;z-index:0;top:calc(var(--m) + env(safe-area-inset-top,0px));left:var(--x3);width:min(19em, calc(100vw - var(--x3) - var(--m)));
-      opacity:calc(1 - var(--t, 0) * var(--t, 0));filter:blur(calc(min(1, var(--t, 0) * 2.4) * 34px));will-change:opacity,filter;pointer-events:none}
-    .intro.is-gone p{visibility:hidden}
-    .project,footer{position:relative;z-index:1}
-  }
   /* Hand kerning. The script sets the heading letter by letter: each letter is
      its own box, so the browser kerns nothing between them, and the space
      after each one is given outright - the font's own kerning for that pair,
@@ -159,7 +145,7 @@
   /* The client's name sits in the left columns on the first line of the
      write-up, so the two read as one row: who it was for, then what was done. */
   .name{grid-column:1 / span 2;grid-row:2;align-self:start;margin-top:1.1em;
-    width:max-content;max-width:100%;transition:opacity .06s linear}
+    width:max-content;max-width:100%;transition:opacity .12s linear}
   /* The rail spans the whole screen. It starts on the writing's left edge because
      of its padding, not because anything clips it there, so slides pushed
      left stay in view all the way to the edge. */
@@ -179,33 +165,9 @@
   .slide img,.slide video,.slide picture{display:block;width:100%;height:100%}
   /* A coded piece, running in its own document so its styles stay its own.
      It ignores the pointer: the rail underneath is what a drag is for. */
-  /* Hairlines at a slide's edge. A film or a frame that ends exactly on its
-     slide's edge is antialiased there, and the slide's own ground shows
-     through that last fraction of a pixel as a thin dark or pale line. So
-     whatever fills a slide is laid one pixel past the edge on every side,
-     and the slide's clip cuts it clean: the edge pixel is always picture. */
-  .slide > img,.slide > video,.slide > picture,.slide > iframe,.slide > .still,.slide > noscript > img{
-    position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
-  .slide{clip-path:inset(0 round var(--r))}
-  @supports (corner-shape:squircle){ .slide{clip-path:none} }   /* the smoothed corner is already cut by the slide's own shape */
-  /* The other half of the hairline. A frame or a film is drawn on a layer of
-     its own, and the slide's ground on another; each is cut to the rounded
-     corner separately, so along the cut the ground shows through the picture
-     by a fraction - dark ground, dark line. So the ground is painted on the
-     same layer as the picture: on the frame or the film itself, never on the
-     slide behind it. An empty slide, waiting for its frame, keeps its own. */
-  .slide.live,.slide:has(> video){background:none}
-  .slide.live:empty,.slide.live iframe{background:var(--ground, #0a0a0b)}
-  .slide.live.band:empty,.slide.live.band iframe{background:#f3f3f4}
-  /* A film has no ground of its own either - its frames are drawn over its
-     box, and anything painted on the box shows at the edge the same way. The
-     still that covers it until it plays carries the placeholder colour. */
-  .slide > video{background:none}
-  .slide > .still{background-color:var(--well)}
-  /* And once a frame has its page, it has no ground at all: nothing dark is
-     left under a pale piece to show at its edge. */
-  .slide.live.in iframe{background:none}
-  .slide.live iframe{display:block;border:0;pointer-events:none}
+  .slide.live{background:#0a0a0b}
+  .slide.live.band{background:#f3f3f4}
+  .slide.live iframe{display:block;width:100%;height:100%;border:0;pointer-events:none}
   /* A contact sheet: eight frames off one clip, with their timings. */
   .slide.strip{background:var(--well);display:grid;place-items:center}
   .strip .frames{width:88%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1em .5em}
@@ -213,6 +175,11 @@
   .strip .frames img{aspect-ratio:16/9;height:auto;border-radius:var(--r-s)}
   .strip figcaption{margin-top:.5em;font-size:.68em;line-height:1;color:var(--mute);font-variant-numeric:tabular-nums}
   .slide img,.slide video{object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+  /* The poster is also painted as the clip's own background. A browser drops
+     the poster the instant playback is asked for, which can be a few frames
+     before it has a picture to show; without this the slide blinks empty in
+     between. With it, the still simply starts moving. */
+  .slide video{background-size:cover;background-position:center;background-repeat:no-repeat}
   /* A clip that holds a source keeps a layer of its own, so starting to play
      never moves it between layers - a move that can drop a frame to blank. */
   .slide video[data-on]{transform:translateZ(0)}
@@ -220,8 +187,9 @@
      the clip has really put moving frames on the screen, and it comes back
      whenever the clip is let go - so whatever the browser does with the video
      underneath while it loads, starts or seeks, the slide never goes empty. */
-  .slide .still{z-index:1;object-fit:cover}
+  .slide .still{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover}
   .slide .still.off{visibility:hidden}
+  .slide noscript img{position:absolute;inset:0}
   .about{grid-column:1 / -1;grid-row:2;margin-top:1.1em;margin-left:calc(var(--x3) - var(--m));width:var(--text-w)}
   .about > *{max-width:27em}
   /* Expand: at the far end of the write-up's first line. It gives the
@@ -247,11 +215,8 @@
   .about p{text-wrap:pretty}
   .about .credit{color:var(--mute)}
   /* The way out to the site sits in the name's column, on the line under the name. */
-  /* Exactly one line below the name, in the same line height as the write-up,
-     so the link's text sits on the baseline of the write-up's second line.
-     1lh is "one line of this element"; the em figure is for browsers without it. */
-  .links{grid-column:1 / span 2;grid-row:2;align-self:start;line-height:1.42;margin-top:calc(1.1em + 1.42em);margin-top:calc(1.1em + 1lh);
-    display:flex;flex-wrap:wrap;gap:0 1.4em;color:var(--mute);transition:opacity .06s linear;
+  .links{grid-column:1 / span 2;grid-row:2;align-self:start;margin-top:calc(1.1em + 1.42em);
+    display:flex;flex-wrap:wrap;gap:0 1.4em;color:var(--mute);transition:opacity .12s linear;
     opacity:var(--t, 1)}   /* not there on the grey landing; arrives as the page turns white */
   .links a{transition:color .2s}
   .links a:hover{color:var(--ink)}
@@ -314,7 +279,6 @@
 </style>
 </head>
 <body class="no-js" id="top">
-<script>document.body.classList.remove('no-js');</script>
 
 <header class="side">
   <a class="home" href="#top" aria-label="Michaela Day" data-md-mark><span>Michaela Day</span></a>
@@ -481,7 +445,7 @@
 
   <section class="project" id="explorations" aria-labelledby="explorations-h" style="--w:0.8000">
     <div class="rail" tabindex="0" role="group" aria-label="Explorations — scroll sideways">
-      <figure class="slide live" style="--ar:4/5;background:#f1f1f1;--ground:#f1f1f1" data-src="v4-media/explorations/studio-day/index.html?v=6b2afa2f" data-title="Studio Day"></figure>
+      <figure class="slide live" style="--ar:4/5;background:#f1f1f1" data-src="v4-media/explorations/studio-day/index.html?v=6b2af460" data-title="Studio Day"></figure>
       <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/word-barrel/index.html?v=6b2aee04" data-title="Word barrel"></figure>
       <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/snowflake/index.html?v=6b2aee04" data-title="Snowflake"></figure>
       <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/dance/index.html?v=6b2aeb0c" data-title="Dance tracking"></figure>
@@ -675,7 +639,7 @@
   function dress(v) {          /* the poster: once, and kept */
     if (v.dataset.dressed) return;
     v.dataset.dressed = '1';
-    v.poster = v.dataset.poster;
+    v.poster = v.dataset.poster; v.style.backgroundImage = "url('" + v.dataset.poster + "')";
     var im = document.createElement('img');
     im.className = 'still'; im.alt = ''; im.decoding = 'async'; im.draggable = false; im.src = v.dataset.poster;
     v.parentNode.appendChild(im); v.still = im;
@@ -726,7 +690,7 @@
         if (!blob) return;
         var old = v.dataset.still, url = URL.createObjectURL(blob);
         v.dataset.still = url; v.dataset.at = at;
-        v.poster = url;
+        v.poster = url; v.style.backgroundImage = "url('" + url + "')";
         if (v.still) v.still.src = url;
         if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 1000);
       }, 'image/jpeg', 0.86);
@@ -746,10 +710,9 @@
     if (fig.firstElementChild) return;
     var f = document.createElement('iframe');
     f.title = fig.dataset.title || ''; f.tabIndex = -1; f.setAttribute('scrolling', 'no'); f.src = fig.dataset.src;
-    f.addEventListener('load', function () { fig.classList.add('in'); });
     fig.appendChild(f);
   }
-  function unmount(fig) { var f = fig.firstElementChild; if (f) fig.removeChild(f); fig.classList.remove('in'); }
+  function unmount(fig) { var f = fig.firstElementChild; if (f) fig.removeChild(f); }
   if ('IntersectionObserver' in window) {
     /* Clips are held from further off than they play from. The coded pieces
        are whole running documents - canvases, physics, their own films - and
@@ -930,7 +893,7 @@
      The turn runs from the top of the page to the point where the first
      project has come up to its resting place under the wordmark, eased at
      both ends so it neither starts nor finishes abruptly. */
-  var root = document.documentElement, firstProject = document.querySelector('.project'), intro = document.querySelector('.intro');
+  var root = document.documentElement, firstProject = document.querySelector('.project');
   var lastT = -1;
   function turn() {
     var end = 1;
@@ -940,10 +903,7 @@
     }
     var x = Math.max(0, Math.min(1, window.scrollY / end));
     var t = Math.round(x * x * (3 - 2 * x) * 1000) / 1000;
-    if (t !== lastT) {
-      lastT = t; root.style.setProperty('--t', t);
-      if (intro) intro.classList.toggle('is-gone', t >= 1);     /* fully blurred out: not there at all */
-    }
+    if (t !== lastT) { lastT = t; root.style.setProperty('--t', t); }
   }
   window.addEventListener('scroll', turn, { passive: true });
   window.addEventListener('resize', turn, { passive: true });
@@ -963,11 +923,9 @@
       var link = n.parentNode.querySelector('.links');     /* the site link under the name goes with it */
       if (!wide.matches) { n.style.opacity = ''; if (link) { link.style.opacity = ''; link.style.visibility = ''; } return; }
       var room = n.getBoundingClientRect().top - floor;     /* px clear of the wordmark */
-      /* Gone while still well clear of the mark: fading from 84px away to nothing at 32px,
-         so even a fast scroll never brings the two close. */
-      var o = room >= 84 ? '' : String(Math.max(0, Math.min(1, (room - 32) / 52)).toFixed(3));
+      var o = room >= 18 ? '' : String(Math.max(0, room / 18));
       n.style.opacity = o;
-      if (link) { link.style.opacity = o; link.style.visibility = +o === 0 && o !== '' ? 'hidden' : ''; }
+      if (link) { link.style.opacity = o; link.style.visibility = o === '0' ? 'hidden' : ''; }
     });
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(fade); } }
@@ -1093,7 +1051,6 @@
 
 }());
 </script>
-<script src="md-mark.js?v=10" defer onerror="document.querySelector('.home').classList.add('no-mark')"></script>
-<script>addEventListener('load', function () { var h = document.querySelector('.home'); if (h && !h.classList.contains('has-mark')) h.classList.add('no-mark'); });</script>
+<script src="md-mark.js?v=2" defer></script>
 </body>
 </html>
