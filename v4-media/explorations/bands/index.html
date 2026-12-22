@@ -300,6 +300,13 @@ const NAMES = Object.keys(PRESETS), dotsEl = document.querySelector('.dots'), HO
 let slide = 0, since = 0, seen = true, clockT = 0, last = performance.now();
 function show(i) {
   slide = (i + NAMES.length) % NAMES.length; since = 0;
+  /* The clock goes back to zero with the figure. since was reset but clockT
+     was not, and clockT is what render() rides - the wave phase, the swell,
+     the drift - so each figure after the first came up part way through its
+     own motion. The pointer goes back to the middle for the same reason: the
+     lens and the ripple read from it, and it was left wherever the previous
+     figure's drift had carried it. */
+  clockT = 0; P.x = P.tx = W / 2; P.y = P.ty = H / 2;
   Object.assign(S, BASE, PRESETS[NAMES[slide]]); active = NAMES[slide]; loadCustom();
   [...dotsEl.children].forEach((b, j) => {
     b.classList.toggle('on', j === slide); b.setAttribute('aria-selected', j === slide); });
