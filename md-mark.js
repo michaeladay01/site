@@ -345,11 +345,14 @@ function draw(t) {
   line.setAttribute('d', d);
 }
 const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
-let now = 0, prev = null;
+// It opens on the three-quarter view that reads M then D, one turn into the loop,
+// and that is also the pose it holds when motion is reduced.
+const START = TURN;
+let now = START, prev = null;
 function frame(ts) {
   if (prev !== null && !(still && still.matches)) now = (now + Math.min(0.1, (ts - prev) / 1000)) % LOOP;
   prev = ts;
-  if (!document.hidden) draw(still && still.matches ? 0 : now);
+  if (!document.hidden) draw(still && still.matches ? START : now);
   requestAnimationFrame(frame);
 }
 window.mdMark = { seek: t => { now = ((t % LOOP) + LOOP) % LOOP; draw(now); }, loop: LOOP };
