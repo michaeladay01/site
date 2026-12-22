@@ -388,18 +388,30 @@
        one pair runs asymmetric so the rhythm is not all halves
 
      Nothing here distorts a piece: the slices crop, they do not stretch. */
-  :root{ --gut:10px }
+  /* The gutter stays at the page's own 14px. The first version cut it to
+     10 on the strength of a measurement that was simply wrong: I measured
+     the gaps between .frame elements only, which skips the .pair rows of
+     phones sitting between them, and read the pairs' own height as empty
+     space - hence "769px, 14px, 769px". Measured across every child of
+     .shots, this page already runs ONE 14px gutter down all seven slices,
+     which is the thing I claimed it lacked. Nothing to fix, so nothing
+     changed. */
+  :root{ --gut:14px }
 
-  .mid{max-width:1100px}
+  /* The column stays at the page's own 980px. The first version widened it
+     to 1100, which makes every piece bigger - the opposite of the complaint.
+     Porto Rocha's column is NARROWER than this page's, 70% of the window
+     against 77%, which is part of why more of their page fits at once. */
 
-  /* The title block is a slice now. Its 16vh/7vh margins were two of the
-     three gaps that made the page feel like islands. */
+  /* The opening is left exactly as it was: title, copy, link, and the air
+     around them, identical to the live page down to the pixel - lede at
+     204px, info sitting flush on the cover. The first version folded it
+     into the grid and the project lost its title card for nothing.
+
+     So what is actually left here is one change, not four: the page's three
+     slice heights become five. Everything else was already right. */
   .shots{display:grid;gap:var(--gut)}
   .pair{gap:var(--gut)}
-  .sl--text{margin:0;padding:34px 0 30px;max-width:46em}
-  .sl--text h1{margin:0 0 6px;font-size:15px;font-weight:600;letter-spacing:-.01em}
-  .sl--text p{margin:0 0 14px;font-size:15px;font-weight:500;color:#6a6a6a;
-    max-width:34em;letter-spacing:-.012em}
 
   /* ---- the height scale -------------------------------------------------
      Five values where there were two. The cover opens tallest, the film
@@ -421,11 +433,10 @@
   .sl--std > .frame{aspect-ratio:3/2}
   .sl--strip > .frame{aspect-ratio:1000/258}
 
-  /* The phone bands were sized by their contents, so they set their own
-     height and could not take part in the rhythm. Given an aspect they do. */
-  .pair .band{aspect-ratio:4/5;padding:0;align-items:center}
-  .pair .band .phone{width:52%}
-  .pair .band .chart-reel{width:58%}
+  /* The phone bands are left alone. Forcing them to 4:5 squeezed the phones
+     and pushed their contents past the screen - twenty elements overflowing
+     against one on the live page - and the lock screen's notification is
+     composed for the room it had. Rhythm is not worth cropping a piece for. */
 
   /* The asymmetric pair: the charts card wide, the lock screen narrow. A row
      of nothing but halves is its own kind of monotony. */
@@ -451,6 +462,14 @@
 
 
 
+    <section class="lede">
+      <h1>Eight Sleep</h1>
+    </section>
+    <section class="info">
+      <p>Defined the interaction and motion language for the Eight Sleep app, designing the moments, transitions and behaviours that bring the product to life. Alongside the design work, developed a motion system and guidelines to create a consistent, scalable approach across the team.</p>
+      <a class="visit" href="https://www.eightsleep.com" target="_blank" rel="noopener">eightsleep.com</a>
+    </section>
+
     <section class="shots">
       <!-- The case study opens on the same artwork its card shows, so the
            card expands straight into it: same image, same 3:2 crop, only the
@@ -460,15 +479,6 @@
       <div class="shot is-cover sl sl--hero">
         <img src="v4-media/eightsleep/tile.jpg" alt="Eight Sleep">
       </div>
-
-      <!-- The title and the copy are a slice of the grid now, not an island
-           above it. They sit under the cover so the card's match cut into
-           that image still lands first. -->
-      <section class="sl--text">
-        <h1>Eight Sleep</h1>
-        <p>Defined the interaction and motion language for the Eight Sleep app, designing the moments, transitions and behaviours that bring the product to life. Alongside the design work, developed a motion system and guidelines to create a consistent, scalable approach across the team.</p>
-        <a class="visit" href="https://www.eightsleep.com" target="_blank" rel="noopener">eightsleep.com</a>
-      </section>
 
       <!-- The film: the Eight Sleep pieces cut together as one loop, every cut
            a match cut. Built in animations/film.html and packaged by
