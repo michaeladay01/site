@@ -95,6 +95,12 @@
   .home span{display:block;font-size:var(--body);line-height:1;font-weight:400;letter-spacing:-.008em;white-space:nowrap;
     margin-top:calc(.12 * clamp(26px,3.4vw,46px) - .04em)}   /* undoes the link's lift; the M's top is as far from the top edge as its stem is from the left */
   .home:hover{color:color-mix(in srgb, #8a8a8a calc(var(--t) * 100%), #fff)}
+  /* The MD mark stands in for the name: md-mark.js puts a canvas in the link,
+     one line of the statement tall, drawn in the link's own colour so the
+     difference blend above still turns it dark on the page and light over a
+     slide. The name stays in the markup for readers and for no-JS. */
+  .home canvas{display:block}
+  .home.has-mark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
   /* ---- the envelope ------------------------------------------------------
      A rectangle and one fold, on a 24x17 board at a single hairline weight,
      sized in em so it sits on the wordmark's line like a glyph. It answers
@@ -275,7 +281,7 @@
 <body class="no-js" id="top">
 
 <header class="side">
-  <a class="home" href="#top"><span>Michaela Day</span></a>
+  <a class="home" href="#top" aria-label="Michaela Day" data-md-mark><span>Michaela Day</span></a>
   <a class="mail" href="mailto:studio@michaela.day" aria-label="Email Michaela" hidden>
     <svg viewBox="0 0 24 17" aria-hidden="true">
       <rect x=".75" y=".75" width="22.5" height="15.5" rx="1.5"/>
@@ -1046,5 +1052,6 @@
 
 }());
 </script>
+<script src="md-mark.js?v=1" defer></script>
 </body>
 </html>
