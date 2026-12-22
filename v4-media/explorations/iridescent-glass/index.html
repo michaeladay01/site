@@ -86,6 +86,9 @@
   <div class="row"><label>Refraction <b id="v-refract"></b></label><input id="refract" type="range" min="0" max="2.5" step="0.01"></div>
   <div class="row"><label>Edge glow <b id="v-edge"></b></label><input id="edge" type="range" min="0" max="2.5" step="0.01"></div>
   <div class="row"><label>Distortion <b id="v-distort"></b></label><input id="distort" type="range" min="0" max="2.5" step="0.01"></div>
+  <div class="row"><label>Depth <b id="v-depth"></b></label><input id="depth" type="range" min="0" max="2" step="0.01"></div>
+  <div class="row"><label>Sheen <b id="v-sheen"></b></label><input id="sheen" type="range" min="0" max="2" step="0.01"></div>
+  <div class="row"><label>Light spill <b id="v-spill"></b></label><input id="spill" type="range" min="0" max="2" step="0.01"></div>
   <h1 style="margin-top:16px">Optics</h1>
   <div class="row"><label>Blur amount <b id="v-blur"></b></label><input id="blur" type="range" min="0" max="1" step="0.005"></div>
   <div class="row"><label>Sharpness <b id="v-sharp"></b></label><input id="sharp" type="range" min="0" max="1" step="0.005"></div>
@@ -130,6 +133,9 @@ const DEFAULTS = {
   refract:   0.60,   // internal light bending
   edge:      0.22,   // luminous rim
   distort:   0.00,   // noise warp of the OUTLINE itself - keep 0 for exact marks
+  depth:     1.00,   // how strongly the light models the pillowed volume
+  sheen:     1.00,   // soft highlight on the lit bevel + glow through the far one
+  spill:     1.00,   // tinted pool of light the glass throws on the field
   blur:      0.80,   // max defocus radius
   sharp:     0.55,   // bias toward crisp (1 = never defocuses)
   bloom:     0.25,   // atmospheric bloom
@@ -149,7 +155,11 @@ const NOCYCLE = Q.get('cycle') === '0';
 
 const CONFIG = {
   background:   [0.853, 0.880, 0.983],  // measured from the reference
-  sdfSize:      1024,                   // distance-field resolution
+  sdfSize:      2048,                   // distance-field resolution
+  domeRadius:   0.100,                  // how far in from the edge the glass keeps curving (UV)
+  domeSoften:   9,                      // blur on the height field, in px at 1024; smooths creases
+  lightAngle:   2.2,                    // radians; resting light direction (upper left)
+  lightReach:   0.62,                   // how far off-axis the light sits (0 = head on)
   shapePadding: 0.20,                   // fraction of frame left empty
   shapeScale:   0.82,                   // silhouette size vs. viewport
   mips:         6,                      // pyramid levels
@@ -258,18 +268,62 @@ function edt2d(mask, size, want) {   // squared distance to nearest `want`
   return out;
 }
 
+// three separable box passes ~ a gaussian; in place
+function boxBlur3(src, N, r) {
+  const tmp = new Float32Array(N * N), w = 2 * r + 1;
+  const cl = v => v < 0 ? 0 : v > N - 1 ? N - 1 : v;
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < N; y++) {                    // rows: src -> tmp
+      const o = y * N; let s = 0;
+      for (let x = -r; x <= r; x++) s += src[o + cl(x)];
+      for (let x = 0; x < N; x++) {
+        tmp[o + x] = s / w;
+        s += src[o + cl(x + r + 1)] - src[o + cl(x - r)];
+      }
+    }
+    for (let x = 0; x < N; x++) {                    // columns: tmp -> src
+      let s = 0;
+      for (let y = -r; y <= r; y++) s += tmp[cl(y) * N + x];
+      for (let y = 0; y < N; y++) {
+        src[y * N + x] = s / w;
+        s += tmp[cl(y + r + 1) * N + x] - tmp[cl(y - r) * N + x];
+      }
+    }
+  }
+}
+
 function buildSDFTexture() {
   const N = CONFIG.sdfSize;
   const inside = rasteriseShape(N, CONFIG.svg, CONFIG.shapePadding);
   const dOut = edt2d(inside, N, 1);   // distance to shape, for outside pixels
   const dIn  = edt2d(inside, N, 0);   // distance to background, for inside pixels
-  const data = new Uint16Array(N * N);
+  const data = new Uint16Array(N * N * 2);
+  const hgt  = new Float32Array(N * N);
+  const dist = new Float32Array(N * N);
+  const R    = CONFIG.domeRadius;
   for (let i = 0; i < N * N; i++) {
     // signed, normalised to UV units: negative inside, positive outside
-    const d = (inside[i] ? -Math.sqrt(dIn[i]) : Math.sqrt(dOut[i])) / N;
-    data[i] = THREE.DataUtils.toHalfFloat(d);
+    // the half pixel puts the zero crossing ON the boundary between an
+    // inside and an outside pixel instead of at the centre of one of them
+    const d = (inside[i] ? 0.5 - Math.sqrt(dIn[i]) : Math.sqrt(dOut[i]) - 0.5) / N;
+    dist[i] = d;
+    // pillow profile: rises from the edge and is flat by depth R, so the
+    // slope is zero across the body and the light only models the bevel
+    const u = Math.min(1, Math.max(0, -d / R));
+    hgt[i] = 1 - (1 - u) * (1 - u);
   }
-  const tex = new THREE.DataTexture(data, N, N, THREE.RedFormat, THREE.HalfFloatType);
+  // The distance field creases along the medial axis (leaf, cusps). Blur
+  // the HEIGHT, not the distance, so the lit surface is smooth there.
+  boxBlur3(hgt, N, Math.max(1, Math.round(CONFIG.domeSoften * N / 1024)));
+  // A distance transform of a binary mask is stepped by up to half a pixel
+  // along any edge that is not axis-aligned. One pixel of blur takes the
+  // steps out; it moves the outline by far less than a screen pixel.
+  boxBlur3(dist, N, 1);
+  for (let i = 0; i < N * N; i++) {
+    data[i * 2]     = THREE.DataUtils.toHalfFloat(dist[i]);
+    data[i * 2 + 1] = THREE.DataUtils.toHalfFloat(hgt[i]);
+  }
+  const tex = new THREE.DataTexture(data, N, N, THREE.RGFormat, THREE.HalfFloatType);
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
@@ -322,6 +376,8 @@ const MATERIAL_FRAG = /* glsl */`
   uniform float uHueC, uHueA, uHueT, uCool, uEnv;
   uniform float uFront, uBack, uWipe, uSoft, uPres, uMode, uMotion;
   uniform float uCT, uHold, uHoldHue, uProg, uTravel, uFlat;
+  uniform float uDepth, uSheen;
+  uniform vec2  uLight;
 
   ${NOISE}
 
@@ -332,6 +388,7 @@ const MATERIAL_FRAG = /* glsl */`
   }
 
   float sdf(vec2 uv){ return texture2D(uSDF, uv).r; }
+  float hgt(vec2 uv){ return texture2D(uSDF, uv).g; }   // smoothed pillow height
 
   void main(){
     vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0) / uScale + 0.5;
@@ -418,6 +475,17 @@ const MATERIAL_FRAG = /* glsl */`
 
     vec2 refr = refract(-view, n, 1.0 / 1.47).xy * uRefract * 0.5;
 
+    // ── volume. A second, much broader normal from the pillow height, so a
+    //    light can model the form. Flat across the body, curving into the
+    //    edge. The light itself is moved from JS and never sits still.
+    float hs   = 2.5 / 1024.0;
+    vec2  hg   = vec2(hgt(sp + vec2(hs, 0.0)) - hgt(sp - vec2(hs, 0.0)),
+                      hgt(sp + vec2(0.0, hs)) - hgt(sp - vec2(0.0, hs))) / (2.0 * hs);
+    vec3  nH   = normalize(vec3(-hg * 0.048 * uDepth, 1.0));
+    vec3  L    = normalize(vec3(uLight, 0.80));
+    float bev  = 1.0 - nH.z;                 // 0 on the flat, rising into the bevel
+    float lit  = dot(nH.xy, L.xy);           // + facing the light, - facing away
+
     // ── colour: a narrow slice of the wheel, positioned by the motion
     float axis = axisBase + length(refr) * 0.9 + uEnv * 0.18 * w.x;
 
@@ -426,6 +494,10 @@ const MATERIAL_FRAG = /* glsl */`
     // the thin / diffuse material, not to a phase of the cycle.
 
     float soft   = uEnv;   // shared breathe envelope
+    // thin parts only cool and thin out while the form is diffusing. Held
+    // crisp, they are as solid as the body - otherwise the leaf tips and
+    // cusps show as pale streaks.
+    float thinK  = smoothstep(0.0, 0.5, uEnv);
     float spread = 0.04 + 0.10 * uIrid;   // hue arc across the form
     //    one-shot: sweeps from the entry hue to the resting hue during the
     //    entrance, then stays. No oscillation, so nothing travels back.
@@ -433,9 +505,13 @@ const MATERIAL_FRAG = /* glsl */`
                  + (1.0 - uProg) * uTravel;   // one pass across, then rest
     float phase  = base
                  + axis * spread * (1.0 - 0.88 * uFlat)
-                 + pow(1.0 - solid, 2.0) * uCool * 0.12
+                 + pow(1.0 - solid, 2.0) * uCool * 0.12 * thinK
                  + soft * uCool * 0.73
-                 + th * 0.03;
+                 + th * 0.03
+                 // thin film: hue depends on the angle to the light, so the
+                 // bevel runs gold where it faces the light and rose where it
+                 // turns away, and both move as the light does
+                 + uIrid * (lit * 0.15 - bev * 0.05);
 
     float det = 0.010 * uIrid;
     vec3 col = (spectrum(phase - det) + spectrum(phase) + spectrum(phase + det)) / 3.0;
@@ -451,11 +527,27 @@ const MATERIAL_FRAG = /* glsl */`
     col = mix(col, vec3(0.90, 0.89, 0.94) * (0.55 + 0.55 * lum), 0.06);
     col += fres * 0.05 * solid;   // suppress the spike at cusps
 
+    // ── light on the volume. Still milky: a broad soft sheen, not a hard
+    //    specular, and the far side glows with transmitted light instead of
+    //    going dark. Every term is zero on the flat of the body, so the
+    //    resting colour is untouched and only the form is drawn.
+    float dl = dot(nH, L) - L.z;
+    col *= 1.0 + uDepth * (dl > 0.0 ? dl * 0.55 : dl * 0.30);
+    vec3  Hh       = normalize(L + view);
+    float specFlat = pow(Hh.z, 11.0);
+    float spec     = max(pow(max(dot(nH, Hh), 0.0), 11.0) - specFlat, 0.0) / (1.0 - specFlat);
+    col += uSheen * spec * 0.24 * mix(vec3(1.0), spectrum(phase + 0.09), 0.40);
+    float trans = pow(clamp(-lit / (length(L.xy) + 1e-4), 0.0, 1.0), 1.5);
+    col += uSheen * trans * 0.26 * spectrum(phase - 0.05);
+
     // ── coverage; thin regions get a far wider falloff so they diffuse
-    float aa = uTexel * 1.6;
+    //    Edge width comes from the screen, not the field: fwidth(d) is one
+    //    screen pixel of distance, so the outline is exactly as sharp as the
+    //    display allows at any size.
+    float aa = max(fwidth(d), 1e-6) * 0.75;
     // ...and faded out where the form is thin: at a cusp the SDF gradient
     // is undefined, so gr flips and the offsets stamp coloured blocks.
-    vec2  co = gr * uTexel * 1.2 * (0.4 + uRefract) * solid;
+    vec2  co = gr * aa * 0.9 * (0.4 + uRefract) * solid;
     float aR = smoothstep(aa, -aa, sdf(sp + co));
     float aG = smoothstep(aa, -aa, d);
     float aB = smoothstep(aa, -aa, sdf(sp - co));
@@ -508,7 +600,7 @@ const MATERIAL_FRAG = /* glsl */`
       mask = smoothstep(0.0, 0.14, uPres * 1.25 - length(p - 0.5) * 1.55);
     }
 
-    float fade = (1.0 - 0.34 * uEnv) * mix(0.45, 1.0, solid) * mask;
+    float fade = (1.0 - 0.34 * uEnv) * mix(mix(1.0, 0.45, thinK), 1.0, solid) * mask;
 
     gl_FragColor = vec4(col * cvg * fade, a * fade);
   }
@@ -560,7 +652,8 @@ const COMPOSITE_FRAG = /* glsl */`
   varying vec2 vUv;
   uniform sampler2D uScene, uU0, uU1, uU2, uU3, uU4;
   uniform vec3  uBg;
-  uniform float uTime, uBlur, uSharp, uBloom, uAspect, uEnv, uBreathe;
+  uniform float uTime, uBlur, uSharp, uBloom, uAspect, uEnv, uBreathe, uSpill;
+  uniform vec2  uLight;
 
   ${NOISE}
 
@@ -610,7 +703,21 @@ const COMPOSITE_FRAG = /* glsl */`
     rgb = (rgb * (2.51 * rgb + 0.03)) / (rgb * (2.43 * rgb + 0.59) + 0.14);
     vec3 obj = pow(clamp(rgb, 0.0, 1.0), vec3(1.0 / 2.2));
 
-    gl_FragColor = vec4(uBg * (1.0 - a) + obj, 1.0);
+    // ── light through coloured glass lands on the field as a soft tinted
+    //    pool, thrown away from the light. Taken from the blur pyramid, so
+    //    it costs two taps and falls to exactly zero away from the form.
+    vec2  so   = uLight * vec2(1.0 / uAspect, 1.0) * 0.024;
+    vec4  sh   = texture2D(uU2, vUv + so) * 0.5 + texture2D(uU3, vUv + so * 1.5) * 0.5;
+    vec3  tint = pow(clamp(sh.rgb / max(sh.a, 1e-3), 0.0, 1.0), vec3(1.0 / 2.2));
+    float sa   = clamp(sh.a, 0.0, 1.0) * uSpill * 0.30;
+    vec3  bg   = uBg * mix(vec3(1.0), mix(vec3(0.82), tint, 0.65), sa);
+
+    // half an 8-bit step of noise, only where there is something to band
+    float dn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    vec3  o  = bg * (1.0 - a) + obj;
+    o += dn / 255.0 * smoothstep(0.0, 0.02, a + sa);
+
+    gl_FragColor = vec4(o, 1.0);
   }
 `;
 
@@ -723,6 +830,9 @@ const matPass = pass(MATERIAL_FRAG, {
   uRefract:{ value: P.refract },
   uEdge:   { value: P.edge },
   uDistort:{ value: P.distort },
+  uDepth:  { value: P.depth },
+  uSheen:  { value: P.sheen },
+  uLight:  { value: new THREE.Vector2(-0.36, 0.5) },
 });
 
 const downPass = pass(DOWN_FRAG, { uTex: { value: null }, uTexel: { value: new THREE.Vector2() } });
@@ -736,6 +846,7 @@ const compPass = pass(COMPOSITE_FRAG, {
   uTime: { value: 0 }, uAspect: { value: 1 },
   uBlur: { value: P.blur }, uSharp: { value: P.sharp }, uBloom: { value: P.bloom },
   uEnv: { value: 0 }, uBreathe: { value: P.breathe },
+  uSpill: { value: P.spill }, uLight: { value: matPass.uniforms.uLight.value },
 });
 
 const rtOpts = {
@@ -792,6 +903,18 @@ function noise1(x) {
 
 let playing = true, clockT = 0, colourClock = 0, last = performance.now();
 
+const light   = { x: Math.cos(CONFIG.lightAngle) * CONFIG.lightReach,
+                  y: Math.sin(CONFIG.lightAngle) * CONFIG.lightReach };
+const pointer = { x: 0, y: 0, t: -1e9, w: 0 };
+window.addEventListener('pointermove', e => {
+  if (e.target.closest && e.target.closest('#ui')) return;
+  let x = (e.clientX / window.innerWidth - 0.5) * 2.2;
+  let y = -(e.clientY / window.innerHeight - 0.5) * 2.2;
+  const m = Math.hypot(x, y);
+  if (m > 0.85) { x *= 0.85 / m; y *= 0.85 / m; }
+  pointer.x = x; pointer.y = y; pointer.t = performance.now();
+});
+
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min((now - last) / 1000, 1 / 20);
@@ -800,6 +923,19 @@ function frame(now) {
 
   matPass.uniforms.uTime.value  = clockT;
   compPass.uniforms.uTime.value = clockT;
+
+  // ── the light. Two incommensurate swings about its resting angle, so it
+  //    is always travelling and the held frame is never a finished one. A
+  //    cursor over the piece takes it over, then hands it back.
+  const la = CONFIG.lightAngle + 0.60 * Math.sin(clockT * 2 * Math.PI / 7.9)
+                               + 0.22 * Math.sin(clockT * 2 * Math.PI / 3.1 + 1.3);
+  const ax = Math.cos(la) * CONFIG.lightReach, ay = Math.sin(la) * CONFIG.lightReach;
+  const want = now - pointer.t < 2500 ? 1 : 0;
+  pointer.w += (want - pointer.w) * (1 - Math.exp(-dt * 3.0));
+  const tx = ax + (pointer.x - ax) * pointer.w, ty = ay + (pointer.y - ay) * pointer.w;
+  const k  = 1 - Math.exp(-dt * 6.0);
+  light.x += (tx - light.x) * k; light.y += (ty - light.y) * k;
+  matPass.uniforms.uLight.value.set(light.x, light.y);
 
   // ── breathe envelope: 0 = crisp and dense, 1 = diffused and luminous.
   //    Computed here, not in GLSL, so the material and the post chain are
@@ -936,6 +1072,9 @@ const BIND = {
   refract: [matPass,  'uRefract'],
   edge:    [matPass,  'uEdge'],
   distort: [matPass,  'uDistort'],
+  depth:   [matPass,  'uDepth'],
+  sheen:   [matPass,  'uSheen'],
+  spill:   [compPass, 'uSpill'],
   breathe: [compPass, 'uBreathe'],
   period:  [null,      'period'],   // JS-side: read from P each frame
   blur:    [compPass, 'uBlur'],
