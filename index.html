@@ -10,192 +10,1041 @@
 <meta property="og:description" content="Michaela Day is a motion designer in Paris working across brand and digital.">
 <meta property="og:image" content="v4-media/eightsleep/tile.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="favicon-180.png">
 <style>
+  /* ---- the grid -----------------------------------------------------------
+     Eight columns, one gutter, one margin. Everything on the page sits on a
+     column line: the name and the project list in columns 1-2, the writing in
+     the middle, and each project's rail from the writing's left edge out past the right
+     edge of the screen. Column 3 is left empty on purpose; it is the air
+     between the list and the work. */
   :root{
-    --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9;
-    --head:#6a6a6a;  /* nav and role in the top bar: darker than --mute */
-    --ease:cubic-bezier(.22,.8,.3,1);
+    /* The page lands on a dark warm-neutral grey and turns to white as the
+       first project is scrolled up into place. --t is that turn, 0 to 1,
+       written by the script from the scroll position; every colour that has
+       to survive both grounds is a mix along it, so the type goes from light
+       to ink in step with the paper going from dark to white. */
+    --t:0;
+    --dusk:#3e3d3f;
+    --paper:color-mix(in srgb, #fff calc(var(--t) * 100%), var(--dusk));
+    --ink:color-mix(in srgb, #0c0c0c calc(var(--t) * 100%), #f4f4f2);
+    --mute:color-mix(in srgb, #757575 calc(var(--t) * 100%), #a9a8aa);
+    --line:#e6e6e6; --well:#f3f3f3;
+    --m:clamp(16px,2.8vw,56px);          /* page margin */
+    --g:clamp(10px,1.25vw,24px);         /* gutter */
+    --col:calc((100vw - 2*var(--m) - 7*var(--g)) / 8);
+    --body:clamp(16px,1.2vw,22px);       /* text size */
+    /* The write-up is three columns wide at most, and sits in the exact middle
+       of the page: half a column in from the column-3 line, which is a line of
+       the same grid at twice the count. The work and the statement start on
+       its left edge. */
+    --text-w:min(calc(27 * var(--body)), calc(3*var(--col) + 2*var(--g)));
+    --x3:calc(50vw - var(--text-w) / 2);
+    --gap:6px;                           /* between slides */
+    --r:5px;--r-s:2.5px;
+    --rail-h:min(58vh, calc((100vw - var(--x3)) * .465));
+    --ease:cubic-bezier(.5,0,0,1);
+  }
+  /* ---- corner smoothing ----------------------------------------------
+     Where the browser can draw a superellipse, every rounded corner on the
+     page is one: the curve eases out of the straight edge instead of meeting
+     it at a tangent. A squircle reads tighter than a circular arc of the same
+     radius, so the radius grows with it to keep the corner the same size to
+     the eye. Elsewhere the plain arc stays. */
+  @supports (corner-shape:squircle){
+    :root{--r:10px;--r-s:5px}
+    .slide,.strip .frames img{corner-shape:squircle}
   }
   *{box-sizing:border-box}
-  html{-webkit-font-smoothing:antialiased}
+  html{background:var(--paper);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--paper);color:var(--ink);
-    /* Helvetica Neue, deliberately - not Inter. Naming Inter here meant
-     the page rendered in whichever of the two happened to be loaded:
-     the fallback at rest, and Inter while a project was open, because
-     the overlay appends that project's font link to this document.
-     Leaving Inter out of the stack settles it for good. */
     font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    font-size:14px;line-height:1.45}
+    font-size:var(--body);font-weight:400;line-height:1.42;letter-spacing:-.008em}
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:1500px;margin:0 auto;
-    padding:0 calc(28px + env(safe-area-inset-right, 0px))
-           0 calc(28px + env(safe-area-inset-left, 0px))}
+  h1,h2,p,ol,ul,figure{margin:0;padding:0;font:inherit}
+  ol,ul{list-style:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;letter-spacing:inherit}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+  ::selection{background:rgba(12,12,12,.12)}
 
-  /* ---- header: the name is small now, the work is the page ---- */
-  /* viewport-fit=cover lets the page run under the status bar and the home
-     indicator, which is the only way a full-height drawer can reach the
-     edges of the screen. The cost is that everything near an edge has to say
-     how much room the device needs; env() is 0 on anything that has none. */
-  header{display:flex;align-items:flex-start;justify-content:space-between;
-    gap:24px;padding:calc(22px + env(safe-area-inset-top, 0px)) 0 0}
-  /* The wordmark is set the way the bio is set - same weight, same tight
-     letter-spacing - just smaller. It is the one piece of type that should
-     feel like it belongs to the writing rather than to the furniture. */
-  /* One size across the whole header - wordmark, nav and role - with colour
-     doing the hierarchy instead of scale. Fewer type settings reads as more
-     contemporary; the wordmark earns its place by being the only one in ink. */
-  .id{font-size:15px;font-weight:500;letter-spacing:0;line-height:1;
-    color:inherit;text-decoration:none}
-  a.id:hover{opacity:.55}
-  @media (hover:none){
-    header .id, header nav a{ padding:13px 8px; margin:-13px -8px; }
-  }
-  /* The nav sits beside the wordmark rather than in the middle of the header:
-     margin-right:auto takes the slack, so the links group to the left and
-     everything after them is pushed to the far edge. */
-  header{align-items:baseline}
-  header nav{display:flex;gap:20px;font-size:15px;font-weight:500;
-    color:var(--head);margin-right:auto}
-  header nav a:hover{color:var(--ink)}
-  .where{font-size:15px;font-weight:500;color:var(--head);text-align:right}
-  @media (max-width:620px){ .where{display:none} }
-  @media (max-width:620px){ .id{font-size:15px} }
+  .grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--g)}
+  main{padding:calc(var(--m) + env(safe-area-inset-top,0px)) var(--m) 0}
 
-  /* ---- statement, set large the way MW does it ---- */
-  .statement{max-width:21em;margin:16vh 0 14vh;
-    font-size:clamp(26px,3.4vw,46px);line-height:1.04;letter-spacing:-.025em;font-weight:500;
+  /* ---- left: the name, and under it every project ---- */
+  .side{position:fixed;z-index:20;top:calc(var(--m) + env(safe-area-inset-top,0px));left:var(--m);
+    color:color-mix(in srgb, #fff calc(var(--t) * 100%), #e7e6e9);mix-blend-mode:difference}
+  /* Drawn in difference, white comes out black on the white page and light
+     over a dark slide, so the mark stays readable whatever the rails slide
+     underneath it. On the dark landing ground a slightly lower value lands on
+     the light grey, hence the mix; from there it darkens steadily to black as
+     the ground turns white. */
+  .side{display:flex;align-items:center;gap:.5em}
+  /* The monogram: a high-contrast M with splayed legs standing through a
+     wide D. Heavy strokes against light ones, flat-cut tops, flat feet; the
+     M's centre point ends on the D's bottom edge so the two letters join. */
+  /* The mark is set as if it were the first capital of the statement: the
+     link takes the statement's type size and leading, and the mark is one
+     cap-height tall and sits on that line's baseline. */
+  .home{display:block;transition:color .2s;margin-top:-.12em;
+    font-size:clamp(26px,3.4vw,46px);line-height:1.04;font-weight:500}
+  /* The name, at the size of the project names beneath it, sitting on the
+     baseline of the heading's first line. */
+  .home span{display:block;font-size:var(--body);line-height:1;font-weight:400;letter-spacing:-.008em;white-space:nowrap;
+    margin-top:calc(.12 * clamp(26px,3.4vw,46px) - .04em)}   /* undoes the link's lift; the M's top is as far from the top edge as its stem is from the left */
+  .home:hover{color:color-mix(in srgb, #8a8a8a calc(var(--t) * 100%), #fff)}
+  /* ---- the envelope ------------------------------------------------------
+     A rectangle and one fold, on a 24x17 board at a single hairline weight,
+     sized in em so it sits on the wordmark's line like a glyph. It answers
+     the pointer the way the name does: with colour, nothing else. */
+  .mail[hidden]{display:none}
+  .mail{display:inline-flex;padding:.35em;margin:-.35em;transition:color .2s}
+  .mail svg{display:block;width:1.08em;height:auto;overflow:visible}
+  .mail path,.mail rect{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linejoin:round;
+    vector-effect:non-scaling-stroke}
+  .mail:hover{color:#f3f3f3}
+
+  /* ---- the writing: one narrow measure in the middle of the page ---- */
+  /* The statement is the one piece of display type on the page: set large and
+     tight at a medium weight, the way the site had it before. The role is in
+     ink and the rest sits back in grey, so colour carries the emphasis and
+     the line keeps a single weight. It starts on the same column line as the
+     work beneath it. */
+  /* On landing, the first project's name sits as far above the bottom of the
+     window as the mark sits below the top of it. The statement's block takes
+     whatever height makes that so: the window, less the top margin, the rail,
+     the drop from the rail to the name's baseline, and the mark's own inset. */
+  .intro{--fs:clamp(26px,3.4vw,46px);grid-column:1 / -1;margin-left:calc(var(--x3) - var(--m));
+    height:calc(100vh - 2*var(--m) - .0573*var(--fs) - var(--rail-h) - 2.141em - 2*env(safe-area-inset-top,0px));
+    min-height:calc(3.2*var(--fs) + 16px)}
+  .intro p{max-width:19em;margin-top:-.12em;text-wrap:balance;
+    font-size:clamp(26px,3.4vw,46px);line-height:1.04;letter-spacing:-.035em;font-weight:500;
     color:var(--mute)}
-  /* The role is what the line is about, so it is the part set in ink and the
-     rest sits back in grey - the same grey as the rest of the page. Colour
-     carries it rather than weight: one weight through the sentence reads
-     quieter than a bold half, and the line keeps a single texture. */
-  .statement strong{font-weight:inherit;color:var(--ink)}
+  .intro strong{font-weight:inherit;color:var(--ink)}
+  /* Hand kerning. The script sets the heading letter by letter: each letter is
+     its own box, so the browser kerns nothing between them, and the space
+     after each one is given outright - the font's own kerning for that pair,
+     measured, plus any correction from the table. */
+  .intro .w{white-space:nowrap}
+  .intro .c{display:inline-block}
+  .intro .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;-webkit-user-select:none;user-select:none}
 
-  /* ---- work: stills, consistent crop, two aligned columns ---- */
-  .work{display:grid;grid-template-columns:1fr 1fr;gap:9vh 26px}
-  .card{display:block}
-  .shot{aspect-ratio:3/2;overflow:hidden;background:#f3f3f3}
-  .shot img{width:100%;height:100%;object-fit:cover;display:block;
-    transition:transform .7s var(--ease)}
-  .card:hover .shot img{transform:scale(1.014)}
-  .hd{display:flex;align-items:baseline;justify-content:space-between;
-    gap:16px;margin-top:13px}
-  .nm{font-size:15px;font-weight:600;letter-spacing:-.01em}
-  .nm .out{font-size:11.5px;font-weight:400;color:var(--mute);margin-left:7px}
-  .yr{font-size:11.5px;color:var(--mute)}
+  /* ---- a project: its rail, then its words ---- */
+  .project{--top:calc(var(--m) + 2.84em + env(safe-area-inset-top,0px));
+    grid-column:1 / -1;display:grid;grid-template-columns:subgrid;
+    scroll-margin-top:var(--top);
+    margin-bottom:clamp(64px,13vh,160px)}
+  /* The client's name sits in the left columns on the first line of the
+     write-up, so the two read as one row: who it was for, then what was done. */
+  .name{grid-column:1 / span 2;grid-row:2;align-self:start;margin-top:1.1em;
+    width:max-content;max-width:100%;transition:opacity .12s linear}
+  /* The rail spans the whole screen. It starts on the writing's left edge because
+     of its padding, not because anything clips it there, so slides pushed
+     left stay in view all the way to the edge. */
+  .rail{grid-column:1 / -1;grid-row:1;margin:0 calc(-1*var(--m));padding-left:var(--x3);height:var(--h, var(--rail-h));
+    display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;
+    overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+    /* Each slide comes to rest with its left edge on the text's column line. */
+    scroll-snap-type:x mandatory;scroll-padding-left:var(--x3);
+    scrollbar-width:none;cursor:grab;
+    -webkit-user-select:none;user-select:none;touch-action:pan-x pan-y;outline-offset:6px}
+  .rail::-webkit-scrollbar{display:none}
+  .rail::after{content:"";flex:none;width:calc(var(--end, var(--m)) - var(--gap))}
+  .rail.is-grabbing{cursor:grabbing}
+  .slide{position:relative;flex:none;height:100%;aspect-ratio:var(--ar);border-radius:var(--r);overflow:hidden;
+    background:var(--well);isolation:isolate}
+  .slide{scroll-snap-align:start}
+  .slide img,.slide video,.slide picture{display:block;width:100%;height:100%}
+  /* A coded piece, running in its own document so its styles stay its own.
+     It ignores the pointer: the rail underneath is what a drag is for. */
+  .slide.live{background:#0a0a0b}
+  .slide.live.band{background:#f3f3f4}
+  .slide.live iframe{display:block;width:100%;height:100%;border:0;pointer-events:none}
+  /* A contact sheet: eight frames off one clip, with their timings. */
+  .slide.strip{background:var(--well);display:grid;place-items:center}
+  .strip .frames{width:88%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1em .5em}
+  .strip .frames figure{display:block}
+  .strip .frames img{aspect-ratio:16/9;height:auto;border-radius:var(--r-s)}
+  .strip figcaption{margin-top:.5em;font-size:.68em;line-height:1;color:var(--mute);font-variant-numeric:tabular-nums}
+  .slide img,.slide video{object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+  /* The poster is also painted as the clip's own background. A browser drops
+     the poster the instant playback is asked for, which can be a few frames
+     before it has a picture to show; without this the slide blinks empty in
+     between. With it, the still simply starts moving. */
+  .slide video{background-size:cover;background-position:center;background-repeat:no-repeat}
+  /* A clip that holds a source keeps a layer of its own, so starting to play
+     never moves it between layers - a move that can drop a frame to blank. */
+  .slide video[data-on]{transform:translateZ(0)}
+  /* Every clip sits under a still of itself. The still is only taken away once
+     the clip has really put moving frames on the screen, and it comes back
+     whenever the clip is let go - so whatever the browser does with the video
+     underneath while it loads, starts or seeks, the slide never goes empty. */
+  .slide .still{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover}
+  .slide .still.off{visibility:hidden}
+  .slide noscript img{position:absolute;inset:0}
+  .about{grid-column:1 / -1;grid-row:2;margin-top:1.1em;margin-left:calc(var(--x3) - var(--m));width:var(--text-w)}
+  .about > *{max-width:27em}
+  /* Expand: at the far end of the write-up's first line. It gives the
+     project the whole window: the rail grows until the words sit along the
+     bottom edge. Scrolling the page away lets it go again. */
+  .expand,.go{grid-column:8;grid-row:2;justify-self:end;align-self:start;margin-top:1.1em;
+    display:flex;align-items:center;height:1.42em;padding:0 .5em;margin-right:-.5em;
+    color:var(--mute);transition:color .2s}
+  .expand:hover,.go:hover{color:var(--ink)}
+  /* A project with one slide has nothing to expand: the same corner holds an
+     arrow out to the case study. */
+  .go{text-decoration:none}
+  .expand svg{display:block;width:.8em;height:.8em;fill:none;stroke:currentColor;stroke-width:1;overflow:visible}
+  .expand .in,.expand[aria-expanded="true"] .out{display:none}
+  .expand[aria-expanded="true"] .in{display:inline}
+  .no-js .expand{display:none}
+  /* Expanded, the slides come to rest as far from the left of the window as
+     the rail is from the top of it, so the corner is square. */
+  .project.is-open .rail{padding-left:round(calc(var(--m) / 3), 1px);scroll-padding-left:round(calc(var(--m) / 3), 1px)}
+  @supports not (width:round(1px, 1px)){
+    .project.is-open .rail{padding-left:calc(var(--m) / 3);scroll-padding-left:calc(var(--m) / 3)}
+  }
+  .about p{text-wrap:pretty}
+  .about .credit{color:var(--mute)}
+  /* The way out to the site sits in the name's column, on the line under the name. */
+  .links{grid-column:1 / span 2;grid-row:2;align-self:start;margin-top:calc(1.1em + 1.42em);
+    display:flex;flex-wrap:wrap;gap:0 1.4em;color:var(--mute);transition:opacity .12s linear;
+    opacity:var(--t, 1)}   /* not there on the grey landing; arrives as the page turns white */
+  .links a{transition:color .2s}
+  .links a:hover{color:var(--ink)}
+  /* The up-right arrow is drawn, not typed. Helvetica Neue has no such glyph,
+     so a typed one is borrowed from whatever other face the browser picks,
+     and comes out a different shape and weight from one machine to the next.
+     This is one drawing, in the text's colour, sized to its x-height. */
+  .links a::after,.go span{content:"";display:inline-block;width:.7em;height:.7em;margin-left:.24em;vertical-align:-.01em;
+    background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M2.2 9.8 9.6 2.4M3.6 2.4h6v6'/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M2.2 9.8 9.6 2.4M3.6 2.4h6v6'/%3E%3C/svg%3E") center / contain no-repeat}
+  .links a[href$=".html"]::after{transform:rotate(45deg)}
+  .go span{margin-left:0}
 
   /* ---- footer ---- */
-  /* No rule above the footer: the space does the separating. */
-  footer{margin:18vh 0 40px;padding-top:22px}
-  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  /* Headings and items share one size and one weight. Only colour separates
-     them - the heading is grey, its items are ink. */
-  .cols h4{margin:0 0 9px;font-size:12.5px;font-weight:400;color:var(--mute);
-    letter-spacing:0}
-  .cols li{list-style:none;font-size:12.5px;font-weight:400;line-height:1.75}
-  .cols ul{margin:0;padding:0}
-  /* a{} above strips every link on the page, so the footer links need their
-     own mark: a rule under them that fills in on hover, the same gesture as
-     the .visit link on a case study. */
-  .cols li a{border-bottom:1px solid var(--line);padding-bottom:1px;
-    transition:border-color 180ms ease}
-  .cols li a:hover{border-bottom-color:var(--ink)}
-  @media(max-width:860px){
-    /* Tighter on a phone. These are vh units, so on a tall screen 7vh came
-       out at 57px between a card's name and the next card's artwork - a
-       desktop interval read on a device a third the width. */
-    .work{grid-template-columns:1fr;gap:5vh 0}
-    .cols{grid-template-columns:1fr 1fr}
-    .statement{margin:7vh 0 6vh}
+  /* The footer starts on the same left edge as every write-up above it, and
+     its two columns split that write-up's width in half. */
+  footer{grid-column:1 / -1;margin-left:calc(var(--x3) - var(--m));display:grid;grid-template-columns:repeat(2,calc((var(--text-w) - var(--g)) / 2));column-gap:var(--g);
+    row-gap:2.4em;padding:0 0 var(--m)}
+  footer > div{grid-column:span 1}
+  footer .label{color:var(--mute);margin-bottom:.4em}
+  footer a{transition:color .2s}
+  footer a:hover{color:var(--mute)}
+  .legal{grid-column:1 / -1 !important;color:var(--mute);margin-top:3em}
+
+  /* ---- the rails arrive quietly ---- */
+  .rail{opacity:0;transition:opacity .6s ease}
+  .rail.is-ready{opacity:1}
+  .no-js .rail{opacity:1}
+
+  /* ---- narrower than a laptop: one column of thought, rails edge to edge ---- */
+  @media (max-width:899px){
+    :root{--rail-h:min(56vh, 74vw)}
+    main{padding-top:calc(var(--m) + 4.2em + env(safe-area-inset-top,0px))}
+    .side{position:absolute;right:var(--m);color:var(--ink);mix-blend-mode:normal}   /* scrolls away with the page: no sticky header on a phone */
+    .home:hover{color:var(--ink)}
+    .mail,.mail:hover{color:var(--mute)}
+    .project{--top:calc(var(--m) + env(safe-area-inset-top,0px))}
+    /* On a phone a rail is only as tall as lets its widest slide fit across the
+       screen, with a sliver of the next one showing when there is a next one.
+       A landscape picture is seen whole, not as its left half. */
+    .project{--peek:26px;--rail-h:min(56vh, calc((100vw - 2*var(--m) - var(--peek)) / var(--w, 1.5)))}
+    .project.solo{--peek:0px}
+    .name{grid-column:1 / -1}
+    .go{grid-column:1 / -1}
+    /* No expanding on a phone: a rail already fits the screen, and a taller one
+       would show a landscape slide as a strip of its middle. */
+    .expand{display:none}
+    .links{grid-column:1 / -1;grid-row:3;margin-top:0}
+    .about{grid-row:4;margin-top:.7em}
+    .intro,.about{grid-column:1 / -1;margin-left:0;width:auto}
+    .intro{height:auto;min-height:0;padding-bottom:clamp(40px,7vh,72px)}
+    .rail{padding-left:var(--m);scroll-padding-left:var(--m)}
+    .project{margin-bottom:clamp(48px,9vh,96px)}
+    footer{grid-column:1 / -1;margin-left:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+    footer > div,footer > div:last-child{grid-column:span 1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rail{transition:none}
+    html{scroll-behavior:auto}
   }
 </style>
-<link rel="stylesheet" href="overlay.css?v=75">
 </head>
-<body>
-<div class="wrap">
+<body class="no-js" id="top">
 
-  <header>
-    <a class="id" href="index.html">Michaela&nbsp;Day</a>
-    <nav>
-      <a href="explorations.html">Explorations</a>
-      <a href="mailto:studio@michaela.day">Contact</a>
-    </nav>
-    <div class="where">Motion Designer, Paris</div>
-  </header>
+<header class="side">
+  <a class="home" href="#top"><span>Michaela Day</span></a>
+  <a class="mail" href="mailto:studio@michaela.day" aria-label="Email Michaela" hidden>
+    <svg viewBox="0 0 24 17" aria-hidden="true">
+      <rect x=".75" y=".75" width="22.5" height="15.5" rx="1.5"/>
+      <path d="M1.2 1.6 12 9.6 22.8 1.6"/>
+    </svg>
+  </a>
+</header>
 
-  <p class="statement"><strong>Motion designer</strong> working across identity,
-    digital experiences and creative technology.</p>
+<main class="grid">
 
-  <div class="work">
-
-    <a class="card" href="https://mouthwash.studio/project/lululemon/" target="_blank" rel="noopener">
-      <div class="shot"><picture><source srcset="v3-media/credited/lululemon-840.avif 840w, v3-media/credited/lululemon-1260.avif 1260w, v3-media/credited/lululemon.avif 1800w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/avif"><source srcset="v3-media/credited/lululemon-840.webp 840w, v3-media/credited/lululemon-1260.webp 1260w, v3-media/credited/lululemon.webp 1800w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v3-media/credited/lululemon.jpg" alt="lululemon" fetchpriority="high" decoding="async" srcset="v3-media/credited/lululemon-840.jpg 840w, v3-media/credited/lululemon.jpg 1800w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
-      <div class="hd"><span class="nm">lululemon<span class="out">MOUTHWASH Studio</span></span></div>
-    </a>
-
-    <a class="card" href="eight-sleep.html">
-      <div class="shot"><picture><source srcset="v4-media/eightsleep/tile-840.webp 840w, v4-media/eightsleep/tile.webp 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v4-media/eightsleep/tile.jpg" alt="Eight Sleep" loading="lazy" decoding="async" srcset="v4-media/eightsleep/tile-840.jpg 840w, v4-media/eightsleep/tile.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
-      <div class="hd"><span class="nm">Eight Sleep</span></div>
-    </a>
-
-    <a class="card" href="bocci.html">
-      <div class="shot"><img src="v4-media/bocci/tile.svg" alt="Bocci" loading="lazy" decoding="async"></div>
-      <div class="hd"><span class="nm">Bocci</span></div>
-    </a>
-
-    <a class="card" href="https://mouthwash.studio/project/questrade/" target="_blank" rel="noopener">
-      <div class="shot"><picture><source srcset="v4-media/questrade/tile-840.avif 840w, v4-media/questrade/tile-1260.avif 1260w, v4-media/questrade/tile.avif 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/avif"><source srcset="v4-media/questrade/tile-840.webp 840w, v4-media/questrade/tile-1260.webp 1260w, v4-media/questrade/tile.webp 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v4-media/questrade/tile.jpg" alt="Questrade" loading="lazy" decoding="async" srcset="v4-media/questrade/tile-840.jpg 840w, v4-media/questrade/tile.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
-      <div class="hd"><span class="nm">Questrade<span class="out">MOUTHWASH Studio</span></span></div>
-    </a>
-
-    <a class="card" href="runnit.html">
-      <div class="shot"><picture><source srcset="v4-media/stills/runnit-lockup-840.avif 840w, v4-media/stills/runnit-lockup-1260.avif 1260w, v4-media/stills/runnit-lockup.avif 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/avif"><source srcset="v4-media/stills/runnit-lockup-840.webp 840w, v4-media/stills/runnit-lockup-1260.webp 1260w, v4-media/stills/runnit-lockup.webp 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v4-media/stills/runnit-lockup.jpg" alt="Runnit" loading="lazy" decoding="async" srcset="v4-media/stills/runnit-lockup-840.jpg 840w, v4-media/stills/runnit-lockup.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
-      <div class="hd"><span class="nm">Runnit</span></div>
-    </a>
-
-    <a class="card" href="maeve.html">
-      <div class="shot"><img src="v4-media/maeve/tile.svg" alt="Maeve" loading="lazy" decoding="async"></div>
-      <div class="hd"><span class="nm">Maeve</span></div>
-    </a>
-
-    <a class="card" href="rain.html">
-      <div class="shot"><img src="v4-media/rain/tile.svg" alt="Rain" loading="lazy" decoding="async"></div>
-      <div class="hd"><span class="nm">Rain</span></div>
-    </a>
-
-    <a class="card" href="specter.html">
-      <div class="shot"><picture><source srcset="v4-media/specter/tile-840.webp 840w, v4-media/specter/tile.webp 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v4-media/specter/tile.jpg" alt="Specter" loading="lazy" decoding="async" srcset="v4-media/specter/tile-840.jpg 840w, v4-media/specter/tile.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
-      <div class="hd"><span class="nm">Specter</span></div>
-    </a>
-
+  <div class="intro">
+    <h1 hidden>Michaela Day</h1>
+    <p data-kern='{"rk":0.035,"ro":0.03,"ty":0.03,"di":-0.025,"ri":0.03,"an":0.03,"re":0.03,"hn":-0.025,"gy":0.03,"ig":-0.01,"gi":-0.01}'><strong>Motion designer</strong> working across identity, digital experiences and creative technology.</p>
   </div>
 
-  <footer>
-    <div class="cols">
-      <div>
-        <h4>Selected clients</h4>
-        <ul><li>Lululemon</li><li>Sesame</li><li>Eight Sleep</li><li>Rain</li>
-            <li>Bocci</li><li>Maeve</li><li>Programme</li><li>Runnit</li><li>Specter</li></ul>
-      </div>
-      <div>
-        <h4>Collaborators</h4>
-        <ul>
-          <li><a href="https://mouthwash.studio" target="_blank" rel="noopener">MOUTHWASH Studio</a></li>
-          <li><a href="https://studiofrith.com" target="_blank" rel="noopener">Studio Frith</a></li>
-          <li><a href="https://view-source.com" target="_blank" rel="noopener">ViewSource</a></li>
-          <li><a href="https://otk.studio" target="_blank" rel="noopener">OTK Studio</a></li>
-          <li><a href="https://link-kit.com/robertjamespowell" target="_blank" rel="noopener">Go Design Lab</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Contact</h4>
-        <ul><li><a href="mailto:studio@michaela.day">studio@michaela.day</a></li></ul>
-      </div>
+  <section class="project solo" id="lululemon" aria-labelledby="lululemon-h" style="--w:1.7769">
+    <div class="rail" tabindex="0" role="group" aria-label="lululemon — scroll sideways">
+      <figure class="slide" style="--ar:1800/1013"><picture><source srcset="v3-media/credited/lululemon-840.avif 840w, v3-media/credited/lululemon-1260.avif 1260w, v3-media/credited/lululemon.avif 1800w" sizes="(max-width: 899px) 90vw, 55vw" type="image/avif"><source srcset="v3-media/credited/lululemon-840.webp 840w, v3-media/credited/lululemon-1260.webp 1260w, v3-media/credited/lululemon.webp 1800w" sizes="(max-width: 899px) 90vw, 55vw" type="image/webp"><img src="v3-media/credited/lululemon.jpg" alt="lululemon" fetchpriority="high" decoding="async" draggable="false"></picture></figure>
     </div>
+    <h2 class="name" id="lululemon-h">lululemon</h2>
+    <div class="about">
+      <p>Creative technology for lululemon’s brand identity with MOUTHWASH Studio, working as part of the team behind the new visual and motion system for the brand.</p>
+    </div>
+    <p class="links"><a href="https://mouthwash.studio/project/lululemon/" target="_blank" rel="noopener">mouthwash.studio</a></p>
+    <a class="go" href="https://mouthwash.studio/project/lululemon/" target="_blank" rel="noopener" aria-label="lululemon case study on mouthwash.studio"><span aria-hidden="true"></span></a>
+  </section>
+
+  <section class="project" id="eight-sleep" aria-labelledby="eight-sleep-h" style="--w:1.5000">
+    <div class="rail" tabindex="0" role="group" aria-label="Eight Sleep — scroll sideways">
+      <figure class="slide" style="--ar:3/2"><picture><source srcset="v4-media/eightsleep/tile-840.webp 840w, v4-media/eightsleep/tile.webp 1680w" sizes="(max-width: 899px) 90vw, 55vw" type="image/webp"><img src="v4-media/eightsleep/tile.jpg" alt="Eight Sleep" loading="lazy" decoding="async" draggable="false"></picture></figure>
+      <figure class="slide live" style="--ar:3/2" data-src="eight-sleep-piece.html?p=film" data-title="Eight Sleep film"></figure>
+      <figure class="slide live band" style="--ar:16/25" data-src="eight-sleep-piece.html?p=temperature" data-title="Temperature picker"></figure>
+      <figure class="slide live" style="--ar:3/2" data-src="eight-sleep-piece.html?p=star" data-title="Starfield"></figure>
+      <figure class="slide live band" style="--ar:16/25" data-src="eight-sleep-piece.html?p=thermostat" data-title="Thermostat card"></figure>
+      <figure class="slide live" style="--ar:3/2" data-src="eight-sleep-piece.html?p=sleepscore" data-title="Sleep Fitness Score"></figure>
+      <figure class="slide live" style="--ar:3/2" data-src="eight-sleep-piece.html?p=globe-wide" data-title="Jet lag protocol"></figure>
+      <figure class="slide live band" style="--ar:16/25" data-src="eight-sleep-piece.html?p=charts" data-title="Chart cards"></figure>
+      <figure class="slide live band" style="--ar:16/25" data-src="eight-sleep-piece.html?p=notify" data-title="Lock screen notifications"></figure>
+      <figure class="slide live" style="--ar:3/2" data-src="eight-sleep-piece.html?p=protocol" data-title="Protocol"></figure>
+      <figure class="slide live" style="--ar:3/2" data-src="eight-sleep-piece.html?p=chips" data-title="Goal chips"></figure>
+    </div>
+    <h2 class="name" id="eight-sleep-h">Eight Sleep</h2>
+    <div class="about">
+      <p>Defined the interaction and motion language for the Eight Sleep app, designing the moments, transitions and behaviours that bring the product to life. Alongside the design work, developed a motion system and guidelines to create a consistent, scalable approach across the team.</p>
+    </div>
+    <p class="links"><a href="https://www.eightsleep.com" target="_blank" rel="noopener">eightsleep.com</a></p>
+    <button class="expand" type="button" aria-expanded="false" aria-label="Expand Eight Sleep">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path class="out" d="M7.5 1.5h3v3M4.5 10.5h-3v-3"/><path class="in" d="M10.5 4.5h-3v-3M1.5 7.5h3v3"/></svg>
+    </button>
+  </section>
+
+  <section class="project" id="bocci" aria-labelledby="bocci-h" style="--w:1.7778">
+    <div class="rail" tabindex="0" role="group" aria-label="Bocci — scroll sideways">
+      <figure class="slide" style="--ar:3/2"><img src="v4-media/bocci/tile.svg" alt="Bocci" loading="lazy" decoding="async" draggable="false"></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/bocci/mark.jpg" data-mp4="media/bocci/mark.mp4" data-webm="media/bocci/mark.webm" disablepictureinpicture></video><noscript><img src="media/bocci/mark.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide strip" style="--ar:16/9"><div class="frames"><figure><img src="media/bocci/sheet/01.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>0.0s</figcaption></figure><figure><img src="media/bocci/sheet/02.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>0.5s</figcaption></figure><figure><img src="media/bocci/sheet/03.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>0.9s</figcaption></figure><figure><img src="media/bocci/sheet/04.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.2s</figcaption></figure><figure><img src="media/bocci/sheet/05.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.5s</figcaption></figure><figure><img src="media/bocci/sheet/06.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.9s</figcaption></figure><figure><img src="media/bocci/sheet/07.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>2.4s</figcaption></figure><figure><img src="media/bocci/sheet/08.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>3.6s</figcaption></figure></div></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/bocci/dancers.jpg" data-mp4="media/bocci/dancers.mp4" data-webm="media/bocci/dancers.webm" disablepictureinpicture></video><noscript><img src="media/bocci/dancers.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide strip" style="--ar:16/9"><div class="frames"><figure><img src="media/bocci/sheet-dancers/01.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>0.0s</figcaption></figure><figure><img src="media/bocci/sheet-dancers/02.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>0.8s</figcaption></figure><figure><img src="media/bocci/sheet-dancers/03.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>0.9s</figcaption></figure><figure><img src="media/bocci/sheet-dancers/04.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.0s</figcaption></figure><figure><img src="media/bocci/sheet-dancers/05.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.1s</figcaption></figure><figure><img src="media/bocci/sheet-dancers/06.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.2s</figcaption></figure><figure><img src="media/bocci/sheet-dancers/07.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.4s</figcaption></figure><figure><img src="media/bocci/sheet-dancers/08.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>2.4s</figcaption></figure></div></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/bocci/site.jpg" data-mp4="media/bocci/site.mp4" data-webm="media/bocci/site.webm" disablepictureinpicture></video><noscript><img src="media/bocci/site.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide strip" style="--ar:16/9"><div class="frames"><figure><img src="media/bocci/sheet-site/01.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>0.0s</figcaption></figure><figure><img src="media/bocci/sheet-site/02.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>0.5s</figcaption></figure><figure><img src="media/bocci/sheet-site/03.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.0s</figcaption></figure><figure><img src="media/bocci/sheet-site/04.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>1.5s</figcaption></figure><figure><img src="media/bocci/sheet-site/05.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>2.0s</figcaption></figure><figure><img src="media/bocci/sheet-site/06.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>2.8s</figcaption></figure><figure><img src="media/bocci/sheet-site/07.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>3.3s</figcaption></figure><figure><img src="media/bocci/sheet-site/08.jpg" alt="" loading="lazy" decoding="async" draggable="false"><figcaption>3.8s</figcaption></figure></div></figure>
+    </div>
+    <h2 class="name" id="bocci-h">Bocci</h2>
+    <div class="about">
+      <p>Motion direction and animation for Bocci’s 20th anniversary campaign, developing and executing a series of animations to celebrate the milestone.</p>
+    </div>
+    <p class="links"><a href="https://bocci.com" target="_blank" rel="noopener">bocci.com</a></p>
+    <button class="expand" type="button" aria-expanded="false" aria-label="Expand Bocci">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path class="out" d="M7.5 1.5h3v3M4.5 10.5h-3v-3"/><path class="in" d="M10.5 4.5h-3v-3M1.5 7.5h3v3"/></svg>
+    </button>
+  </section>
+
+  <section class="project solo" id="questrade" aria-labelledby="questrade-h" style="--w:1.5000">
+    <div class="rail" tabindex="0" role="group" aria-label="Questrade — scroll sideways">
+      <figure class="slide" style="--ar:3/2"><picture><source srcset="v4-media/questrade/tile-840.avif 840w, v4-media/questrade/tile-1260.avif 1260w, v4-media/questrade/tile.avif 1680w" sizes="(max-width: 899px) 90vw, 55vw" type="image/avif"><source srcset="v4-media/questrade/tile-840.webp 840w, v4-media/questrade/tile-1260.webp 1260w, v4-media/questrade/tile.webp 1680w" sizes="(max-width: 899px) 90vw, 55vw" type="image/webp"><img src="v4-media/questrade/tile.jpg" alt="Questrade" loading="lazy" decoding="async" draggable="false"></picture></figure>
+    </div>
+    <h2 class="name" id="questrade-h">Questrade</h2>
+    <div class="about">
+      <p>Motion design for Questrade’s new website with MOUTHWASH Studio, developing the animation that brings the digital experience to life.</p>
+    </div>
+    <p class="links"><a href="https://mouthwash.studio/project/questrade/" target="_blank" rel="noopener">mouthwash.studio</a></p>
+    <a class="go" href="https://mouthwash.studio/project/questrade/" target="_blank" rel="noopener" aria-label="Questrade case study on mouthwash.studio"><span aria-hidden="true"></span></a>
+  </section>
+
+  <section class="project" id="runnit" aria-labelledby="runnit-h" style="--w:1.7786">
+    <div class="rail" tabindex="0" role="group" aria-label="Runnit — scroll sideways">
+      <figure class="slide" style="--ar:3/2"><picture><source srcset="v4-media/stills/runnit-lockup-840.avif 840w, v4-media/stills/runnit-lockup-1260.avif 1260w, v4-media/stills/runnit-lockup.avif 1680w" sizes="(max-width: 899px) 90vw, 55vw" type="image/avif"><source srcset="v4-media/stills/runnit-lockup-840.webp 840w, v4-media/stills/runnit-lockup-1260.webp 1260w, v4-media/stills/runnit-lockup.webp 1680w" sizes="(max-width: 899px) 90vw, 55vw" type="image/webp"><img src="v4-media/stills/runnit-lockup.jpg" alt="Runnit" loading="lazy" decoding="async" draggable="false"></picture></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/runnit/reveal.jpg" data-mp4="media/runnit/reveal-hold.mp4" disablepictureinpicture></video><noscript><img src="media/runnit/reveal.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="media/runnit/carousel-portrait.jpg" data-mp4="media/runnit/carousel-portrait.mp4" disablepictureinpicture></video><noscript><img src="media/runnit/carousel-portrait.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="media/runnit/ui-automations.jpg" data-mp4="media/runnit/ui-automations.mp4" data-webm="media/runnit/ui-automations.webm" disablepictureinpicture></video><noscript><img src="media/runnit/ui-automations.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:1960/1102"><video muted loop playsinline preload="none" data-poster="media/runnit/reveal-flash-desktop.jpg" data-mp4="media/runnit/reveal-flash-desktop.mp4" disablepictureinpicture></video><noscript><img src="media/runnit/reveal-flash-desktop.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="media/runnit/ui-export.jpg" data-mp4="media/runnit/ui-export.mp4" data-webm="media/runnit/ui-export.webm" disablepictureinpicture></video><noscript><img src="media/runnit/ui-export.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="media/runnit/tagline.jpg" data-mp4="media/runnit/tagline.mp4" disablepictureinpicture></video><noscript><img src="media/runnit/tagline.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+    </div>
+    <h2 class="name" id="runnit-h">Runnit</h2>
+    <div class="about">
+      <p>Identity motion for Runnit, bringing the logo and wider visual identity to life across a range of marketing assets for Go Design Lab.</p>
+    </div>
+    <button class="expand" type="button" aria-expanded="false" aria-label="Expand Runnit">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path class="out" d="M7.5 1.5h3v3M4.5 10.5h-3v-3"/><path class="in" d="M10.5 4.5h-3v-3M1.5 7.5h3v3"/></svg>
+    </button>
+  </section>
+
+  <section class="project" id="rain" aria-labelledby="rain-h" style="--w:1.7778">
+    <div class="rail" tabindex="0" role="group" aria-label="Rain — scroll sideways">
+      <figure class="slide" style="--ar:3/2"><img src="v4-media/rain/tile.svg" alt="Rain" loading="lazy" decoding="async" draggable="false"></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/rain/icon.jpg" data-mp4="media/rain/icon.mp4" data-webm="media/rain/icon.webm" disablepictureinpicture></video><noscript><img src="media/rain/icon.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/rain/teaser.jpg" data-mp4="media/rain/teaser.mp4" data-webm="media/rain/teaser.webm" disablepictureinpicture></video><noscript><img src="media/rain/teaser.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="media/rain/type.jpg" data-mp4="media/rain/type.mp4" data-webm="media/rain/type.webm" disablepictureinpicture></video><noscript><img src="media/rain/type.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="media/rain/words.jpg" data-mp4="media/rain/words.mp4" data-webm="media/rain/words.webm" disablepictureinpicture></video><noscript><img src="media/rain/words.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/rain/flows.jpg" data-mp4="media/rain/flows.mp4" data-webm="media/rain/flows.webm" disablepictureinpicture></video><noscript><img src="media/rain/flows.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/rain/money-health.jpg" data-mp4="media/rain/money-health.mp4" data-webm="media/rain/money-health.webm" disablepictureinpicture></video><noscript><img src="media/rain/money-health.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+    </div>
+    <h2 class="name" id="rain-h">Rain</h2>
+    <div class="about">
+      <p>Motion direction and identity animation for Rain, including logo reveals, product launches, marketing assets and case study work. Developed motion guidelines to establish a consistent approach across the brand.</p>
+    </div>
+    <p class="links"><a href="https://rainapp.com" target="_blank" rel="noopener">rainapp.com</a></p>
+    <button class="expand" type="button" aria-expanded="false" aria-label="Expand Rain">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path class="out" d="M7.5 1.5h3v3M4.5 10.5h-3v-3"/><path class="in" d="M10.5 4.5h-3v-3M1.5 7.5h3v3"/></svg>
+    </button>
+  </section>
+
+  <section class="project" id="maeve" aria-labelledby="maeve-h" style="--w:1.7786">
+    <div class="rail" tabindex="0" role="group" aria-label="Maeve — scroll sideways">
+      <figure class="slide" style="--ar:3/2"><img src="v4-media/maeve/tile.svg" alt="Maeve" loading="lazy" decoding="async" draggable="false"></figure>
+      <figure class="slide" style="--ar:1960/1226"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m08.jpg" data-mp4="v4-media/maeve/m08.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m08.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:1960/1102"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m11.jpg" data-mp4="v4-media/maeve/m11.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m11.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m12.jpg" data-mp4="v4-media/maeve/m12.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m12.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m03.jpg" data-mp4="v4-media/maeve/m03.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m03.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:1960/1102"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m10.jpg" data-mp4="v4-media/maeve/m10.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m10.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m06.jpg" data-mp4="v4-media/maeve/m06.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m06.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m01.jpg" data-mp4="v4-media/maeve/m01.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m01.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:1960/1102"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m05.jpg" data-mp4="v4-media/maeve/m05.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m05.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m02.jpg" data-mp4="v4-media/maeve/m02.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m02.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/maeve/posters/m04.jpg" data-mp4="v4-media/maeve/m04.mp4" disablepictureinpicture></video><noscript><img src="v4-media/maeve/posters/m04.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+    </div>
+    <h2 class="name" id="maeve-h">Maeve</h2>
+    <div class="about">
+      <p>Motion design for View Source’s case study showcasing their design work for Maeve.</p>
+    </div>
+    <p class="links"><a href="https://maevechocolate.com" target="_blank" rel="noopener">maevechocolate.com</a></p>
+    <button class="expand" type="button" aria-expanded="false" aria-label="Expand Maeve">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path class="out" d="M7.5 1.5h3v3M4.5 10.5h-3v-3"/><path class="in" d="M10.5 4.5h-3v-3M1.5 7.5h3v3"/></svg>
+    </button>
+  </section>
+
+  <section class="project" id="specter" aria-labelledby="specter-h" style="--w:1.7778">
+    <div class="rail" tabindex="0" role="group" aria-label="Specter — scroll sideways">
+      <figure class="slide" style="--ar:3/2"><picture><source srcset="v4-media/specter/tile-840.webp 840w, v4-media/specter/tile.webp 1680w" sizes="(max-width: 899px) 90vw, 55vw" type="image/webp"><img src="v4-media/specter/tile.jpg" alt="Specter" loading="lazy" decoding="async" draggable="false"></picture></figure>
+      <figure class="slide" style="--ar:3/2"><video muted loop playsinline preload="none" data-poster="media/specter/logo.jpg" data-mp4="media/specter/logo.mp4" data-webm="media/specter/logo.webm" disablepictureinpicture></video><noscript><img src="media/specter/logo.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:16/9"><video muted loop playsinline preload="none" data-poster="media/specter/type.jpg" data-mp4="media/specter/type.mp4" data-webm="media/specter/type.webm" disablepictureinpicture></video><noscript><img src="media/specter/type.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+    </div>
+    <h2 class="name" id="specter-h">Specter</h2>
+    <div class="about">
+      <p>Motion design for Specter’s marketing assets, developing a series of animations for the brand.</p>
+    </div>
+    <button class="expand" type="button" aria-expanded="false" aria-label="Expand Specter">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path class="out" d="M7.5 1.5h3v3M4.5 10.5h-3v-3"/><path class="in" d="M10.5 4.5h-3v-3M1.5 7.5h3v3"/></svg>
+    </button>
+  </section>
+
+  <section class="project" id="explorations" aria-labelledby="explorations-h" style="--w:0.8000">
+    <div class="rail" tabindex="0" role="group" aria-label="Explorations — scroll sideways">
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/word-barrel/index.html?v=6b2aee04" data-title="Word barrel"></figure>
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/snowflake/index.html?v=6b2aee04" data-title="Snowflake"></figure>
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/dance/index.html?v=6b2aeb0c" data-title="Dance tracking"></figure>
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/coca-cola/index.html?v=6b2aeb0c" data-title="Coca-Cola"></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/explorations/posters/corner-2005.jpg" data-mp4="v4-media/explorations/corner-2005.mp4" disablepictureinpicture></video><noscript><img src="v4-media/explorations/posters/corner-2005.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/covers/index.html?v=6b2aeb0c" data-title="Covers"></figure>
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/bands/index.html?v=6b2aeb0c" data-title="Bands"></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/explorations/posters/gradient.jpg" data-mp4="v4-media/explorations/gradient.mp4" disablepictureinpicture></video><noscript><img src="v4-media/explorations/posters/gradient.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/day-letters/index.html?v=6b2aeb0c" data-title="DAY"></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/explorations/posters/fig6.jpg" data-mp4="v4-media/explorations/fig6.mp4" disablepictureinpicture></video><noscript><img src="v4-media/explorations/posters/fig6.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/explorations/posters/stickers.jpg" data-mp4="v4-media/explorations/stickers.mp4" disablepictureinpicture></video><noscript><img src="v4-media/explorations/posters/stickers.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/explorations/posters/fig7.jpg" data-mp4="v4-media/explorations/fig7.mp4" disablepictureinpicture></video><noscript><img src="v4-media/explorations/posters/fig7.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/explorations/posters/fig5.jpg" data-mp4="v4-media/explorations/fig5.mp4" disablepictureinpicture></video><noscript><img src="v4-media/explorations/posters/fig5.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/explorations/posters/fig9.jpg" data-mp4="v4-media/explorations/fig9.mp4" disablepictureinpicture></video><noscript><img src="v4-media/explorations/posters/fig9.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/iridescent-glass/index.html?tile=1&v=6b2aedda" data-title="Iridescent glass"></figure>
+      <figure class="slide live" style="--ar:4/5" data-src="v4-media/explorations/clair-obscur/index.html?v=6b2af4ab" data-title="Clair-obscur"></figure>
+      <figure class="slide" style="--ar:4/5"><video muted loop playsinline preload="none" data-poster="v4-media/explorations/posters/fig1.jpg" data-mp4="v4-media/explorations/fig1.mp4" disablepictureinpicture></video><noscript><img src="v4-media/explorations/posters/fig1.jpg" alt="" loading="lazy" decoding="async"></noscript></figure>
+    </div>
+    <h2 class="name" id="explorations-h">Explorations</h2>
+    <div class="about">
+      <p>An ongoing collection of ideas, experiments and things made out of curiosity.</p>
+    </div>
+    <button class="expand" type="button" aria-expanded="false" aria-label="Expand Explorations">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path class="out" d="M7.5 1.5h3v3M4.5 10.5h-3v-3"/><path class="in" d="M10.5 4.5h-3v-3M1.5 7.5h3v3"/></svg>
+    </button>
+  </section>
+
+  <footer>
+    <div>
+      <p class="label">Selected clients</p>
+      <ul><li>Lululemon</li><li>Sesame</li><li>Eight Sleep</li><li>Rain</li>
+          <li>Bocci</li><li>Maeve</li><li>Programme</li><li>Runnit</li><li>Specter</li></ul>
+    </div>
+    <div>
+      <p class="label">Collaborators</p>
+      <ul>
+        <li><a href="https://mouthwash.studio" target="_blank" rel="noopener">MOUTHWASH Studio</a></li>
+        <li><a href="https://studiofrith.com" target="_blank" rel="noopener">Studio Frith</a></li>
+        <li><a href="https://view-source.com" target="_blank" rel="noopener">ViewSource</a></li>
+        <li><a href="https://otk.studio" target="_blank" rel="noopener">OTK Studio</a></li>
+        <li><a href="https://link-kit.com/robertjamespowell" target="_blank" rel="noopener">Go Design Lab</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="label">Contact</p>
+      <ul><li><a href="mailto:studio@michaela.day">Email</a></li></ul>
+    </div>
+    <p class="legal">&copy; 2026 Michaela Day</p>
   </footer>
 
-</div>
-<script src="overlay.js?v=72"></script>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  document.body.classList.remove('no-js');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rails = [].slice.call(document.querySelectorAll('.rail'));
+
+  /* ---- rails --------------------------------------------------------------
+     The rail is a native horizontal scroller, so a trackpad swipe or a finger
+     gets the platform's own momentum for free. A mouse has no sideways
+     gesture, so it gets one here: press, drag, let go, and the rail coasts. */
+  rails.forEach(function (rail) {
+    var down = false, dragging = false, moved = false;
+    var startX = 0, startLeft = 0, lastX = 0, lastT = 0, v = 0, raf = 0, pos = 0;
+
+    function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+
+    /* Where each slide rests: its left edge on the text's column line. */
+    function stops() {
+      var pad = parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0;
+      var box = rail.getBoundingClientRect().left, max = rail.scrollWidth - rail.clientWidth;
+      return [].map.call(rail.querySelectorAll('.slide'), function (sl) {
+        return Math.max(0, Math.min(max, sl.getBoundingClientRect().left - box + rail.scrollLeft - pad));
+      });
+    }
+    /* Let go, and the rail carries on to the slide the throw was heading for.
+       The browser's own snapping is off while this runs - it would fight
+       every frame - and comes back the moment the rail is at rest. */
+    function settle() {
+      var from = rail.scrollLeft, list = stops();
+      var aim = from - v * 220;                    /* where friction alone would leave it */
+      var target = list.reduce(function (best, s) {
+        return Math.abs(s - aim) < Math.abs(best - aim) ? s : best;
+      }, list[0] || 0);
+      /* A real flick always turns the page, even a short one. */
+      if (Math.abs(v) > 0.35 && Math.abs(target - startStop) < 1) {
+        var dir = v < 0 ? 1 : -1, next = null;
+        list.forEach(function (s) {
+          if ((s - startStop) * dir > 1 && (next === null || Math.abs(s - startStop) < Math.abs(next - startStop))) next = s;
+        });
+        if (next !== null) target = next;
+      }
+      if (reduced) { rail.scrollLeft = target; rail.style.scrollSnapType = ''; return; }
+      var prev = performance.now();
+      pos = from;
+      function step(now) {
+        var dt = Math.min(now - prev, 48); prev = now;
+        pos += (target - pos) * (1 - Math.exp(-dt / 105));
+        if (Math.abs(target - pos) < 0.4) {
+          rail.scrollLeft = target; raf = 0; rail.style.scrollSnapType = '';
+          return;
+        }
+        rail.scrollLeft = pos;
+        raf = requestAnimationFrame(step);
+      }
+      raf = requestAnimationFrame(step);
+    }
+    var startStop = 0;
+
+    rail.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      stop();
+      rail.style.scrollSnapType = '';
+      down = true; dragging = false; moved = false;
+      startX = lastX = e.clientX; startLeft = rail.scrollLeft; lastT = performance.now(); v = 0;
+    });
+    rail.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 5) return;
+        dragging = moved = true;
+        startStop = startLeft;
+        rail.style.scrollSnapType = 'none';
+        rail.classList.add('is-grabbing');
+        try { rail.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      var now = performance.now(), dt = now - lastT;
+      if (dt >= 4) {                               /* sample, not every event */
+        var inst = (e.clientX - lastX) / dt;       /* px per ms */
+        v = v * 0.6 + inst * 0.4;
+        lastX = e.clientX; lastT = now;
+      }
+      rail.scrollLeft = startLeft - dx;
+      e.preventDefault();
+    });
+    function up(e) {
+      if (!down) return;
+      down = false;
+      if (!dragging) return;
+      dragging = false;
+      rail.classList.remove('is-grabbing');
+      try { rail.releasePointerCapture(e.pointerId); } catch (err) {}
+      /* A pause before letting go means "put it here", not "throw it". */
+      if (performance.now() - lastT > 90) v = 0;
+      settle();
+    }
+    rail.addEventListener('pointerup', up);
+    rail.addEventListener('pointercancel', up);
+    /* Anything else that scrolls the rail takes over from a coast. */
+    function yield_() { if (raf) { stop(); rail.style.scrollSnapType = ''; } }
+    rail.addEventListener('wheel', yield_, { passive: true });
+    rail.addEventListener('touchstart', yield_, { passive: true });
+    /* A drag that ends on a link is not a click. */
+    rail.addEventListener('click', function (e) {
+      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+    }, true);
+    rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    /* Show the rail once its first frame has something in it. */
+    var first = rail.querySelector('img');
+    function ready() { rail.classList.add('is-ready'); }
+    if (!first || first.complete) ready();
+    else {
+      first.addEventListener('load', ready, { once: true });
+      first.addEventListener('error', ready, { once: true });
+      setTimeout(ready, 1500);
+    }
+  });
+
+  /* ---- video: plays while it is on screen, parks when it is not ------------
+     The observer sees through both kinds of scrolling - the page moving up and
+     the rail moving sideways - because a slide scrolled out of its rail is
+     clipped, and a clipped slide does not intersect. Nothing is fetched until
+     a clip is first asked to play; the poster holds its place until then. */
+  var videos = [].slice.call(document.querySelectorAll('.slide video'));
+
+  /* ---- only what is near the screen is held in memory -----------------------
+     A clip far from the screen has no source at all: no decoder, no buffer,
+     no connection. It gets its poster and its sources when it comes near, and
+     gives the sources back when it leaves; the poster stays, so nothing
+     blinks. The coded pieces are whole documents with their own canvases and
+     loops, so they are treated the same way: built when near, removed when
+     far. */
+  var webmFirst = false;       /* VP9 only where the machine decodes it in hardware; otherwise H.264, which every device does */
+  try {
+    navigator.mediaCapabilities.decodingInfo({ type: 'file', video: {
+      contentType: 'video/webm; codecs="vp09.00.40.08"', width: 1920, height: 1080, bitrate: 1800000, framerate: 60 } })
+      .then(function (r) { webmFirst = !!(r.supported && r.smooth && r.powerEfficient); }, function () {});
+  } catch (e) {}
+  function dress(v) {          /* the poster: once, and kept */
+    if (v.dataset.dressed) return;
+    v.dataset.dressed = '1';
+    v.poster = v.dataset.poster; v.style.backgroundImage = "url('" + v.dataset.poster + "')";
+    var im = document.createElement('img');
+    im.className = 'still'; im.alt = ''; im.decoding = 'async'; im.draggable = false; im.src = v.dataset.poster;
+    v.parentNode.appendChild(im); v.still = im;
+  }
+  /* Take the still away, but only after the clip has shown two frames of its own. */
+  function uncover(v) {
+    if (v.waiting || !v.still || v.still.classList.contains('off')) return;
+    v.waiting = true;
+    function done() { v.waiting = false; if (v.dataset.on && !v.paused) v.still.classList.add('off'); }
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { v.requestVideoFrameCallback(done); });
+    else {
+      var from = null;
+      v.addEventListener('timeupdate', function tick() {
+        if (from === null) from = v.currentTime;
+        if (v.currentTime > from + 0.05) { v.removeEventListener('timeupdate', tick); done(); }
+      });
+    }
+  }
+  function attach(v) {
+    dress(v);
+    if (v.dataset.on) return;
+    v.dataset.on = '1';
+    var list = [['video/mp4', v.dataset.mp4]];
+    if (v.dataset.webm) list[webmFirst ? 'unshift' : 'push'](['video/webm', v.dataset.webm]);
+    list.forEach(function (it) {
+      var so = document.createElement('source'); so.type = it[0]; so.src = it[1]; v.appendChild(so);
+    });
+    /* A clip that was let go mid-way comes back where it stopped, under the
+       still of that same moment, so it carries on instead of starting over. */
+    var at = parseFloat(v.dataset.at);
+    if (at > 0) v.addEventListener('loadedmetadata', function () {
+      try { if (at < v.duration) v.currentTime = at; } catch (e) {}
+    }, { once: true });
+    v.preload = 'metadata';      /* its header only, fetched now, so it starts at once when asked */
+    v.load();
+  }
+  /* Before a clip gives up its source, the frame it stopped on is kept as its
+     still. Without this it would fall back to its poster - a different moment
+     of the film - and jump from that to the first frame when it next played. */
+  function keep(v) {
+    if (v.readyState < 2 || !v.videoWidth || !v.currentTime) return;
+    try {
+      var k = Math.min(1, 960 / v.videoWidth), c = document.createElement('canvas');
+      c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      var at = v.currentTime;
+      c.toBlob(function (blob) {
+        if (!blob) return;
+        var old = v.dataset.still, url = URL.createObjectURL(blob);
+        v.dataset.still = url; v.dataset.at = at;
+        v.poster = url; v.style.backgroundImage = "url('" + url + "')";
+        if (v.still) v.still.src = url;
+        if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 1000);
+      }, 'image/jpeg', 0.86);
+    } catch (e) {}
+  }
+  function detach(v) {
+    if (!v.dataset.on) return;
+    delete v.dataset.on;
+    v.pause();
+    keep(v);
+    if (v.still) v.still.classList.remove('off');
+    while (v.firstChild) v.removeChild(v.firstChild);
+    v.removeAttribute('src'); v.load();          /* lets go of the decoder and everything buffered */
+  }
+  var lives = [].slice.call(document.querySelectorAll('.slide.live[data-src]'));
+  function mount(fig) {
+    if (fig.firstElementChild) return;
+    var f = document.createElement('iframe');
+    f.title = fig.dataset.title || ''; f.tabIndex = -1; f.setAttribute('scrolling', 'no'); f.src = fig.dataset.src;
+    fig.appendChild(f);
+  }
+  function unmount(fig) { var f = fig.firstElementChild; if (f) fig.removeChild(f); }
+  if ('IntersectionObserver' in window) {
+    /* Clips are held from further off than they play from. The coded pieces
+       are whole running documents - canvases, physics, their own films - and
+       they go on running while they are mounted, so they are held from much
+       nearer: about two thirds of a window above and below. */
+    var watch = function (cb, margin, side) {
+      try { return new IntersectionObserver(cb, { rootMargin: margin, scrollMargin: side }); }
+      catch (e) { return new IntersectionObserver(cb, { rootMargin: margin }); }
+    };
+    var nearClips = watch(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) attach(en.target); else detach(en.target); });
+    }, '120% 40% 120% 40%', '40%');
+    var nearPieces = watch(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) mount(en.target); else unmount(en.target); });
+    }, '65% 30% 65% 30%', '30%');
+    videos.forEach(function (v) { nearClips.observe(v); });
+    lives.forEach(function (f) { nearPieces.observe(f); });
+  } else {
+    videos.forEach(attach); lives.forEach(mount);
+  }
+
+  /* A rail that has left the screen entirely goes back to its first slide, so
+     coming back to a project always finds it at the start, its first image
+     in line with the write-up. */
+  if ('IntersectionObserver' in window) {
+    var rewind = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var rail = en.target;
+        if (en.isIntersecting || !rail.scrollLeft) return;
+        rail.style.scrollSnapType = 'none';
+        rail.scrollTo({ left: 0, behavior: 'instant' });
+        rail.style.scrollSnapType = '';
+      });
+    });
+    rails.forEach(function (r) { rewind.observe(r); });
+  }
+
+  /* A coded piece does not take the pointer - the rail needs it for dragging.
+     So a click that was not a drag is handed on by hand: if it landed on one
+     of the piece's own buttons (the dots that switch figures), that button is
+     pressed. Hovering one shows the hand, so it reads as pressable. */
+  function under(fig, x, y) {
+    var f = fig.firstElementChild, doc;
+    try { doc = f && f.contentDocument; } catch (e) { return null; }
+    if (!doc) return null;
+    var r = f.getBoundingClientRect(), px = x - r.left, py = y - r.top, el = doc.elementFromPoint(px, py);
+    var hit = el && el.closest ? el.closest('button, a[href], [role="button"], [role="tab"]') : null;
+    if (hit) return hit;
+    /* Anywhere on the row of dots, or a little outside it, counts as the dot
+       nearest the pointer: the whole pill is one target, with no dead gaps. */
+    var row = doc.querySelector('.dots');
+    if (!row) return null;
+    var b = row.getBoundingClientRect(), slop = 10;
+    if (px < b.left - slop || px > b.right + slop || py < b.top - slop || py > b.bottom + slop) return null;
+    var best = null, d = Infinity;
+    [].forEach.call(row.querySelectorAll('button'), function (bt) {
+      var q = bt.getBoundingClientRect(), dd = Math.abs(q.left + q.width / 2 - px) + Math.abs(q.top + q.height / 2 - py);
+      if (dd < d) { d = dd; best = bt; }
+    });
+    return best;
+  }
+  document.addEventListener('click', function (e) {
+    var fig = e.target.closest ? e.target.closest('.slide.live') : null;
+    if (!fig) return;
+    var b = under(fig, e.clientX, e.clientY);
+    if (b) b.click();
+  });
+  var hoverQueued = false, hx = 0, hy = 0, hfig = null;
+  document.addEventListener('mousemove', function (e) {
+    var fig = e.target.closest ? e.target.closest('.slide.live') : null;
+    if (hfig && hfig !== fig) hfig.style.cursor = '';
+    hfig = fig; hx = e.clientX; hy = e.clientY;
+    if (!fig || hoverQueued) return;
+    hoverQueued = true;
+    requestAnimationFrame(function () {
+      hoverQueued = false;
+      if (hfig) hfig.style.cursor = under(hfig, hx, hy) ? 'pointer' : '';
+    });
+  }, { passive: true });
+
+  function play(v) {
+    if (v.dataset.want !== '1' || !v.dataset.on) return;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+    uncover(v);
+  }
+  if ('IntersectionObserver' in window && !reduced) {
+    /* A clip starts before it can be seen - a third of a window away above or
+       below, a fifth to either side along its rail - so by the time it is on
+       screen it is already moving. It stops once it is further off than that. */
+    var zone = function (entries) {
+      entries.forEach(function (entry) {
+        var v = entry.target;
+        if (entry.isIntersecting) { v.dataset.want = '1'; attach(v); play(v); }
+        else { v.dataset.want = '0'; if (!v.paused) v.pause(); }
+      });
+    };
+    var seen;
+    try { seen = new IntersectionObserver(zone, { rootMargin: '35% 20% 35% 20%', scrollMargin: '20%' }); }
+    catch (e) { seen = new IntersectionObserver(zone, { rootMargin: '35% 20% 35% 20%' }); }
+    videos.forEach(function (v) { seen.observe(v); });
+    document.addEventListener('visibilitychange', function () {
+      videos.forEach(function (v) { if (document.hidden) v.pause(); else play(v); });
+    });
+  } else {
+    /* Reduced motion: nothing moves on its own; a click plays or pauses. */
+    videos.forEach(function (v) {
+      v.parentNode.addEventListener('click', function () {
+        attach(v);
+        if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); uncover(v); }
+        else v.pause();
+      });
+    });
+  }
+
+  /* ---- the heading, kerned pair by pair -------------------------------------
+     Every letter of the heading becomes its own box, and the space after it
+     is set outright. For each pair the script measures three widths in the
+     heading's own type - the pair, and each letter alone. What the pair is
+     short of its two letters is the font's kerning for it; the table's
+     correction for that pair, if it has one, is added on top. Words stay
+     whole across line breaks, and a hidden copy of the sentence is what a
+     screen reader is given. */
+  (function () {
+    var p = document.querySelector('.intro p');
+    if (!p) return;
+    var table = {};
+    try { table = JSON.parse(p.dataset.kern || '{}'); } catch (e) {}
+    var sentence = p.textContent, letters = [], nodes = [], walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      var frag = document.createDocumentFragment();
+      node.data.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        var word = document.createElement('span'); word.className = 'w'; word.setAttribute('aria-hidden', 'true');
+        for (var i = 0; i < part.length; i++) {
+          var c = document.createElement('span'); c.className = 'c'; c.textContent = part.charAt(i);
+          word.appendChild(c);
+          if (i < part.length - 1) letters.push({ el: c, a: part.charAt(i), b: part.charAt(i + 1) });
+        }
+        frag.appendChild(word);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = sentence;
+    p.insertBefore(sr, p.firstChild);
+    /* Every width is read in one pass - all the rulers are put in, then all
+       are read, then all the spacing is written - so the browser lays the
+       page out once for the lot, not once per letter. */
+    var sig = '';
+    function set() {
+      var box = document.createElement('span'), keys = {}, list = [];
+      box.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0';
+      function want(t) {
+        if (keys[t]) return;
+        var r = document.createElement('span'); r.style.cssText = 'position:absolute;left:0;top:0'; r.textContent = t;
+        box.appendChild(r); keys[t] = r; list.push(t);
+      }
+      letters.forEach(function (l) { want(l.a); want(l.b); want(l.a + l.b); });
+      p.appendChild(box);
+      var size = parseFloat(getComputedStyle(p).fontSize) || 1, w = {};
+      list.forEach(function (t) { w[t] = keys[t].getBoundingClientRect().width; });
+      p.removeChild(box);
+      var now = list.map(function (t) { return (w[t] / size).toFixed(4); }).join();
+      if (now === sig) return;                 /* same type as last time: nothing to redo */
+      sig = now;
+      letters.forEach(function (l) {
+        var key = l.a + l.b, kern = (w[key] - w[l.a] - w[l.b]) / size;
+        l.el.style.marginRight = (kern + (table[key] || 0)).toFixed(4) + 'em';
+      });
+    }
+    set();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
+  })();
+
+  /* ---- dark on landing, white by the first project -------------------------
+     The turn runs from the top of the page to the point where the first
+     project has come up to its resting place under the wordmark, eased at
+     both ends so it neither starts nor finishes abruptly. */
+  var root = document.documentElement, firstProject = document.querySelector('.project');
+  var lastT = -1;
+  function turn() {
+    var end = 1;
+    if (firstProject) {
+      var rest = parseFloat(getComputedStyle(firstProject).scrollMarginTop) || 0;
+      end = Math.max(120, firstProject.getBoundingClientRect().top + window.scrollY - rest);
+    }
+    var x = Math.max(0, Math.min(1, window.scrollY / end));
+    var t = Math.round(x * x * (3 - 2 * x) * 1000) / 1000;
+    if (t !== lastT) { lastT = t; root.style.setProperty('--t', t); }
+  }
+  window.addEventListener('scroll', turn, { passive: true });
+  window.addEventListener('resize', turn, { passive: true });
+  turn();
+
+  /* ---- a client's name bows out before it reaches the wordmark -------------
+     The name scrolls with its write-up, in the same column as the wordmark,
+     which does not move. So it fades over the last few pixels before the two
+     would meet. */
+  var names = [].slice.call(document.querySelectorAll('.name'));
+  var wide = window.matchMedia('(min-width: 900px)');
+  var queued = false;
+  function fade() {
+    queued = false;
+    var floor = document.querySelector('.home').getBoundingClientRect().bottom;
+    names.forEach(function (n) {
+      var link = n.parentNode.querySelector('.links');     /* the site link under the name goes with it */
+      if (!wide.matches) { n.style.opacity = ''; if (link) { link.style.opacity = ''; link.style.visibility = ''; } return; }
+      var room = n.getBoundingClientRect().top - floor;     /* px clear of the wordmark */
+      var o = room >= 18 ? '' : String(Math.max(0, room / 18));
+      n.style.opacity = o;
+      if (link) { link.style.opacity = o; link.style.visibility = o === '0' ? 'hidden' : ''; }
+    });
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(fade); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+  fade();
+
+  /* ---- expand ---------------------------------------------------------------
+     One project at a time can take the whole window. Its rail grows to
+     whatever height leaves the name and write-up resting on the bottom edge,
+     and the page moves so the project starts at the top. The slide that was
+     at rest stays at rest while the rail changes size. Scroll the page
+     either way, press Escape, or press the button again, and it lets go. */
+  /* The rail's height, its left inset and the page's scroll position are all
+     moved by one clock, frame by frame, so the growth and the travel are the
+     same motion: the project scales into place instead of the page jumping
+     ahead of it. */
+  var open = null, run = 0;
+  function ease(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function rest(section) {                 /* the rail's own height and inset when not expanded */
+    var rail = section.querySelector('.rail'), h = section.style.getPropertyValue('--h');
+    var pl = rail.style.paddingLeft, sp = rail.style.scrollPaddingLeft, was = section.classList.contains('is-open');
+    section.style.removeProperty('--h'); rail.style.paddingLeft = ''; rail.style.scrollPaddingLeft = ''; section.classList.remove('is-open');
+    var cs = getComputedStyle(rail), out = { h: rail.getBoundingClientRect().height, pad: parseFloat(cs.paddingLeft) || 0 };
+    out.words = section.getBoundingClientRect().height - out.h;
+    if (h) section.style.setProperty('--h', h);
+    rail.style.paddingLeft = pl; rail.style.scrollPaddingLeft = sp; if (was) section.classList.add('is-open');
+    return out;
+  }
+  function fit(section) {
+    var r = rest(section);
+    var m = parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft) || 0;
+    var top = wide.matches ? Math.round(m / 3) : (parseFloat(getComputedStyle(section).scrollMarginTop) || 0);
+    var foot = Math.round(m / 3);
+    return { top: top, pad: wide.matches ? Math.round(m / 3) : r.pad,
+             h: Math.max(r.h, Math.floor(window.innerHeight - top - foot - r.words)) };
+  }
+  /* Move a project from where it is to a height, an inset and (optionally) a
+     page position, keeping the slide that is at rest at rest. */
+  function move(section, toH, toPad, toY, done) {
+    var rail = section.querySelector('.rail'), id = ++run;
+    var m = parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft) || 0;
+    /* the space after the last slide follows the inset before the first, so an
+       expanded rail ends as far from the right edge as it starts from the left */
+    var fromEnd = parseFloat(rail.style.getPropertyValue('--end')) || m, toEnd = Math.min(m, toPad);
+    var fromH = rail.getBoundingClientRect().height, fromPad = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
+    var fromY = window.scrollY, slides = rail.querySelectorAll('.slide'), at = 0, best = Infinity;
+    var box = rail.getBoundingClientRect().left;
+    [].forEach.call(slides, function (sl, i) {
+      var d = Math.abs(sl.getBoundingClientRect().left - box - fromPad);
+      if (d < best) { best = d; at = i; }
+    });
+    var t0 = performance.now(), dur = reduced ? 0 : 620;
+    rail.style.scrollSnapType = 'none';
+    function frame(now) {
+      if (id !== run) return;
+      var p = dur ? Math.min(1, (now - t0) / dur) : 1, e = ease(p);
+      var pad = fromPad + (toPad - fromPad) * e;
+      section.style.setProperty('--h', (fromH + (toH - fromH) * e) + 'px');
+      rail.style.paddingLeft = pad + 'px'; rail.style.scrollPaddingLeft = pad + 'px';
+      rail.style.setProperty('--end', (fromEnd + (toEnd - fromEnd) * e) + 'px');
+      var sl = slides[at];
+      if (sl) rail.scrollLeft = Math.max(0, sl.getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft - pad);
+      if (toY !== null) window.scrollTo({ top: fromY + (toY - fromY) * e, behavior: 'instant' });
+      if (p < 1) requestAnimationFrame(frame);
+      else { rail.style.scrollSnapType = ''; if (done) done(); }
+    }
+    frame(t0);
+  }
+  function shut() {
+    if (!open) return;
+    var o = open, r = rest(o.section); open = null;
+    o.section.classList.remove('is-open');
+    o.button.setAttribute('aria-expanded', 'false');
+    o.button.setAttribute('aria-label', o.button.getAttribute('aria-label').replace('Collapse', 'Expand'));
+    move(o.section, r.h, r.pad, null, function () {
+      var rail = o.section.querySelector('.rail');
+      o.section.style.removeProperty('--h'); rail.style.paddingLeft = ''; rail.style.scrollPaddingLeft = ''; rail.style.removeProperty('--end');
+    });
+  }
+  function spread(section, button) {
+    if (open) {                            /* let the other one go at once, without moving the page */
+      var was = open, wr = was.section.querySelector('.rail'); open = null; run++;
+      was.section.style.removeProperty('--h'); wr.style.paddingLeft = ''; wr.style.scrollPaddingLeft = ''; wr.style.scrollSnapType = ''; wr.style.removeProperty('--end');
+      was.section.classList.remove('is-open'); was.button.setAttribute('aria-expanded', 'false');
+      was.button.setAttribute('aria-label', was.button.getAttribute('aria-label').replace('Collapse', 'Expand'));
+    }
+    var f = fit(section);
+    button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-label', button.getAttribute('aria-label').replace('Expand', 'Collapse'));
+    var y = Math.round(section.getBoundingClientRect().top + window.scrollY - f.top);
+    var o = open = { section: section, button: button, y: y, armed: false };
+    move(section, f.h, f.pad, y, function () {
+      section.classList.add('is-open');
+      setTimeout(function () { if (open === o) { o.y = window.scrollY; o.armed = true; } }, 80);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.expand') : null;
+    if (!b) return;
+    if (open && open.button === b) shut(); else spread(b.closest('.project'), b);
+  });
+  window.addEventListener('scroll', function () {
+    if (open && open.armed && Math.abs(window.scrollY - open.y) > 24) shut();
+  }, { passive: true });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+  window.addEventListener('resize', function () {
+    if (!open || !open.armed) return;
+    var f = fit(open.section), rail = open.section.querySelector('.rail');
+    open.section.style.setProperty('--h', f.h + 'px'); rail.style.paddingLeft = f.pad + 'px'; rail.style.scrollPaddingLeft = f.pad + 'px'; rail.style.setProperty('--end', f.pad + 'px');
+  }, { passive: true });
+
+  /* Links to a project glide there; everything else is left alone. */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var target = document.getElementById(a.getAttribute('href').slice(1));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', a.getAttribute('href') === '#top' ? location.pathname : a.getAttribute('href'));
+  });
+
+}());
+</script>
 </body>
 </html>

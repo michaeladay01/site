@@ -24,6 +24,13 @@
   .dots button::after { content: ""; position: absolute; inset: -3px -10px; }
   .dots button.on { height: 15px; background: #fff; }
   .dots button:focus-visible { outline: 1.5px solid #fff; outline-offset: 2px; }
+  .dots{right:auto;top:auto;left:50%;bottom:2.2%;transform:translateX(-50%);flex-direction:row;padding:7px 9px;
+    background:linear-gradient(150deg,rgba(48,48,54,.22),rgba(16,16,20,.32))}
+  .dots button{transition:width .4s cubic-bezier(.22,.8,.3,1),background .25s}
+  .dots button::after{inset:-10px -3px}
+  .dots button.on{height:6px;width:15px;background:rgba(255,255,255,.34)}
+  .dots button.on::before{content:"";position:absolute;inset:0;border-radius:3px;background:#fff;
+    clip-path:inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 3px)}
   .bare .dots, .dots[hidden] { display: none; }
 </style>
 </head>
@@ -561,6 +568,7 @@ function frame(now) {
       if (Q.get('hold') === '1') since = 0; else show(slide + 1);
     }
     draw(FIGURES[NAMES[slide]], since);
+    dotsEl.style.setProperty('--p', Math.min(1, since / FIGURES[NAMES[slide]].hold).toFixed(3));
   }
   requestAnimationFrame(frame);
 }

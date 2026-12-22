@@ -34,6 +34,17 @@
   .dots button::after { content: ""; position: absolute; inset: -3px -10px; }
   .dots button.on { height: 15px; background: #fff; }
   .dots button:focus-visible { outline: 1.5px solid #fff; outline-offset: 2px; }
+  /* Back along the bottom edge, lying down, as it was before it stood up. The
+     smoked glass stays, thinner, so more of the work shows through it. */
+  .dots{right:auto;top:auto;left:50%;bottom:2.2%;transform:translateX(-50%);flex-direction:row;padding:7px 9px;
+    background:linear-gradient(150deg,rgba(48,48,54,.22),rgba(16,16,20,.32))}
+  .dots button{transition:width .4s cubic-bezier(.22,.8,.3,1),background .25s}
+  .dots button::after{inset:-10px -3px}
+  .dots button.on{height:6px;width:15px;background:rgba(255,255,255,.34)}
+  /* The selected dot is also a clock: it fills from the left over the time
+     this figure has, and is full at the moment the next one takes over. */
+  .dots button.on::before{content:"";position:absolute;inset:0;border-radius:3px;background:#fff;
+    clip-path:inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 3px)}
 </style>
 </head>
 <body>
@@ -343,6 +354,7 @@ function frame(now) {
     clockT += dt; since += dt;
     if (since >= HOLD && Q.get('hold') !== '1') show(slide + 1);
     render(clockT, dt);
+    dotsEl.style.setProperty('--p', Math.min(1, since / HOLD).toFixed(3));   // the selected dot fills as its time runs
   }
   requestAnimationFrame(frame);
 }

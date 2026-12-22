@@ -36,6 +36,17 @@
   .dots button::after { content: ""; position: absolute; inset: -3px -10px; }
   .dots button.on { height: 15px; background: #fff; }
   .dots button:focus-visible { outline: 1.5px solid #fff; outline-offset: 2px; }
+  /* Back along the bottom edge, lying down, as it was before it stood up. The
+     smoked glass stays, thinner, so more of the work shows through it. */
+  .dots{right:auto;top:auto;left:50%;bottom:2.2%;transform:translateX(-50%);flex-direction:row;padding:7px 9px;
+    background:linear-gradient(150deg,rgba(48,48,54,.22),rgba(16,16,20,.32))}
+  .dots button{transition:width .4s cubic-bezier(.22,.8,.3,1),background .25s}
+  .dots button::after{inset:-10px -3px}
+  .dots button.on{height:6px;width:15px;background:rgba(255,255,255,.34)}
+  /* The selected dot is also a clock: it fills from the left over the time
+     this figure has, and is full at the moment the next one takes over. */
+  .dots button.on::before{content:"";position:absolute;inset:0;border-radius:3px;background:#fff;
+    clip-path:inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 3px)}
 </style>
 </head>
 <body>
@@ -46,10 +57,10 @@
 /* Each cover plays its entrance and one whole 16s loop, then hands over.
    The one out of the frame is paused, so only one canvas is ever drawing. */
 const frames = [...document.querySelectorAll('iframe')], dots = document.querySelector('.dots'), HOLD = 18000;
-let cur = -1, timer = 0;
+let cur = -1, timer = 0, since = 0;
 const api = f => { try { return f.contentWindow.cover; } catch (e) { return null; } };
 function show(i) {
-  cur = i; clearTimeout(timer);
+  cur = i; clearTimeout(timer); since = performance.now();
   frames.forEach((f, k) => { f.classList.toggle('off', k !== i); const c = api(f); if (c) k === i ? c.restart() : c.pause(); });
   [...dots.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
   timer = setTimeout(() => show((i + 1) % frames.length), HOLD);
@@ -59,6 +70,8 @@ frames.forEach((f, i) => {
   f.addEventListener('load', () => { const c = api(f); if (c) i === cur ? c.restart() : c.pause(); });
 });
 show(0);
+/* The selected dot fills as its time runs. */
+(function clock(now) { dots.style.setProperty('--p', Math.min(1, (now - since) / HOLD).toFixed(3)); requestAnimationFrame(clock); })(performance.now());
 window.covers = { show, get current() { return cur; } };
 </script>
 </body>

@@ -37,6 +37,13 @@
   .dots button::after { content: ""; position: absolute; inset: -3px -10px; }
   .dots button.on { height: 15px; background: #fff; }
   .dots button:focus-visible { outline: 1.5px solid #fff; outline-offset: 2px; }
+  .dots{right:auto;top:auto;left:50%;bottom:2.2%;transform:translateX(-50%);flex-direction:row;padding:7px 9px;
+    background:linear-gradient(150deg,rgba(48,48,54,.22),rgba(16,16,20,.32))}
+  .dots button{transition:width .4s cubic-bezier(.22,.8,.3,1),background .25s}
+  .dots button::after{inset:-10px -3px}
+  .dots button.on{height:6px;width:15px;background:rgba(255,255,255,.34)}
+  .dots button.on::before{content:"";position:absolute;inset:0;border-radius:3px;background:#fff;
+    clip-path:inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 3px)}
 </style>
 </head>
 <body>
@@ -48,9 +55,10 @@
    its 2.6-second loops and hands back. */
 const slides = [...document.querySelectorAll('video, iframe')], dots = document.querySelector('.dots'), HOLD = [6500, 7800];
 const reel = slides[0];
-let cur = -1, timer = 0;
+let cur = -1, timer = 0, since = 0, span = 1;
 function show(i) {
   cur = i; clearTimeout(timer);
+  since = performance.now(); span = HOLD[i];
   slides.forEach((s, k) => s.classList.toggle('off', k !== i));
   if (i === 0) { reel.currentTime = 0; reel.play().catch(() => {}); } else reel.pause();
   [...dots.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
@@ -60,6 +68,8 @@ slides.forEach((s, i) => {
   const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-label', s.title); b.onclick = () => show(i); dots.appendChild(b);
 });
 show(0);
+/* The selected dot fills as its slide's time runs. */
+(function clock(now) { dots.style.setProperty('--p', Math.min(1, (now - since) / span).toFixed(3)); requestAnimationFrame(clock); })(performance.now());
 window.snowflake = { show, get current() { return cur; } };
 </script>
 </body>
