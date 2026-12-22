@@ -115,7 +115,7 @@
 </div>
 <script>
   // The grid stops at the last figure: no empty boxes. Raise it when one is added.
-  const COUNT = 16;
+  const COUNT = 17;
 
   // Anything listed here fills its box; the rest stay empty.
   // Numbered by position: the highest number leads the grid and fig.1 closes
@@ -258,8 +258,20 @@
     // rather than editing the pages. Needs the server, like fig.3.
     12: { frame: 'v4-media/explorations/covers/index.html', caption: 'fig.12' },
 
+    // Snowflake: a real snow crystal forming under a microscope, cut into nine
+    // crops about 0.75s apart - whole, macro, dark field - and graded into one
+    // blue. 6.5s, 1080x1350. The footage is National Geographic's ("Snowflake
+    // Science to Study Avalanches").
+    // Two slides kept together as one figure, the way Coca-Cola and the covers
+    // are: the reel, then the curve - the film full frame, a ring growing round
+    // the crystal on the ease measured from it, cubic-bezier(.55, 0, .78, 1)
+    // over 1.4s, with the curve along the foot. Built by
+    // 07 In progress/Snowflake/build-site.py - re-run that rather than editing
+    // the pages. Needs the server, like fig.3.
+    16: { frame: 'v4-media/explorations/snowflake/index.html', caption: 'fig.16' },
+
     // Word barrel: seven ways for type to fall, kept together as one figure
-    // the way Coca-Cola, and the covers are. Scrabble words in
+    // the way Coca-Cola, the covers and the snowflake are. Scrabble words in
     // bold Helvetica, every letter a real rigid body, each slide on one
     // bright ground. Barrel: words pop in and stack until nothing fits, then
     // gravity swings round twice as if the frame were rolling. Shatter: the
@@ -272,7 +284,7 @@
     // from cdnjs, so it needs a connection. Built by
     // 07 In progress/Word barrel/build-site.py - re-run that rather than
     // editing the pages. Needs the server, like fig.3.
-    16: { frame: 'v4-media/explorations/word-barrel/index.html', caption: 'fig.16' },
+    17: { frame: 'v4-media/explorations/word-barrel/index.html', caption: 'fig.17' },
 
     // Pura (the wordmark in liquid glass) held this slot and is out for now.
     // Its file is still at v4-media/explorations/fig10.mp4.
