@@ -31,6 +31,31 @@
     'media/earth/cloud_2048.jpg'
   ];
 
+
+  /* A 64x32 version of each map, inline, so there is never a frame without an
+     earth on it. The four full maps are ~1.1MB; until they land the sphere
+     used to be held black on purpose (see draw()), which on a cold cache or a
+     slow line is simply a blank tile. These cost no request and decode in
+     well under a frame, so the globe comes up lit and sharpens when the real
+     maps arrive. Made from the 2048s themselves, so the colour is right and
+     the swap is a change of detail, not of picture. */
+  const STUBS = {
+    'media/earth/day_2048.jpg': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjExLjEwMAD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xACEAAEBAQEBAAAAAAAAAAAAAAAGBwQFAQEAAwEBAAAAAAAAAAAAAAAAAQQDAAIQAAEDAwIDBgQDCQEAAAAAAAECAxEEEgAhBTFhQVEGE3EiYqGBB3LBgpGxstEUk0JS0iUyEQABAwQCAQUBAAAAAAAAAAABAhEAITFREkEDMpGhgdEiYf/AABEIACAAQAMBIgACEQADEQD/2gAMAwEAAhEDEQA/AJ+2nZVNy5VVLayuAlDaVQntVz8jjyj2rZFNXpcU7Z6itVvqHuRcLezsHXIX5Ygpq5xtkskm3iOR/HHFKWfG+IuEp5lVcNFTeDULo6Vxgrtdp7GFuJaGniIKCklXXisc8I7tuO3biQikoWKMJJtUEpvcHuiAnyE+eDagOOEKCiRppOvyzVtppv5gGrKktpBtCRxM9eXbh31BUQ5SDZz8QBL0BZ8xPRbdSVSQ2XG0r/yISga9PUZVHbpOPGu6VHaFO3qgAwgtC/T8x15YYv2lKgtnVwFJCRdbz0MjhrPbnLVvKGHHE0+iUaJWYkwdU8SInhBxUd/Yt9Qf6GAaVPUlNz7vHD2w7I7qGnqezRSkrMagkEykp6csKVjHd1mYqauUm20NtqJMcRKk+n3HTDVVXVDiSpSr7tQOCR5AdcKruKrj1/hwxhBWB+qHH3JkJNp4SAo6QJ4ZpEW6Y+b7lbwskeEwj3OPJ/Ym4/DOgO4W6qgF+kSPuWY5aIzoKA5ELPmBmQkMlxz+xUT2iNPnOmclavFWtYjX4ZXT3Hr26RQ8dt1y70tAwiOqitYGvCBHzzBT9xd1dMuLpqYcyXCfyoBH6nJgISSpxU+kNbNAjTtOmmTqovSUlPI9f0zlkXEpAiD8MsQ+nlRMncGh5Mqn94ZvH0+gwNwJSf8A1LGs+2HMydEvW5czEHEjlIppNwfWQBFogwfhOmaqpLKnCllV6bQodhyvH6fMmP8AoPf0Uf7ZyazuLUMCaWp8ZR0tKA2Y+68p/HOgRs+1LNxARTxD55n/2Q==',
+    'media/earth/night_2048.jpg': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjExLjEwMAD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xABzAAEBAQEBAQAAAAAAAAAAAAAEAgMFAQcBAQEBAQEAAAAAAAAAAAAAAAEAAgMEEAABAwIDBwUBAQEAAAAAAAABEQIAMQMhEgRBURRhkRNxsUKhUoFi4SIRAQACAwEBAQEAAAAAAAAAAAABERJhAhNRMSH/wAARCAAgAEADARIAAhIAAxIA/9oADAMBAAIRAxEAPwD4eNRyHrBT35wxiynWb3HNVFBolekjTat1jdguUoqHniMJ0yc55uAU5ngZi0pzErV3b2qPdeVwQAUAG0N2KZ0yc45iP5CQ5ebrg1n/ACpQYovnYJNh2S4HKiU8zU9XpVf6k6DtJeY0Zi4OIVD6eRL7uKqvKo87lmY723jCQOV496/sTxFsl6tQIrUO3/ZXOwCKj1SvzN3XsttGiqFT6UxWbtiYsEbupVOkM4lxJO2M90xjAKZuLD90shh1pK2EVw794mrHnP2EraWiMqvOA6nkJHYclVO6NnCa/ULHe7O4mizYad5qgmbXnOoKt41zQw447BNOGP2HSNrzn6lYcdw39fErPntCxmke4lN0Vww+x6Qyhrz3JFjPAUIVwmztORQr+QtefySLf//Z',
+    'media/earth/earth_specular_2048.jpg': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjExLjEwMAD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xABzAAEBAAMBAQEAAAAAAAAAAAAHBgUDAgQACAEBAAAAAAAAAAAAAAAAAAAAABAAAgECBAQEBAMJAQEAAAAAAQIDBBEhAAUSBhMxIhRhgUEHQjKhI1GRgpKxlHHTFzNDVVIRAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAgAEADASIAAhEAAxEA/9oADAMBAAIRAxEAPwBTrKjXEmApaOjmj5YLM87IS98VXtPoSLeeSeo411KOplp54VpHB2NGb3jP/wBB9pLC2OAx+XP6EyXcRcIQatUx1kd1k3L4hA2znxqLYMQwWQAAA2sR1yGBp6qXUjPRU2p1PiREHhqFeoWMytjy5Q6sFUfSO2Nr3wvm10jT6/SIpJq/UJ64lLsp3ssVuvLXuZ/M9tgOmfPpFRo+kONLWRYKk2Zo5WJlZpMQjyldjMBYKFbEWsM7uL3rRpEq0UDTvIyRuFQuyxm92VBck3AHQ2vfISVdx1HTVL8iOOpiBYWWVmYhAPxBtXlqrE+5JwvmYm+Ild3iKkijJvbmM729AE6fc5g5tWr+6krAI2CtG7mAJUoD0VmUK+0YXU/L6Zun4FrKqCkqOf8Ai1DoJla7CKJlwe5VHJFhdSOp64XyGKg+IGswk8wU04J6MhBHkCjA/rfK9QajxJVJExo9PKyoJFk50qgKbfVZH7sfp64HMVw5wotFXyPWSRS7HeOKMBG3hSp8QO4suxrAjbcE4m2XpEWNQq4Aev3OJyGzP2Y6u4o0ihiErVUcwJsBTskzX8wrYf1NhmWb4iaMAbJWMfy5SC/6y5CR4q0F6/iCKKhV+bURJLUt/wA4huKCQn5cF6XxIwxy7afSeBpIKbe0vKjVDI5JZyBixuScT7Xw6ZPKXjDRpp3qOymDRKJJJWHOcoTsjESFjYbmN757rePtHpW2xGarP5xKAn70hX7A5DHahwxV1nE8daoVaa0UryDZ/siGEZXqxZlUk2tt975Xog4jQSMGcKNzAWBa2JA9gT0GRNviVS27aCcnzkQfwDZ8S/EsbW3acd3y2n7f2iYrj0BvkEjXo9RVUOlUlPJUSlg80mwcpbDGzkBt3TG/tgc8cNz1ngG8fTCjkimkS2O1he4KqWawudosSDa69cmX+TJf/OT+YP8AazT6Px3TalNyqmGKiAG7myVCbLjoBuRDfIf/2Q==',
+    'media/earth/cloud_2048.jpg': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjExLjEwMAD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xABqAAEBAQEBAAAAAAAAAAAAAAAGBwUDBAEBAAAAAAAAAAAAAAAAAAAAABAAAgIBAwIFAwIHAQEAAAAAAQIDERIhAAQxYSJRE0EFFDIjUoEkFnGRgmOhYlMRAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAgAEADARIAAhIAAxIA/9oADAMBAAIRAxEAPwDM/h8VR557ZTaZgKxXroKavI3e5/A00FchkDKBiWLqO1BT7jsOuuwBWU4cKys2n/xPqyM76XoheyPM2AdkOS31EgcRdySxc0Oml1XYbAPbHHxg7eozIR4h6ruqkdQAA1gnp13y5Dcl1zcx4pSo6whWYA3oQNCO+vfYBtBIIpFkcvAuIYpGxkB9/G0jDE+xA6bNpFOWSFSjF6OLsuB99SCb8zrewBVLy+BZEEXqk0fUlUCMX7EM9k+VAdtkx8Ry/UIuJQGILZ+C6ug1VqPtHXXYA1h5XxRpRBFNN7R/kWyf9gZge4IoAbMfEx+knJfGSQ44Yx6FlJ1xajQ8yPbYAr9Xiu9Q8JAyN4mgkYtr0CYauRep6bw5VjiMogj+m9JVZzWcmbMAAHbUKoN+Gj5DYBuDkyTsVghkmAFl52ZcfYjECzXnfXZlpeWkOK8lxlk7AeG2Y6H1OpVwPMWb02Ack40csbPKjIMxGHRdUarsrahkIu+lVtQsfLDMhheNWPi/OIyb97EbDrqQoW9gBeKBoGchC4DUGYEWv6lW6/7tg31ceMUUELZKNAkslGtcpPTIP9tgBX5VmlcRK065KpEWLCN2FkkC9KHY671Jopo1RTxZmw1yqTwG9QgEakCz0vXYBkTfHrFFHKuQV480LCmR0PiRq6/+WHXbrhR8vnkFoEjAN/ldgD/iVDAdtf6bAJ9DxWLs5lNiHMKMjkOhLURQCm9dNd2dPhMnym+nPhpSjOCB+ksxOS9iP22ASCFWiAdcnRCW8OuIP6h9yjzI8Pfdg/l/jmWORgM0q2jkREahRBSiaYfdsAjn0nI5TO/HkC3ZwMn3MNcVskk+Qb3992KT4BXvExIASyoAxUEm7urvTz2ARpVn/GvIjItdHZcaroMbxdb60Af33RPkvh5OPGhjRpXyyIiBUZaDIXop89ddgH//2Q=='
+  };
+
+  /* Decoded once, at parse, off a data URL: no network, so by the time any
+     globe mounts these are ready to upload in the same turn. */
+  const stubImg = Object.create(null);
+  Object.keys(STUBS).forEach(function (url) {
+    var i = new Image();
+    i.src = STUBS[url];
+    if (i.decode) i.decode().catch(function () {});
+    stubImg[url] = i;
+  });
+
   /* url -> Image, kept for the life of the page. Holding the decoded images
      is what lets a remount upload them synchronously; a cache hit alone is
      not enough, because new Image() + onload still costs at least a frame and
@@ -291,13 +316,22 @@
 
     const bufIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.idx, gl.STATIC_DRAW);
 
-    let pending = 0;          /* textures not yet uploaded */
+    let stubUp = 0;           /* stub maps standing: draw as soon as all four are */
+    const full = Object.create(null);   /* url -> the real map has landed */
 
     function loadTex(url, unit, wrapRepeat) {
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));
+      /* ...replaced at once by the inline 64x32, so black is only ever the
+         state between these two lines. */
+      var stub = stubImg[url];
+      if (stub && stub.complete && stub.naturalWidth) { upload(stub); stubUp++; }
+      else if (stub) stub.addEventListener('load', function () {
+        /* Only if the real map has not already beaten it. */
+        if (!full[url]) { upload(stub); stubUp++; repaint(); }
+      }, { once: true });
 
       function upload(img) {
         gl.activeTexture(gl.TEXTURE0 + unit);
@@ -315,22 +349,22 @@
 
       /* Already decoded: upload now, in this same turn, so the very first
          frame drawn is a textured one. This is the whole fix. */
-      if (img.complete && img.naturalWidth) { upload(img); return t; }
+      if (img.complete && img.naturalWidth) { upload(img); full[url] = true; return t; }
 
       /* The loop parks itself whenever the canvas is off screen, so a texture
          that lands while it is parked would never be drawn: the canvas keeps
-         the black frame until something else wakes it. Paint one frame on
-         arrival so the sphere is correct whether or not it is being watched. */
-      pending++;
-      img.addEventListener('load', function () { upload(img); pending--; repaint(); }, { once: true });
+         the frame it has until something else wakes it. Paint one frame on
+         arrival so the sphere is correct whether or not it is being watched.
+         Nothing waits on these any more: the stub is already standing, so the
+         full map is an upgrade that can take as long as the line needs. */
+      img.addEventListener('load', function () { upload(img); full[url] = true; repaint(); }, { once: true });
       img.addEventListener('error', function () {
-        pending--;
         /* One retry, cache-busted. Without it a single dropped request leaves
            this texture black for the life of the page. */
         if (!img.__retried) {
           img.__retried = true;
           var again = new Image();
-          again.addEventListener('load', function () { upload(again); repaint(); }, { once: true });
+          again.addEventListener('load', function () { upload(again); full[url] = true; repaint(); }, { once: true });
           again.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'retry=1';
         }
       }, { once: true });
@@ -419,11 +453,13 @@
         return;
       }
 
-      /* Cold mount - somebody clicked before the idle warm finished. Hold on
-         black rather than showing an untextured sphere that then pops. The
-         scene is already black, so this reads as the globe arriving, not as a
-         flash. t0 is rebased so the animation still starts from zero. */
-      if (pending) {
+      /* The only thing worth waiting for now is the four inline stubs, which
+         come off data URLs and so are a decode, not a fetch - a frame at the
+         very most, and usually none. Waiting on the full maps instead, as
+         this used to, meant the tile was blank for as long as 1.1MB takes,
+         which on a cold cache is plainly a bug and not a transition.
+         t0 is rebased so the animation still starts from zero. */
+      if (stubUp < 4) {
         t0 = now;
         if (!stopped) raf = requestAnimationFrame(draw);
         return;
