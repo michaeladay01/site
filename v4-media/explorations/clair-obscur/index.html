@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clair-obscur — type that falls into itself</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; height: 100vh; }
+  /* The dots Bands, Coca-Cola, the dance piece and DAY use, copied at the
+     same size and colours so the figures on the page share one control. */
+  .dots { position: absolute; right: 4.6%; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 2;
+    padding: 9px 7px; border-radius: 999px;
+    background: linear-gradient(150deg, rgba(48,48,54,.42), rgba(16,16,20,.56));
+    -webkit-backdrop-filter: blur(7px) saturate(1.5);
+            backdrop-filter: blur(7px) saturate(1.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22),
+                inset 0 -1px 0 rgba(0,0,0,.12),
+                0 2px 10px rgba(0,0,0,.20); }
+  .dots button { all: unset; position: relative; cursor: pointer;
+    width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.52);
+    transition: height .4s cubic-bezier(.22,.8,.3,1), background .25s; }
+  .dots button::after { content: ""; position: absolute; inset: -3px -10px; }
+  .dots button.on { height: 15px; background: #fff; }
+  .dots button:focus-visible { outline: 1.5px solid #fff; outline-offset: 2px; }
+  .bare .dots, .dots[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="dots" role="tablist" aria-label="Figures"></div>
+<script>
+// Clair-obscur, drawn live. One figure for now; the dots appear when there is
+// more than one. Written by hand - there is no build
+// script for this one, so this file is the source. Edit it here.
+//
+// The page: one three-line block of type, repeated down the frame at a fixed
+// pitch. It never changes. Each figure is only a rule for where a letter is
+// and which way up, and every one of them starts and ends with the page at
+// rest, so they hand over to each other with no cut showing.
+//
+//   Fall  the original, rebuilt from the recording that held this tile
+//         (../fig4.mp4, 1200x1500, 60fps), measured frame by frame. Each
+//         letter drops exactly one pitch, into the place of the same letter
+//         in the block below, leaving at its own random moment.
+
+// ── What to edit ─────────────────────────────────────────────
+const LINES = [
+  'Clair-obscur – Art contemporain',
+  'Bourse de Commerce – Pinault Collection',
+  '4 March – 31 August 2026',
+];
+const INK = '#fff', GROUND = '#000';
+const FONT = px => `700 ${px}px Helvetica, "Helvetica Neue", Arial, sans-serif`;
+
+// All lengths are in the recording's own 1200x1500 frame.
+const W = 1200, H = 1500;
+const FIT_LINE  = 1;      // the line that sets the type size (the widest)
+const FIT_WIDTH = 1106;   // ...by filling this much of the 1200
+const LEADING   = 67;     // baseline to baseline inside a block
+const PITCH     = 389;    // block to block
+const FIRST_BASELINE = 311;   // top line of the first whole block
+
+// Each figure: how long it holds the tile, and at(g, block, i, t), which
+// returns how far letter i of that block is from rest t seconds in -
+// dy in frame units, rot in radians.
+const FIGURES = {
+  Fall: {
+    hold: 6,
+    cycle: 3,           // seconds between drops
+    stagger: 14 / 60,   // letters leave at random within this window
+    tau: 0.2025,        // ease: offset = PITCH * (1 - e^(-t / tau))
+    // Measured: a letter's first frame of fall is 31px, each step .921 of the last.
+    at(g, block, i, t) {
+      const n = Math.floor(t / this.cycle);
+      const since = t - n * this.cycle - rnd(n, block, i) * this.stagger;
+      return { dy: since > 0 ? PITCH * (1 - Math.exp(-since / this.tau)) : 0, rot: 0 };
+    },
+  },
+
+  // The two below are different pages, not rules for this one, so each
+  // draws itself: render(t, view) instead of at(). They were recordings
+  // (../fig9.mp4 and ../fig1.mp4) and are now drawn live from the tools
+  // they were recorded out of, so they are sharp at any size.
+
+  //   Repel  03 Tools/repel/sketch.js, the solver line for line. Every letter
+  //          is a body; the circle shoves, neighbours pass the push along,
+  //          a spring takes each one home. The circle crosses the block and
+  //          back on its own, and follows the cursor when there is one.
+  Repel: {
+    hold: 14,
+    reset() { REPEL.reset(); },
+    hot() { return REPEL.hot(); },
+    render(t, view) { REPEL.render(t, this.hold, view); },
+  },
+
+  //   Evidence  04 Explorations/Tools/Breaking Type.html at its defaults. The
+  //          word coarsens into cells from the right, the cells step apart
+  //          and leave, and it reassembles from the left. Opens and closes
+  //          on black, so the cuts either side of it land on an empty frame.
+  Evidence: {
+    hold: 8,              // set to two whole loops once the piece is built
+    reset() { EVID.reset(this); },
+    render(t, view) { EVID.render(t, view); },
+  },
+};
+
+const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
+// A fixed random number for (cycle, block, letter): the same every frame of a
+// cycle, different the next.
+function rnd(a, b, c) {
+  let h = Math.imul(a + 1, 0x9E3779B1) ^ Math.imul(b + 101, 0x85EBCA6B) ^ Math.imul(c + 7, 0xC2B2AE35);
+  h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D);
+  h = Math.imul(h ^ (h >>> 12), 0x297A2D39);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+}
+
+// ── Layout ───────────────────────────────────────────────────
+const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+const Q = new URLSearchParams(location.search);
+if (Q.get('ui') === '0') document.body.classList.add('bare');
+let glyphs = [];          // { ch, x, w, line } for one block, in frame units
+let size = 58, mid = 20;  // type size, and half the cap height: a letter's middle
+
+function layout() {
+  ctx.font = FONT(100);
+  size = 100 * FIT_WIDTH / ctx.measureText(LINES[FIT_LINE]).width;
+  mid = size * 0.358;
+  ctx.font = FONT(size);
+  glyphs = [];
+  LINES.forEach((text, line) => {
+    const x0 = (W - ctx.measureText(text).width) / 2;
+    // Placed by the width of everything before it, so kerning survives the
+    // letters being drawn one at a time.
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === ' ') continue;
+      const w = ctx.measureText(text[i]).width;
+      glyphs.push({ ch: text[i], line, w,
+                    x: x0 + ctx.measureText(text.slice(0, i + 1)).width - w });
+    }
+  });
+}
+
+// ── Draw ─────────────────────────────────────────────────────
+let cw = 0, ch = 0;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cw = Math.max(1, Math.round(innerWidth * dpr));
+  ch = Math.max(1, Math.round(innerHeight * dpr));
+  canvas.width = cw; canvas.height = ch;
+  layout();
+  if (still) draw(FIGURES[NAMES[0]], -1);
+}
+
+// t < 0 draws the page at rest.
+function draw(fig, t) {
+  // Cover, centred: the tile is close to 4:5 but not exactly.
+  const s = Math.max(cw / W, ch / H);
+  const ox = (cw - W * s) / 2, oy = (ch - H * s) / 2;
+  ctx.setTransform(s, 0, 0, s, ox, oy);
+  ctx.fillStyle = GROUND;
+  ctx.fillRect(-W, -H, 3 * W, 3 * H);
+  ctx.fillStyle = INK;
+  if (fig.render && t >= 0) { fig.render(t, { s, ox, oy }); return; }
+  ctx.font = FONT(size);
+  ctx.textBaseline = 'alphabetic';
+  const top = -(ch / s - H) / 2, bottom = H - top;
+  const k0 = Math.floor((top - FIRST_BASELINE - LEADING * LINES.length) / PITCH) - 1;
+  const k1 = Math.ceil((bottom - FIRST_BASELINE) / PITCH) + 1;
+  for (let k = k0; k <= k1; k++) {
+    for (let i = 0; i < glyphs.length; i++) {
+      const g = glyphs[i];
+      const m = t < 0 ? REST : fig.at(g, k, i, t);
+      const y = FIRST_BASELINE + k * PITCH + g.line * LEADING + m.dy;
+      if (y < top - size || y > bottom + size) continue;
+      if (m.rot) {
+        const c = Math.cos(m.rot) * s, n = Math.sin(m.rot) * s;
+        const px = g.x + g.w / 2, py = y - mid;
+        ctx.setTransform(c, n, -n, c, ox + px * s, oy + py * s);
+        ctx.fillText(g.ch, -g.w / 2, mid);
+        ctx.setTransform(s, 0, 0, s, ox, oy);
+      } else ctx.fillText(g.ch, g.x, y);
+    }
+  }
+}
+const REST = { dy: 0, rot: 0 };
+
+// ── Repel ────────────────────────────────────────────────────
+let DT = 1 / 60;                       // last frame's length, for the solver
+const POINTER = { x: 0, y: 0, t: -1e9 };   // client px, and when it last moved
+addEventListener('pointermove', e => {
+  if (e.target.closest && e.target.closest('.dots')) return;
+  POINTER.x = e.clientX; POINTER.y = e.clientY; POINTER.t = performance.now();
+});
+document.addEventListener('pointerleave', () => { POINTER.t = -1e9; });
+
+const REPEL = (() => {
+  const TEXT = ['Nothing here wants', 'to be pushed', 'around'];
+  const K = W / 1080;                  // the tool's frame is 1080 wide, this one 1200
+  const P = { size: 104, lead: 1.2, bounce: 0.5, spring: 16, damp: 3.4, spin: 0.9, pack: 0.72 };
+  const STEP = 1 / 240, MAXSUB = 12;
+  const font = `700 ${P.size}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  const BLUE = 'rgb(42,104,255)';
+  let glyphs = [], rep = { x: -620, y: -35, r: 72, vx: 0, vy: 0 }, acc = 0, view = null;
+
+  function reset() {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = font;
+    const lh = P.size * P.lead;
+    glyphs = [];
+    TEXT.forEach((str, row) => {
+      let x = -ctx.measureText(str).width / 2;
+      const y = (row - (TEXT.length - 1) / 2) * lh;
+      for (const ch of str) {
+        const gw = ctx.measureText(ch).width;
+        if (ch.trim()) glyphs.push({
+          ch, w: gw, hx: x + gw / 2, hy: y, x: x + gw / 2, y, vx: 0, vy: 0, a: 0, va: 0,
+          r: Math.max(gw * 0.5 * P.pack, P.size * 0.1), m: Math.max(0.4, gw / P.size) });
+        x += gw;
+      }
+    });
+    ctx.restore();
+    rep = { x: -620, y: -35, r: 72, vx: 0, vy: 0 }; acc = 0;
+  }
+
+  const hot = () => performance.now() - POINTER.t < 1500;
+
+  // Across the block and back, a figure of eight: in from the left over the
+  // lower lines, out to the right, home over the upper ones. It starts and
+  // ends off the frame, so the type is at rest at both ends.
+  function path(t, hold) {
+    const u = Math.max(0, Math.min(1, t / hold));
+    return { x: -620 * Math.cos(2 * Math.PI * u), y: -35 + 140 * Math.sin(4 * Math.PI * u) };
+  }
+
+  function step(dt) {
+    for (const g of glyphs) {
+      g.vx += (g.hx - g.x) * P.spring * dt;
+      g.vy += (g.hy - g.y) * P.spring * dt;
+      g.vx -= g.vx * P.damp * dt;
+      g.vy -= g.vy * P.damp * dt;
+      g.va -= g.va * (P.damp + 2) * dt;
+      g.a  -= g.a * P.spring * 0.5 * dt;
+      g.x += g.vx * dt; g.y += g.vy * dt; g.a += g.va * dt;
+      if (Math.abs(g.vx) + Math.abs(g.vy) < 2.5 &&
+          Math.abs(g.hx - g.x) + Math.abs(g.hy - g.y) < 0.75) {
+        g.x = g.hx; g.y = g.hy; g.vx = g.vy = 0;
+        if (Math.abs(g.va) < 0.05) { g.a = 0; g.va = 0; }
+      }
+      const dx = g.x - rep.x, dy = g.y - rep.y;
+      const d = Math.hypot(dx, dy) || 1e-6;
+      const pen = rep.r + g.r - d;
+      if (pen > 0) {
+        const nx = dx / d, ny = dy / d;
+        g.x += nx * pen; g.y += ny * pen;
+        const rvx = g.vx - rep.vx, rvy = g.vy - rep.vy;
+        const vn = rvx * nx + rvy * ny;
+        if (vn < 0) {
+          const j = -(1 + P.bounce) * vn;
+          g.vx += nx * j; g.vy += ny * j;
+          g.va += (-ny * rvx + nx * rvy) * 0.0014 * P.spin;
+        }
+      }
+    }
+    for (let i = 0; i < glyphs.length; i++) {
+      const a = glyphs[i];
+      for (let j = i + 1; j < glyphs.length; j++) {
+        const b = glyphs[j];
+        const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r;
+        if (Math.abs(dx) > rr || Math.abs(dy) > rr) continue;
+        const d = Math.hypot(dx, dy) || 1e-6, pen = rr - d;
+        if (pen <= 0) continue;
+        const nx = dx / d, ny = dy / d;
+        const ia = 1 / a.m, ib = 1 / b.m, im = ia + ib;
+        const calm = Math.hypot(a.vx, a.vy) + Math.hypot(b.vx, b.vy) < 24;
+        const lost = Math.hypot(a.x - a.hx, a.y - a.hy) > a.r ||
+                     Math.hypot(b.x - b.hx, b.y - b.hy) > b.r;
+        const corr = (calm && lost) ? 0.18 : 1;
+        a.x -= nx * pen * corr * ia / im; a.y -= ny * pen * corr * ia / im;
+        b.x += nx * pen * corr * ib / im; b.y += ny * pen * corr * ib / im;
+        const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+        const vn = rvx * nx + rvy * ny;
+        if (vn < 0) {
+          const jj = -(1 + P.bounce) * vn / im;
+          a.vx -= nx * jj * ia; a.vy -= ny * jj * ia;
+          b.vx += nx * jj * ib; b.vy += ny * jj * ib;
+          const tq = (-ny * rvx + nx * rvy) * 0.0035 * P.spin;
+          a.va -= tq * ia; b.va += tq * ib;
+        }
+      }
+    }
+  }
+
+  function render(t, hold, v) {
+    if (!glyphs.length) reset();
+    // where the circle wants to be: under the cursor if there is one
+    let want = path(t, hold);
+    if (hot()) {
+      const dpr = cw / innerWidth;
+      want = { x: ((POINTER.x * dpr - v.ox) / v.s - W / 2) / K,
+               y: ((POINTER.y * dpr - v.oy) / v.s - H / 2) / K };
+    }
+    // eased, never jumped: a circle that teleports throws the whole line
+    const k = 1 - Math.exp(-DT * 9), px = rep.x, py = rep.y;
+    rep.x += (want.x - rep.x) * k; rep.y += (want.y - rep.y) * k;
+    rep.vx = DT > 0 ? (rep.x - px) / DT : 0;
+    rep.vy = DT > 0 ? (rep.y - py) / DT : 0;
+    acc += DT;
+    let n = 0;
+    while (acc >= STEP && n < MAXSUB) { step(STEP); acc -= STEP; n++; }
+    if (acc > STEP * MAXSUB) acc = 0;
+
+    const S = v.s * K;
+    ctx.setTransform(S, 0, 0, S, v.ox + W / 2 * v.s, v.oy + H / 2 * v.s);
+    ctx.strokeStyle = BLUE; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(rep.x, rep.y, rep.r, 0, 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = BLUE;
+    ctx.fillRect(rep.x - 3.5, rep.y - 3.5, 7, 7);
+    ctx.beginPath(); ctx.arc(rep.x + rep.r, rep.y, 4, 0, 2 * Math.PI); ctx.fill();
+
+    ctx.fillStyle = INK; ctx.font = font; ctx.textBaseline = 'alphabetic';
+    const lift = P.size * 0.33;
+    for (const g of glyphs) {
+      if (g.a) {
+        ctx.save();
+        ctx.translate(g.x, g.y - lift); ctx.rotate(g.a);
+        ctx.fillText(g.ch, -g.w / 2, lift);
+        ctx.restore();
+      } else ctx.fillText(g.ch, g.x - g.w / 2, g.y);
+    }
+  }
+  return { reset, render, hot };
+})();
+
+// ── Evidence ─────────────────────────────────────────────────
+const EVID = (() => {
+  // Breaking Type's defaults, as shipped in the tool.
+  const P = {
+    text: 'EVIDENCE', fontSize: 140, weight: 300, spacing: 0,
+    cellW: 13, cellH: 13, mergeChance: 0.18, coverage: 0.3,
+    hold: 700, coarsen: 280, sweepTime: 1000, disint: 120, sep: 200, pause: 0, exit: 420,
+    maxSteps: 3, twoAxis: 0.5, halfSteps: 0.15,
+    coherence: 0.8, cluster: 4, sweep: 0.85, jitter: 0.12, frontDither: 0.14, fromRight: true,
+    returnRate: 2, gap: 90, vertRatio: 0.45, vanish: 0.82, vanishJitter: 0.22, seed: 7,
+  };
+  const MW = 1100, MH = 420;           // the tool's own stage; the word is laid out in it
+  const K = 1.44;                      // stage units to this frame: the word fills ~77% of the width
+  const font = `${P.weight} ${P.fontSize}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const outExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -11 * t);
+  const outQuint = t => 1 - Math.pow(1 - t, 5);
+  const inExpo = t => t <= 0 ? 0 : Math.pow(2, 9 * (t - 1));
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  let px = null, frags = [], bbox = { x0: 0, x1: MW }, chars = [], outEnd = 0, total = 1, built = false;
+  const onePass = () => P.hold + P.coarsen + P.sweepTime + P.disint + P.sep + P.pause + P.exit + 140;
+  const returnStart = () => outEnd + P.gap;
+
+  function buildMask() {
+    const m = document.createElement('canvas'); m.width = MW; m.height = MH;
+    const g = m.getContext('2d', { willReadFrequently: true });
+    g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+    const cs = [...P.text], ws = cs.map(c => g.measureText(c).width);
+    let x = (MW - (ws.reduce((a, b) => a + b, 0) + P.spacing * Math.max(0, cs.length - 1))) / 2;
+    const y = MH / 2 + P.fontSize * 0.35;
+    chars = [];
+    cs.forEach((c, i) => { g.fillText(c, x, y); chars.push({ c, x, y }); x += ws[i] + P.spacing; });
+    px = g.getImageData(0, 0, MW, MH).data;
+    let x0 = MW, x1 = 0;
+    for (let yy = 0; yy < MH; yy++) { const b = yy * MW * 4;
+      for (let xx = 0; xx < MW; xx++) if (px[b + xx * 4 + 3] > 90) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; } }
+    bbox = x1 > x0 ? { x0, x1 } : { x0: 0, x1: MW };
+  }
+
+  function ink(sx, sy, ex, ey) {
+    let n = 0;
+    for (let yy = sy; yy < ey; yy++) { const b = yy * MW * 4;
+      for (let xx = sx; xx < ex; xx++) if (px[b + xx * 4 + 3] > 90) n++; }
+    return n;
+  }
+
+  function subdivide(x, y, w, h) {
+    const hw = Math.max(1, Math.round(P.cellW / 2)), hh = Math.max(1, Math.round(P.cellH / 2));
+    const cols = Math.max(1, Math.round(w / hw)), rows = Math.max(1, Math.round(h / hh)), out = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const sx = x + Math.round(c * w / cols), ex = x + Math.round((c + 1) * w / cols);
+      const sy = y + Math.round(r * h / rows), ey = y + Math.round((r + 1) * h / rows);
+      out.push({ ox: sx - x, oy: sy - y, w: ex - sx, h: ey - sy,
+                 cov: ink(sx, sy, ex, ey) / Math.max(1, (ex - sx) * (ey - sy)) });
+    }
+    return out;
+  }
+
+  function buildFragments() {
+    const rnd = mulberry32((Math.floor(P.seed) * 2654435761) % 2147483647);
+    const groups = new Map();
+    const groupFor = (gx, gy) => {
+      const k = gx + ',' + gy; let g = groups.get(k);
+      if (!g) { g = { vertical: rnd() < P.vertRatio, sign: rnd() < 0.5 ? -1 : 1,
+                      steps: 1 + Math.floor(rnd() * P.maxSteps), turn: rnd() < P.twoAxis,
+                      sign2: rnd() < 0.5 ? -1 : 1, steps2: 1 + Math.floor(rnd() * P.maxSteps) };
+                groups.set(k, g); }
+      return g;
+    };
+    frags = [];
+    const cw_ = Math.round(P.cellW), ch_ = Math.round(P.cellH), blk = Math.max(1, Math.round(P.cluster));
+    for (let y = 0; y < MH; y += ch_) {
+      const h = Math.min(ch_, MH - y), cols = Math.ceil(MW / cw_);
+      const solid = new Uint8Array(cols), cov = new Float32Array(cols);
+      for (let c = 0; c < cols; c++) {
+        const x0 = c * cw_, x1 = Math.min(MW, x0 + cw_), n = ink(x0, y, x1, y + h);
+        cov[c] = n / Math.max(1, (x1 - x0) * h); solid[c] = n > 0 ? 1 : 0;
+      }
+      const rowShift = (rnd() - 0.5) * P.frontDither;
+      let c = 0;
+      while (c < cols) {
+        if (!solid[c]) { c++; continue; }
+        let span = 1, covSum = cov[c];
+        while (rnd() < P.mergeChance && span < 4 && solid[c + span]) { covSum += cov[c + span]; span++; }
+        const x = c * cw_, w = Math.min(MW, (c + span) * cw_) - x;
+        const row = groupFor(Math.floor(c / blk), Math.floor(y / (ch_ * blk)));
+        // the order of these draws is the tool's: the seed only reproduces
+        // its scatter if every random number is taken in the same place
+        const withRow  = rnd() < P.coherence;
+        const vertical = withRow ? row.vertical : rnd() < P.vertRatio;
+        const sign     = withRow ? row.sign     : (rnd() < 0.5 ? -1 : 1);
+        const steps    = withRow ? row.steps    : 1 + Math.floor(rnd() * P.maxSteps);
+        let across = clamp((x + w / 2 - bbox.x0) / Math.max(1, bbox.x1 - bbox.x0), 0, 1);
+        if (P.fromRight) across = 1 - across;
+        const order = clamp(across * P.sweep + rowShift + rnd() * P.jitter + (1 - P.sweep) * rnd(), 0, 1);
+        frags.push({ x, y, w, h, cov: covSum / span, subs: subdivide(x, y, w, h),
+          vertical, sign, steps, order,
+          turn:   withRow ? row.turn   : rnd() < P.twoAxis,
+          sign2:  withRow ? row.sign2  : (rnd() < 0.5 ? -1 : 1),
+          steps2: withRow ? row.steps2 : 1 + Math.floor(rnd() * P.maxSteps),
+          unit: rnd() < P.halfSteps ? 0.5 : 1,
+          vjit: rnd() - 0.5 });
+        c += span;
+      }
+    }
+  }
+
+  const breakTime = f => P.hold + P.coarsen + f.order * P.sweepTime;
+  function offsetFor(f, time) {
+    const stepA = (f.vertical ? P.cellH : P.cellW) * f.unit;
+    const stepB = (f.vertical ? P.cellW : P.cellH) * f.unit;
+    const q = (v, s) => Math.round(v / s) * s;
+    const t0 = breakTime(f);
+    const p1 = clamp((time - t0) / P.disint, 0, 1);
+    const legA = q(outQuint(p1) * stepA, stepA) * f.sign;
+    const p2 = clamp((time - t0 - P.disint) / P.sep, 0, 1);
+    const legB = f.turn ? q(outExpo(p2) * f.steps2 * stepB, stepB) * f.sign2
+                        : q(outExpo(p2) * (f.steps - 1) * stepA, stepA) * f.sign;
+    const sepX = (f.vertical ? 0 : legA) + (f.turn ? (f.vertical ? legB : 0) : (f.vertical ? 0 : legB));
+    const sepY = (f.vertical ? legA : 0) + (f.turn ? (f.vertical ? 0 : legB) : (f.vertical ? legB : 0));
+    const p3 = clamp((time - (t0 + P.disint + P.sep + P.pause)) / P.exit, 0, 1);
+    return { x: sepX + inExpo(p3) * MW * 1.2, y: sepY };
+  }
+  function hidden(f, back, ox_, dx) {
+    if (dx + f.w < -4 || dx > MW + 4) return true;
+    const vf = P.vanish + f.vjit * P.vanishJitter;
+    if (back) return ox_ < 0 && dx + f.w < Math.min(bbox.x0, MW * (1 - vf));
+    return ox_ > 0 && dx > Math.max(bbox.x1, MW * vf);
+  }
+  function build() {
+    buildMask(); buildFragments();
+    const half = onePass(); outEnd = 0;
+    for (let tt = 0; tt <= half; tt += 10)
+      for (const f of frags) { const o = offsetFor(f, tt);
+        if (!hidden(f, false, o.x, f.x + o.x)) { outEnd = tt; break; } }
+    total = returnStart() + half / P.returnRate;
+    built = true;
+  }
+
+  function reset(fig) {
+    if (!built) build();
+    fig.hold = 2 * total / 1000;       // two whole loops, so it ends where it began: empty
+  }
+
+  function render(t, v) {
+    if (!built) build();
+    // Starts at the top of the return leg, with the frame empty.
+    const time = (returnStart() + t * 1000) % total;
+    const half = onePass(), rs = returnStart(), back = time > rs;
+    const S = v.s * K;
+    const X0 = v.ox + W / 2 * v.s - MW / 2 * S, Y0 = v.oy + H / 2 * v.s - MH / 2 * S;
+    // Cells are placed on whole device pixels, so neighbours share an edge
+    // exactly and no hairline shows between them at any scale.
+    const X = x => Math.round(X0 + x * S), Y = y => Math.round(Y0 + y * S);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = INK;
+    const sharp = [];
+    for (const f of frags) {
+      const lt = back ? clamp(half - (time - rs) * P.returnRate, 0, half) : time;
+      const o = offsetFor(f, lt), ox_ = back ? -o.x : o.x;
+      const dx = f.x + ox_, dy = f.y + o.y;
+      if (dy + f.h < -4 || dy > MH + 4 || hidden(f, back, ox_, dx)) continue;
+      const r = lt >= breakTime(f) ? 1 : clamp((lt - (breakTime(f) - P.coarsen)) / P.coarsen, 0, 1);
+      if (r < 0.34) sharp.push(f);
+      else if (r < 0.72) {
+        for (const s of f.subs) if (s.cov >= P.coverage)
+          ctx.fillRect(X(dx + s.ox), Y(dy + s.oy), X(dx + s.ox + s.w) - X(dx + s.ox), Y(dy + s.oy + s.h) - Y(dy + s.oy));
+      } else if (f.cov >= P.coverage)
+        ctx.fillRect(X(dx), Y(dy), X(dx + f.w) - X(dx), Y(dy + f.h) - Y(dy));
+    }
+    // The part of the word still standing is set as type, through a mask of
+    // its own cells - not blown up from a bitmap, which is what went soft.
+    if (sharp.length) {
+      ctx.save();
+      if (sharp.length < frags.length) {
+        ctx.beginPath();
+        for (const f of sharp) ctx.rect(X(f.x), Y(f.y), X(f.x + f.w) - X(f.x), Y(f.y + f.h) - Y(f.y));
+        ctx.clip();
+      }
+      ctx.setTransform(S, 0, 0, S, X0, Y0);
+      ctx.font = font; ctx.textBaseline = 'alphabetic';
+      for (const c of chars) ctx.fillText(c.c, c.x, c.y);
+      ctx.restore();
+    }
+  }
+  return { reset, render };
+})();
+
+// ── Three figures, one tile ──────────────────────────────────
+// Each plays for its hold and hands over; the dots switch between them.
+// ?p=Name opens on a figure, ?hold=1 stays on it, ?ui=0 hides the dots.
+const NAMES = Object.keys(FIGURES), dotsEl = document.querySelector('.dots');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let slide = 0, since = 0, seen = true, last = 0;
+function show(i) {
+  slide = (i + NAMES.length) % NAMES.length; since = 0;
+  const f = FIGURES[NAMES[slide]]; if (f.reset) f.reset();
+  [...dotsEl.children].forEach((b, j) => {
+    b.classList.toggle('on', j === slide); b.setAttribute('aria-selected', j === slide); });
+}
+NAMES.forEach((name, i) => {
+  const b = document.createElement('button');
+  b.setAttribute('role', 'tab'); b.setAttribute('aria-label', name);
+  b.onclick = () => show(i);
+  dotsEl.append(b);
+});
+show(Math.max(0, NAMES.indexOf(Q.get('p'))));
+// With reduced motion the page is drawn once, at rest, and there is nothing
+// to switch between.
+if (still || NAMES.length < 2) dotsEl.hidden = true;
+new IntersectionObserver(es => es.forEach(e => { seen = e.isIntersecting; }))
+  .observe(document.documentElement);
+
+// Time only runs while the tile is on screen, so a figure never hands over unseen.
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  DT = dt;
+  if (seen && !document.hidden) {
+    // a figure someone is playing with does not hand over under them
+    const fig = FIGURES[NAMES[slide]];
+    if (!(fig.hot && fig.hot())) since += dt;
+    if (since >= fig.hold) {
+      if (Q.get('hold') === '1') since = 0; else show(slide + 1);
+    }
+    draw(FIGURES[NAMES[slide]], since);
+  }
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize', resize);
+resize();
+if (!still) requestAnimationFrame(now => { last = now; frame(now); });
+</script>
+</body>
+</html>

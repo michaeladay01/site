@@ -152,7 +152,8 @@
     // all autoplay, one going empty reads as a video that has failed rather
     // than as part of the piece. The dead frames are cut, so it dissolves out
     // and comes straight back. 99 frames now, 3.96s.
-    1: { src: 'v4-media/explorations/fig1.mp4', caption: 'fig.1' },
+    // EVIDENCE held fig.1 as that clip (v4-media/explorations/fig1.mp4, still
+    // there). It is now the third figure inside fig.2, drawn live.
 
     // UNDO, the lime haze piece (v4-media/explorations/fig2.mp4), sat here
     // and is out for now. Its file is still there.
@@ -167,7 +168,21 @@
     // Dropped in from the desktop. Served from media/ rather than inlined —
     // together they are 26MB, which would bloat this file; they need the
     // server, they won't load from file://.
-    2: { src: 'v4-media/explorations/fig4.mp4',            caption: 'fig.2' },
+    // Clair-obscur was one of these (v4-media/explorations/fig4.mp4, still
+    // there). It is now drawn live on canvas, rebuilt from that recording
+    // frame by frame: a three-line block repeated down the page, every letter
+    // dropping one block into the place of the one below, each at its own
+    // moment, every 3s. Written by hand, no build script - edit
+    // v4-media/explorations/clair-obscur/index.html itself. Needs the server,
+    // like fig.3.
+    //
+    // Three type pieces on black, kept together as one figure the way
+    // Coca-Cola and Word barrel are: Clair-obscur, then Repel, then EVIDENCE.
+    // The last two were recordings (fig.4 and fig.1) and are drawn live in
+    // the same page now, from the tools they were recorded out of. Each plays
+    // and hands over; the dots switch between them, and the circle in Repel
+    // follows the cursor.
+    2: { frame: 'v4-media/explorations/clair-obscur/index.html', caption: 'fig.2' },
     5: { src: 'v4-media/explorations/fig5.mp4',            caption: 'fig.5' },
     8: { src: 'v4-media/explorations/fig6.mp4',  caption: 'fig.8' },
     6: { src: 'v4-media/explorations/fig7.mp4',  caption: 'fig.6' },
@@ -177,7 +192,8 @@
     // Michaela's own take, recorded live out of 03 Tools/repel with the
     // tool's Record button (canvas stream, so the panel is not in shot).
     // 15.4s. Opens and closes with the type at rest.
-    4: { src: 'v4-media/explorations/fig9.mp4',  caption: 'fig.4' },
+    // That recording (v4-media/explorations/fig9.mp4, still there) held
+    // fig.4. Repel is now the second figure inside fig.2, running live.
 
     // Stickers. Exported frame by frame out of 03 Tools/stickers at a fixed
     // 30fps timestep, 1440x1800 so a 2x display is not upscaling it. One full
@@ -302,8 +318,12 @@
     src.replace(/\?.*$/, '').replace(/\/([^/]+)\.mp4$/, '/posters/$1.jpg');
 
   // Newest first: the highest number leads the grid and fig.1 closes it.
-  document.getElementById('grid').innerHTML = Array.from({length: COUNT}, (_, i) => {
-    const n = COUNT - i, f = FIGS[n];
+  // A number with nothing listed is skipped, not drawn as an empty box: figs
+  // 1 and 4 moved inside fig.2, and the rest keep the numbers the comments
+  // and build scripts know them by.
+  document.getElementById('grid').innerHTML = Array.from({length: COUNT}, (_, i) => COUNT - i)
+    .filter(n => FIGS[n]).map(n => {
+    const f = FIGS[n];
     const body = !f ? ''
       : f.frame
         ? `<iframe src="${f.frame}" title="${f.caption}" loading="eager"></iframe>`
