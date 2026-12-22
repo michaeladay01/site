@@ -200,5 +200,37 @@
 
 </div>
 <script src="overlay.js?v=72"></script>
+
+<style>
+  /* The reel opens full-bleed instead of as a drawer. The panel width is
+     already a variable the overlay reads - and already goes to 100vw in the
+     mobile rule - so full screen is that variable, not new layout. The
+     drawer left the index blurred down the left edge and cropped the cover,
+     which is the wrong frame for a run that is meant to BE the screen.
+
+     Only the reel gets it. Every other card on this prototype index still
+     opens as a drawer, so the two are comparable side by side. */
+  .ov--full{ --ov-panel-w:100vw }
+</style>
+<script>
+(function () {
+  var MINE = 'eight-sleep-reel';
+  function sync() {
+    var ov = document.querySelector('.ov');
+    if (!ov) return;
+    var want = location.search.indexOf('project=' + MINE) > -1;
+    /* Only touch the class when it actually changes: the overlay watches its
+       own class list, and a no-op toggle still writes the attribute. */
+    if (ov.classList.contains('ov--full') !== want) ov.classList.toggle('ov--full', want);
+  }
+  /* The overlay builds .ov lazily on the first open, so sync on the way in
+     as well as after - a few cheap checks beat observing a subtree that is
+     full of animating canvases. */
+  function soon() { sync(); [0, 40, 160, 400].forEach(function (t) { setTimeout(sync, t); }); }
+  document.addEventListener('click', soon, true);
+  window.addEventListener('popstate', soon);
+  soon();
+})();
+</script>
 </body>
 </html>
