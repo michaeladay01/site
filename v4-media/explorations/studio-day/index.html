@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio Day — turning blocks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* A stack of square-section blocks, each with STUDIO DAY set on all four
+     sides, turning on a shared vertical axis. Real type on real planes (CSS
+     3D), so it is sharp at any size and there is nothing to load.
+     Written by hand - there is no build script, so this file is the source. */
+  :root {
+    --ground: #f1f1f1;
+    --ink: #0c0c0c;
+    --paper: #ffffff;
+    --grey-a: #d2d2d5;      /* the two greys of the side faces; rows alternate */
+    --grey-b: #9c9ca0;
+  }
+  html, body { margin: 0; height: 100%; background: var(--ground); overflow: hidden; }
+  #scene { position: absolute; inset: 0; perspective-origin: 50% 50%; }
+  #stack { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+  .slab { position: absolute; left: 0; transform-style: preserve-3d; will-change: transform; }
+  .face {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    font: 700 10px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: -.035em; white-space: nowrap;
+    -webkit-font-smoothing: antialiased;
+  }
+  .f0 { background: var(--ink);   color: var(--paper); }
+  .f2 { background: var(--paper); color: var(--ink); }
+  .f1, .f3 { color: var(--ink); }
+  .slab:nth-child(odd)  .f1, .slab:nth-child(even) .f3 { background: var(--grey-a); }
+  .slab:nth-child(even) .f1, .slab:nth-child(odd)  .f3 { background: var(--grey-b); }
+</style>
+</head>
+<body>
+<div id="scene"><div id="stack"></div></div>
+<script>
+// ── What to edit ─────────────────────────────────────────────
+const TEXT   = 'Studio Day';   // set on every side of every block
+const ROWS   = 5;              // blocks in the stack
+const FILL   = 0.80;           // stack width, as a share of the frame
+const ASPECT = 0.25;           // a block's height over its width
+const TYPE   = 0.86;           // the words fill this much of a block's width
+const DEPTH  = 2.4;            // camera distance, in block widths (lower = more perspective)
+
+const HOLD    = 1.15;          // seconds at rest between moves
+const QUARTER = 0.95;          // seconds for a quarter turn
+const HALF    = 1.30;          // ...and for a half turn
+const STAGGER = 0.085;         // seconds between one block starting and the next
+
+// The moves, in order. add(row) is how many quarter turns that block makes,
+// order(row) its place in the queue. They must total a whole number of full
+// turns per block, so the loop closes on the face it opened on.
+const MOVES = [
+  { add: r => 1,             order: r => r },             // a quarter, top to bottom
+  { add: r => 1,             order: r => ROWS - 1 - r },  // a quarter, bottom to top
+  { add: r => r % 2 ? 0 : 2, order: r => r / 2 },         // every other block, a half
+  { add: r => r % 2 ? 2 : 0, order: r => (r - 1) / 2 },   // the rest catch up
+];
+
+// cubic-bezier(.52, 0, .10, 1): leaves slowly, lands with a long settle
+const ease = bezier(0.52, 0, 0.10, 1);
+function bezier(x1, y1, x2, y2) {
+  const f = (a, b, t) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; f(x1, x2, t) < x ? lo = t : hi = t; }
+    return f(y1, y2, t);
+  };
+}
+
+// ── Build ────────────────────────────────────────────────────
+const scene = document.getElementById('scene'), stack = document.getElementById('stack');
+const slabs = [];
+for (let r = 0; r < ROWS; r++) {
+  const s = document.createElement('div'); s.className = 'slab';
+  for (let i = 0; i < 4; i++) {
+    const f = document.createElement('div'); f.className = 'face f' + i; f.textContent = TEXT;
+    s.append(f);
+  }
+  stack.append(s); slabs.push(s);
+}
+
+// The timeline: for each block, a list of turns {t0, dur, from, to} in
+// quarter turns, and the loop's whole length.
+const tracks = slabs.map(() => []);
+let LOOP = 0;
+{
+  const at = new Array(ROWS).fill(0);
+  let t = 0;
+  for (const m of MOVES) {
+    t += HOLD;
+    let end = t;
+    for (let r = 0; r < ROWS; r++) {
+      const n = m.add(r); if (!n) continue;
+      const dur = n > 1 ? HALF : QUARTER, t0 = t + m.order(r) * STAGGER;
+      tracks[r].push({ t0, dur, from: at[r], to: at[r] + n });
+      at[r] += n; end = Math.max(end, t0 + dur);
+    }
+    t = end;
+  }
+  LOOP = t;
+}
+function quarters(r, t) {
+  let q = 0;
+  for (const k of tracks[r]) {
+    if (t < k.t0) break;
+    q = k.from + (k.to - k.from) * ease((t - k.t0) / k.dur);
+  }
+  return q;
+}
+
+// ── Layout ───────────────────────────────────────────────────
+let w = 100, h = 25;
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  w = Math.min(W * FILL, H * FILL / (ROWS * ASPECT));
+  h = w * ASPECT;
+  scene.style.perspective = (w * DEPTH) + 'px';
+  stack.style.width = w + 'px'; stack.style.height = (h * ROWS) + 'px';
+  stack.style.marginLeft = (-w / 2) + 'px'; stack.style.marginTop = (-h * ROWS / 2) + 'px';
+  // fit the words to the block: measure once at 100px
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = '700 100px "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const em = c.measureText(TEXT).width / 100 - 0.035 * TEXT.length;   // less the tracking
+  const size = w * TYPE / em;
+  slabs.forEach((s, r) => {
+    s.style.top = (r * h) + 'px'; s.style.width = w + 'px'; s.style.height = (h + 0.5) + 'px';
+    [...s.children].forEach((f, i) => {
+      f.style.fontSize = size + 'px';
+      f.style.transform = `rotateY(${i * 90}deg) translateZ(${w / 2}px)`;
+    });
+  });
+  draw(now());
+}
+
+// ── Draw ─────────────────────────────────────────────────────
+// A square block is 41% wider corner-on than face-on. It is drawn in at the
+// waist as it turns, by exactly that much, so the stack keeps its width and
+// a turning block never leaves the frame.
+function draw(t) {
+  for (let r = 0; r < ROWS; r++) {
+    const a = -quarters(r, t) * Math.PI / 2;
+    // 1 / (|cos| + |sin|) is the exact figure, but it has a corner at every
+    // quarter turn, and a block doing a half turn goes through one at full
+    // speed - the stack visibly twitches. This agrees with it face-on and
+    // corner-on and has no corner anywhere.
+    const s2 = Math.sin(2 * a), k = 1 / (1 + (Math.SQRT2 - 1) * s2 * s2);
+    slabs[r].style.transform =
+      `translateZ(${-w / 2}px) scale3d(${k},1,${k}) rotateY(${a}rad)`;
+  }
+}
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let clock = 0, last = 0, seen = true;
+const now = () => clock % LOOP;
+new IntersectionObserver(es => es.forEach(e => { seen = e.isIntersecting; }))
+  .observe(document.documentElement);
+function frame(ms) {
+  const dt = Math.min((ms - last) / 1000, 0.05); last = ms;
+  if (seen && !document.hidden) { clock += dt; draw(now()); }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', layout);
+layout();
+if (!still) requestAnimationFrame(ms => { last = ms; frame(ms); });
+</script>
+</body>
+</html>
