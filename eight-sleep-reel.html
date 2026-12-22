@@ -388,12 +388,15 @@
   html,body{height:100%}
   body{overflow:hidden}
 
-  .wrap{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  /* 100% of whatever holds it, not 100vh. Opened through the overlay the
+     reel lives in a panel that is shorter and narrower than the window, and
+     100vh made it overflow its own panel by ~90px. */
+  .wrap{height:100%;display:flex;flex-direction:column;overflow:hidden}
   .mid{max-width:none;margin:0;flex:1;min-height:0;display:flex}
 
   .shots{
     display:flex; align-items:center; gap:var(--gut,14px);
-    height:100%; width:100%;
+    height:var(--cardH,100%); width:100%;
     overflow-x:auto; overflow-y:hidden;
     padding:0 clamp(24px,6vw,96px);
     scrollbar-width:none;
@@ -401,7 +404,7 @@
   .shots::-webkit-scrollbar{display:none}
 
   /* One height for everything; width follows each piece's own aspect. */
-  .shots > *{ flex:0 0 auto; height:var(--cardH); }
+  .shots > *{ flex:0 0 auto; height:var(--cardH,100%); }
   .shots > .frame{ width:calc(var(--cardH) * 3 / 2) }
   .shots > .shot.is-cover{ width:calc(var(--cardH) * 3 / 2) }
   .shot.is-cover > img{ width:100%; height:100%; object-fit:cover; aspect-ratio:auto }
@@ -671,13 +674,26 @@
   var bar = document.querySelector('.reel-bar b');
   if (!reel) return;
 
+  /* The card height is the reel's own height, measured, not the window's
+     minus guesses at the chrome. Opened through the overlay the reel sits in
+     a panel, and the window tells you nothing useful about it. A
+     ResizeObserver catches the panel settling as well as the window moving. */
   function sizeCards() {
-    var top = document.querySelector('header.top');
-    var h = window.innerHeight - (top ? top.getBoundingClientRect().height : 0) - 56;
-    document.documentElement.style.setProperty('--cardH', Math.max(240, h) + 'px');
+    /* Measure from where the reel actually sits on the screen down to the
+       bottom of the window. Standalone that is below the site header; opened
+       through the overlay it is below the panel's own bar, and the panel is a
+       drawer with min-height:100lvh, so it constrains nothing - asking it for
+       a height just gave back the reel's own content, 1120px in a 950px
+       window, and the reel ran off the bottom of its panel. */
+    var top = reel.getBoundingClientRect().top;
+    var h = window.innerHeight - top - 24;
+    if (h < 240) h = Math.max(240, window.innerHeight - 140);
+    reel.style.setProperty('--cardH', Math.round(h) + 'px');
   }
   sizeCards();
   window.addEventListener('resize', sizeCards);
+  if (window.ResizeObserver) new ResizeObserver(sizeCards).observe(reel);
+  else setTimeout(sizeCards, 300);
 
   function progress() {
     var max = reel.scrollWidth - reel.clientWidth;

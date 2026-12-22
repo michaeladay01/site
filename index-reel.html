@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- PROTOTYPE INDEX: the Eight Sleep card opens the sideways reel through
+     the real overlay, so the open, the run and the leave are the actual ones.
+     Every other card is untouched and opens its normal page. -->
+<title>Michaela Day</title>
+<meta name="description" content="Michaela Day is a motion designer in Paris working across brand and digital.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Michaela Day — Motion Designer">
+<meta property="og:description" content="Michaela Day is a motion designer in Paris working across brand and digital.">
+<meta property="og:image" content="v4-media/eightsleep/tile.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --paper:#fff; --ink:#0c0c0c; --mute:#8b8b90; --line:#e9e9e9;
+    --head:#6a6a6a;  /* nav and role in the top bar: darker than --mute */
+    --ease:cubic-bezier(.22,.8,.3,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    /* Helvetica Neue, deliberately - not Inter. Naming Inter here meant
+     the page rendered in whichever of the two happened to be loaded:
+     the fallback at rest, and Inter while a project was open, because
+     the overlay appends that project's font link to this document.
+     Leaving Inter out of the stack settles it for good. */
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1500px;margin:0 auto;
+    padding:0 calc(28px + env(safe-area-inset-right, 0px))
+           0 calc(28px + env(safe-area-inset-left, 0px))}
+
+  /* ---- header: the name is small now, the work is the page ---- */
+  /* viewport-fit=cover lets the page run under the status bar and the home
+     indicator, which is the only way a full-height drawer can reach the
+     edges of the screen. The cost is that everything near an edge has to say
+     how much room the device needs; env() is 0 on anything that has none. */
+  header{display:flex;align-items:flex-start;justify-content:space-between;
+    gap:24px;padding:calc(22px + env(safe-area-inset-top, 0px)) 0 0}
+  /* The wordmark is set the way the bio is set - same weight, same tight
+     letter-spacing - just smaller. It is the one piece of type that should
+     feel like it belongs to the writing rather than to the furniture. */
+  /* One size across the whole header - wordmark, nav and role - with colour
+     doing the hierarchy instead of scale. Fewer type settings reads as more
+     contemporary; the wordmark earns its place by being the only one in ink. */
+  .id{font-size:15px;font-weight:500;letter-spacing:0;line-height:1;
+    color:inherit;text-decoration:none}
+  a.id:hover{opacity:.55}
+  @media (hover:none){
+    header .id, header nav a{ padding:13px 8px; margin:-13px -8px; }
+  }
+  /* The nav sits beside the wordmark rather than in the middle of the header:
+     margin-right:auto takes the slack, so the links group to the left and
+     everything after them is pushed to the far edge. */
+  header{align-items:baseline}
+  header nav{display:flex;gap:20px;font-size:15px;font-weight:500;
+    color:var(--head);margin-right:auto}
+  header nav a:hover{color:var(--ink)}
+  .where{font-size:15px;font-weight:500;color:var(--head);text-align:right}
+  @media (max-width:620px){ .where{display:none} }
+  @media (max-width:620px){ .id{font-size:15px} }
+
+  /* ---- statement, set large the way MW does it ---- */
+  .statement{max-width:21em;margin:16vh 0 14vh;
+    font-size:clamp(26px,3.4vw,46px);line-height:1.04;letter-spacing:-.025em;font-weight:500;
+    color:var(--mute)}
+  /* The role is what the line is about, so it is the part set in ink and the
+     rest sits back in grey - the same grey as the rest of the page. Colour
+     carries it rather than weight: one weight through the sentence reads
+     quieter than a bold half, and the line keeps a single texture. */
+  .statement strong{font-weight:inherit;color:var(--ink)}
+
+  /* ---- work: stills, consistent crop, two aligned columns ---- */
+  .work{display:grid;grid-template-columns:1fr 1fr;gap:9vh 26px}
+  .card{display:block}
+  .shot{aspect-ratio:3/2;overflow:hidden;background:#f3f3f3}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block;
+    transition:transform .7s var(--ease)}
+  .card:hover .shot img{transform:scale(1.014)}
+  .hd{display:flex;align-items:baseline;justify-content:space-between;
+    gap:16px;margin-top:13px}
+  .nm{font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .nm .out{font-size:11.5px;font-weight:400;color:var(--mute);margin-left:7px}
+  .yr{font-size:11.5px;color:var(--mute)}
+
+  /* ---- footer ---- */
+  /* No rule above the footer: the space does the separating. */
+  footer{margin:18vh 0 40px;padding-top:22px}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  /* Headings and items share one size and one weight. Only colour separates
+     them - the heading is grey, its items are ink. */
+  .cols h4{margin:0 0 9px;font-size:12.5px;font-weight:400;color:var(--mute);
+    letter-spacing:0}
+  .cols li{list-style:none;font-size:12.5px;font-weight:400;line-height:1.75}
+  .cols ul{margin:0;padding:0}
+  /* a{} above strips every link on the page, so the footer links need their
+     own mark: a rule under them that fills in on hover, the same gesture as
+     the .visit link on a case study. */
+  .cols li a{border-bottom:1px solid var(--line);padding-bottom:1px;
+    transition:border-color 180ms ease}
+  .cols li a:hover{border-bottom-color:var(--ink)}
+  @media(max-width:860px){
+    /* Tighter on a phone. These are vh units, so on a tall screen 7vh came
+       out at 57px between a card's name and the next card's artwork - a
+       desktop interval read on a device a third the width. */
+    .work{grid-template-columns:1fr;gap:5vh 0}
+    .cols{grid-template-columns:1fr 1fr}
+    .statement{margin:7vh 0 6vh}
+  }
+</style>
+<link rel="stylesheet" href="overlay.css?v=75">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="id" href="index.html">Michaela&nbsp;Day</a>
+    <nav>
+      <a href="explorations.html">Explorations</a>
+      <a href="mailto:studio@michaela.day">Contact</a>
+    </nav>
+    <div class="where">Motion Designer, Paris</div>
+  </header>
+
+  <p class="statement"><strong>Motion designer</strong> working across identity,
+    digital experiences and creative technology.</p>
+
+  <div class="work">
+
+    <a class="card" href="https://mouthwash.studio/project/lululemon/" target="_blank" rel="noopener">
+      <div class="shot"><picture><source srcset="v3-media/credited/lululemon-840.avif 840w, v3-media/credited/lululemon-1260.avif 1260w, v3-media/credited/lululemon.avif 1800w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/avif"><source srcset="v3-media/credited/lululemon-840.webp 840w, v3-media/credited/lululemon-1260.webp 1260w, v3-media/credited/lululemon.webp 1800w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v3-media/credited/lululemon.jpg" alt="lululemon" fetchpriority="high" decoding="async" srcset="v3-media/credited/lululemon-840.jpg 840w, v3-media/credited/lululemon.jpg 1800w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
+      <div class="hd"><span class="nm">lululemon<span class="out">MOUTHWASH Studio</span></span></div>
+    </a>
+
+    <a class="card" href="eight-sleep-reel.html">
+      <div class="shot"><picture><source srcset="v4-media/eightsleep/tile-840.webp 840w, v4-media/eightsleep/tile.webp 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v4-media/eightsleep/tile.jpg" alt="Eight Sleep" loading="lazy" decoding="async" srcset="v4-media/eightsleep/tile-840.jpg 840w, v4-media/eightsleep/tile.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
+      <div class="hd"><span class="nm">Eight Sleep</span></div>
+    </a>
+
+    <a class="card" href="bocci.html">
+      <div class="shot"><img src="v4-media/bocci/tile.svg" alt="Bocci" loading="lazy" decoding="async"></div>
+      <div class="hd"><span class="nm">Bocci</span></div>
+    </a>
+
+    <a class="card" href="https://mouthwash.studio/project/questrade/" target="_blank" rel="noopener">
+      <div class="shot"><picture><source srcset="v4-media/questrade/tile-840.avif 840w, v4-media/questrade/tile-1260.avif 1260w, v4-media/questrade/tile.avif 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/avif"><source srcset="v4-media/questrade/tile-840.webp 840w, v4-media/questrade/tile-1260.webp 1260w, v4-media/questrade/tile.webp 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v4-media/questrade/tile.jpg" alt="Questrade" loading="lazy" decoding="async" srcset="v4-media/questrade/tile-840.jpg 840w, v4-media/questrade/tile.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
+      <div class="hd"><span class="nm">Questrade<span class="out">MOUTHWASH Studio</span></span></div>
+    </a>
+
+    <a class="card" href="runnit.html">
+      <div class="shot"><picture><source srcset="v4-media/stills/runnit-lockup-840.avif 840w, v4-media/stills/runnit-lockup-1260.avif 1260w, v4-media/stills/runnit-lockup.avif 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/avif"><source srcset="v4-media/stills/runnit-lockup-840.webp 840w, v4-media/stills/runnit-lockup-1260.webp 1260w, v4-media/stills/runnit-lockup.webp 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v4-media/stills/runnit-lockup.jpg" alt="Runnit" loading="lazy" decoding="async" srcset="v4-media/stills/runnit-lockup-840.jpg 840w, v4-media/stills/runnit-lockup.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
+      <div class="hd"><span class="nm">Runnit</span></div>
+    </a>
+
+    <a class="card" href="maeve.html">
+      <div class="shot"><img src="v4-media/maeve/tile.svg" alt="Maeve" loading="lazy" decoding="async"></div>
+      <div class="hd"><span class="nm">Maeve</span></div>
+    </a>
+
+    <a class="card" href="rain.html">
+      <div class="shot"><img src="v4-media/rain/tile.svg" alt="Rain" loading="lazy" decoding="async"></div>
+      <div class="hd"><span class="nm">Rain</span></div>
+    </a>
+
+    <a class="card" href="specter.html">
+      <div class="shot"><picture><source srcset="v4-media/specter/tile-840.webp 840w, v4-media/specter/tile.webp 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px" type="image/webp"><img src="v4-media/specter/tile.jpg" alt="Specter" loading="lazy" decoding="async" srcset="v4-media/specter/tile-840.jpg 840w, v4-media/specter/tile.jpg 1680w" sizes="(max-width: 860px) calc(100vw - 56px), 760px"></picture></div>
+      <div class="hd"><span class="nm">Specter</span></div>
+    </a>
+
+  </div>
+
+  <footer>
+    <div class="cols">
+      <div>
+        <h4>Selected clients</h4>
+        <ul><li>Lululemon</li><li>Sesame</li><li>Eight Sleep</li><li>Rain</li>
+            <li>Bocci</li><li>Maeve</li><li>Programme</li><li>Runnit</li><li>Specter</li></ul>
+      </div>
+      <div>
+        <h4>Collaborators</h4>
+        <ul>
+          <li><a href="https://mouthwash.studio" target="_blank" rel="noopener">MOUTHWASH Studio</a></li>
+          <li><a href="https://studiofrith.com" target="_blank" rel="noopener">Studio Frith</a></li>
+          <li><a href="https://view-source.com" target="_blank" rel="noopener">ViewSource</a></li>
+          <li><a href="https://otk.studio" target="_blank" rel="noopener">OTK Studio</a></li>
+          <li><a href="https://link-kit.com/robertjamespowell" target="_blank" rel="noopener">Go Design Lab</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul><li><a href="mailto:studio@michaela.day">studio@michaela.day</a></li></ul>
+      </div>
+    </div>
+  </footer>
+
+</div>
+<script src="overlay.js?v=72"></script>
+</body>
+</html>
