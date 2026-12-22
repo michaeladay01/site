@@ -7,14 +7,14 @@
    both letters show, and is thrown a quarter turn at a time through each
    letter, never quite still ("Drift").
 
-   Use: an element with data-md-mark. A canvas is put inside it, as tall as the
-   element's line-height, drawn in the element's own colour on no ground, so it
-   follows the page's ink and any blend mode. The element gets the class
-   has-mark once the canvas is in. With reduced motion it holds the rest pose. */
+   Use: an element with data-md-mark. An SVG is put inside it, as tall as the
+   element's line-height, stroked in the element's own colour on no ground, so
+   it follows the page's ink and any blend mode. The element gets the class
+   has-mark once the SVG is in. With reduced motion it holds the rest pose. */
 (function () {
 'use strict';
 var host = document.querySelector('[data-md-mark]');
-if (!host || !host.getContext && !document.createElement('canvas').getContext) return;
+if (!host || !document.createElementNS) return;
 // ---------- letter shapes: counter-clockwise outlines, y from -1 to 1 ----------
 function path() {
   const pts = [];
@@ -308,36 +308,41 @@ for (let q = 0; q < 320; q++) {
 }
 
 // ---------- draw ----------
-const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
-canvas.setAttribute('aria-hidden', 'true');
-host.appendChild(canvas); host.classList.add('has-mark');
-let Hc = 0, Wc = 0, unit = 1, lw = 1, dpr = 1;
+// An SVG path, not a canvas: a canvas is a bitmap, and at a fractional size and
+// position (the mark is 1.04em tall, in a fixed header) the browser resamples
+// it and the line goes soft and stepped. A path is drawn fresh at whatever
+// size, position and zoom it lands on, and takes the link's colour by itself.
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.createElementNS(NS, 'svg'), line = document.createElementNS(NS, 'path');
+svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+svg.style.display = 'block'; svg.style.overflow = 'visible';
+line.setAttribute('fill', 'none'); line.setAttribute('stroke', 'currentColor');
+line.setAttribute('stroke-linecap', 'round'); line.setAttribute('stroke-linejoin', 'round');
+svg.appendChild(line); host.appendChild(svg); host.classList.add('has-mark');
+let Hc = 0, Wc = 0, unit = 1, lw = 1;
 function size() {
   const h = parseFloat(getComputedStyle(host).lineHeight) || 40;   // the mark at its tallest is exactly one line
-  const d = Math.min(window.devicePixelRatio || 1, 3);
-  if (h === Hc && d === dpr) return false;
-  Hc = h; dpr = d;
-  unit = h / (2 * HY + LINE); lw = Math.max(1, unit * LINE);
-  Wc = Math.ceil(2 * HX * unit + lw + 1);
-  canvas.style.height = h + 'px'; canvas.style.width = Wc + 'px';
-  canvas.width = Math.round(Wc * dpr); canvas.height = Math.round(h * dpr);
+  if (h === Hc) return false;
+  Hc = h;
+  unit = h / (2 * HY + LINE); lw = Math.max(1.25, unit * LINE);
+  Wc = 2 * HX * unit + lw;
+  svg.setAttribute('width', Wc.toFixed(2)); svg.setAttribute('height', h.toFixed(2));
+  svg.setAttribute('viewBox', '0 0 ' + Wc.toFixed(2) + ' ' + h.toFixed(2));
+  line.setAttribute('stroke-width', lw.toFixed(2));
   return true;
 }
-let last = '';
+let last = -1;
 function draw(t) {
-  const resized = size(), ink = getComputedStyle(host).color, key = t.toFixed(4) + ink;
-  if (!resized && key === last) return;
-  last = key;
+  const resized = size();
+  if (!resized && t === last) return;
+  last = t;
   const p = pose(t), sg = [];
   outline(p.block, p.M, sg);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, Wc, Hc);
-  ctx.beginPath();
-  for (let k = 0; k < sg.length; k += 4) {
-    ctx.moveTo(Wc / 2 + sg[k] * unit, Hc / 2 - sg[k + 1] * unit);
-    ctx.lineTo(Wc / 2 + sg[k + 2] * unit, Hc / 2 - sg[k + 3] * unit);
-  }
-  ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ink; ctx.stroke();
+  let d = '';
+  for (let k = 0; k < sg.length; k += 4)
+    d += 'M' + (Wc / 2 + sg[k] * unit).toFixed(2) + ' ' + (Hc / 2 - sg[k + 1] * unit).toFixed(2) +
+         'L' + (Wc / 2 + sg[k + 2] * unit).toFixed(2) + ' ' + (Hc / 2 - sg[k + 3] * unit).toFixed(2);
+  line.setAttribute('d', d);
 }
 const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
 let now = 0, prev = null;

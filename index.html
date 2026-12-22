@@ -95,11 +95,11 @@
   .home span{display:block;font-size:var(--body);line-height:1;font-weight:400;letter-spacing:-.008em;white-space:nowrap;
     margin-top:calc(.12 * clamp(26px,3.4vw,46px) - .04em)}   /* undoes the link's lift; the M's top is as far from the top edge as its stem is from the left */
   .home:hover{color:color-mix(in srgb, #8a8a8a calc(var(--t) * 100%), #fff)}
-  /* The MD mark stands in for the name: md-mark.js puts a canvas in the link,
+  /* The MD mark stands in for the name: md-mark.js puts an SVG in the link,
      one line of the statement tall, drawn in the link's own colour so the
      difference blend above still turns it dark on the page and light over a
      slide. The name stays in the markup for readers and for no-JS. */
-  .home canvas{display:block}
+  .home svg{display:block}
   .home.has-mark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
   /* ---- the envelope ------------------------------------------------------
      A rectangle and one fold, on a 24x17 board at a single hairline weight,
@@ -1051,6 +1051,6 @@
 
 }());
 </script>
-<script src="md-mark.js?v=1" defer></script>
+<script src="md-mark.js?v=2" defer></script>
 </body>
 </html>
