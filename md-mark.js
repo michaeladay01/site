@@ -7,14 +7,14 @@
    both letters show, and is thrown a quarter turn at a time through each
    letter, never quite still ("Drift").
 
-   Use: an element with data-md-mark. An SVG is put inside it, as tall as the
-   element's line-height, stroked in the element's own colour on no ground, so
+   Use: an element with data-md-mark. A canvas is put inside it, as tall as the
+   element's line-height, drawn in the element's own colour on no ground, so
    it follows the page's ink and any blend mode. The element gets the class
-   has-mark once the SVG is in. With reduced motion it holds the rest pose. */
+   has-mark once the canvas is in. With reduced motion it holds the rest pose. */
 (function () {
 'use strict';
 var host = document.querySelector('[data-md-mark]');
-if (!host || !document.createElementNS) return;
+if (!host || !document.createElement('canvas').getContext) return;
 // ---------- letter shapes: counter-clockwise outlines, y from -1 to 1 ----------
 function path() {
   const pts = [];
@@ -308,41 +308,55 @@ for (let q = 0; q < 320; q++) {
 }
 
 // ---------- draw ----------
-// An SVG path, not a canvas: a canvas is a bitmap, and at a fractional size and
-// position (the mark is 1.04em tall, in a fixed header) the browser resamples
-// it and the line goes soft and stepped. A path is drawn fresh at whatever
-// size, position and zoom it lands on, and takes the link's colour by itself.
-const NS = 'http://www.w3.org/2000/svg';
-const svg = document.createElementNS(NS, 'svg'), line = document.createElementNS(NS, 'path');
-svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
-svg.style.display = 'block'; svg.style.overflow = 'visible';
-line.setAttribute('fill', 'none'); line.setAttribute('stroke', 'currentColor');
-line.setAttribute('stroke-linecap', 'round'); line.setAttribute('stroke-linejoin', 'round');
-svg.appendChild(line); host.appendChild(svg); host.classList.add('has-mark');
-let Hc = 0, Wc = 0, unit = 1, lw = 1;
+// A canvas, drawn four times over-size and averaged down. Left to the browser,
+// a hairline this fine is antialiased by whatever its rasteriser happens to use
+// - on a GPU that can be as few as four samples a pixel, and the line comes out
+// stepped. Here every screen pixel is the average of sixteen drawn ones, the
+// same in every browser. The bitmap is exactly the screen's own pixels - its
+// size a whole number of them, and the browser sets such a box down on its
+// pixel grid - so it is never resampled, at any zoom or pixel density.
+const SS = 4;
+const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+const big = document.createElement('canvas'), bctx = big.getContext('2d');
+const mid = document.createElement('canvas'), mctx = mid.getContext('2d');
+canvas.setAttribute('aria-hidden', 'true'); canvas.style.display = 'block';
+host.appendChild(canvas); host.classList.add('has-mark');
+let Hc = 0, Wc = 0, unit = 1, lw = 1, dpr = 0, pw = 0, ph = 0;
 function size() {
-  const h = parseFloat(getComputedStyle(host).lineHeight) || 40;   // the mark at its tallest is exactly one line
-  if (h === Hc) return false;
-  Hc = h;
-  unit = h / (2 * HY + LINE); lw = Math.max(1.25, unit * LINE);
-  Wc = 2 * HX * unit + lw;
-  svg.setAttribute('width', Wc.toFixed(2)); svg.setAttribute('height', h.toFixed(2));
-  svg.setAttribute('viewBox', '0 0 ' + Wc.toFixed(2) + ' ' + h.toFixed(2));
-  line.setAttribute('stroke-width', lw.toFixed(2));
+  const d = window.devicePixelRatio || 1;
+  const line = parseFloat(getComputedStyle(host).lineHeight) || 40;   // the mark at its tallest is one line
+  const nph = Math.round(line * d);
+  if (nph === ph && d === dpr) return false;
+  ph = nph; dpr = d; Hc = ph / d;
+  unit = Hc / (2 * HY + LINE); lw = Math.max(1.25, unit * LINE);
+  pw = Math.ceil((2 * HX * unit + lw) * d); Wc = pw / d;
+  canvas.style.width = Wc + 'px'; canvas.style.height = Hc + 'px';
+  canvas.width = pw; canvas.height = ph;
+  mid.width = pw * 2; mid.height = ph * 2;
+  big.width = pw * SS; big.height = ph * SS;
   return true;
 }
-let last = -1;
+window.addEventListener('resize', function () { ph = 0; });
+let last = '';
 function draw(t) {
-  const resized = size();
-  if (!resized && t === last) return;
-  last = t;
+  const resized = size(), ink = getComputedStyle(host).color, key = t + ink;
+  if (!resized && key === last) return;
+  last = key;
   const p = pose(t), sg = [];
   outline(p.block, p.M, sg);
-  let d = '';
-  for (let k = 0; k < sg.length; k += 4)
-    d += 'M' + (Wc / 2 + sg[k] * unit).toFixed(2) + ' ' + (Hc / 2 - sg[k + 1] * unit).toFixed(2) +
-         'L' + (Wc / 2 + sg[k + 2] * unit).toFixed(2) + ' ' + (Hc / 2 - sg[k + 3] * unit).toFixed(2);
-  line.setAttribute('d', d);
+  const k0 = dpr * SS;
+  bctx.setTransform(k0, 0, 0, k0, 0, 0);
+  bctx.clearRect(0, 0, Wc, Hc);
+  bctx.beginPath();
+  for (let k = 0; k < sg.length; k += 4) {
+    bctx.moveTo(Wc / 2 + sg[k] * unit, Hc / 2 - sg[k + 1] * unit);
+    bctx.lineTo(Wc / 2 + sg[k + 2] * unit, Hc / 2 - sg[k + 3] * unit);
+  }
+  bctx.lineWidth = lw; bctx.lineCap = 'round'; bctx.lineJoin = 'round'; bctx.strokeStyle = ink; bctx.stroke();
+  // down in two exact halvings: each step averages four pixels into one
+  mctx.imageSmoothingEnabled = ctx.imageSmoothingEnabled = true;
+  mctx.clearRect(0, 0, mid.width, mid.height); mctx.drawImage(big, 0, 0, mid.width, mid.height);
+  ctx.clearRect(0, 0, pw, ph); ctx.drawImage(mid, 0, 0, pw, ph);
 }
 const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
 // It opens on the three-quarter view that reads M then D, one turn into the loop,

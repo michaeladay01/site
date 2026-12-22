@@ -95,11 +95,11 @@
   .home span{display:block;font-size:var(--body);line-height:1;font-weight:400;letter-spacing:-.008em;white-space:nowrap;
     margin-top:calc(.12 * clamp(26px,3.4vw,46px) - .04em)}   /* undoes the link's lift; the M's top is as far from the top edge as its stem is from the left */
   .home:hover{color:color-mix(in srgb, #8a8a8a calc(var(--t) * 100%), #fff)}
-  /* The MD mark stands in for the name: md-mark.js puts an SVG in the link,
+  /* The MD mark stands in for the name: md-mark.js puts a canvas in the link,
      one line of the statement tall, drawn in the link's own colour so the
      difference blend above still turns it dark on the page and light over a
      slide. The name stays in the markup for readers and for no-JS. */
-  .home svg{display:block}
+  .home canvas{display:block}
   .home.has-mark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
   /* With script on, the name is never painted while the mark is on its way -
      otherwise it shows for a moment and is then swapped out. If the mark's
@@ -1093,7 +1093,7 @@
 
 }());
 </script>
-<script src="md-mark.js?v=9" defer onerror="document.querySelector('.home').classList.add('no-mark')"></script>
+<script src="md-mark.js?v=10" defer onerror="document.querySelector('.home').classList.add('no-mark')"></script>
 <script>addEventListener('load', function () { var h = document.querySelector('.home'); if (h && !h.classList.contains('has-mark')) h.classList.add('no-mark'); });</script>
 </body>
 </html>
