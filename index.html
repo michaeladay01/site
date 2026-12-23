@@ -286,6 +286,10 @@
     main{padding-top:calc(var(--m) + 4.2em + env(safe-area-inset-top,0px))}
     .side{position:absolute;right:var(--m);color:var(--ink);mix-blend-mode:normal}   /* scrolls away with the page: no sticky header on a phone */
     .home:hover{color:var(--ink)}
+    /* On a phone the mark is twice the size: it is the only thing in the
+       header, and at one line of the statement it was too small to read. The
+       mark takes its height from this link's line-height. */
+    .home{font-size:calc(2 * clamp(26px,3.4vw,46px))}
     .mail,.mail:hover{color:var(--mute)}
     .project{--top:calc(var(--m) + env(safe-area-inset-top,0px))}
     /* On a phone a rail is only as tall as lets its widest slide fit across the
